@@ -100,7 +100,7 @@ Django checks, and migration-state check passed at phase closure.
 
 ## PHASE 23 --- Order Funds & Full-Shipment Settlement
 
-Current work order (2026-11-24): [nine steps and checkpoints](phase-23-deposits-and-order-settlement.md#current-work-order).
+Current work order (2026-12-01): [nine steps and checkpoints](phase-23-deposits-and-order-settlement.md#current-work-order).
 Payment model protection is complete: nullable order, the at-least-one-reference
 constraint and migrations 0012/0013. The user confirmed 14 model/history tests,
 scoped Ruff and no outstanding model migrations. Both-language diagrams are updated;
@@ -277,14 +277,18 @@ API module has 29 tests. The 109-test related run passed in 89.852 seconds and
 the full run passed 1242 tests in 1057.890 seconds on 2026-11-26; project-wide
 Ruff, migration consistency (No changes detected) and whitespace checks passed.
 See [batch API](phase-23-deposits-and-order-settlement.md#order-item-batch-addition-api).
-Ready to commit this checkpoint; next are PHASE 23 closure tasks.
-Independent concurrency/retry coverage and the Pending/mock audit remain in
-step 9. PHASE 23 is not complete.
+History and item-editing APIs are committed as `6da4d12`.
+Account-to-customer-orders navigation is complete as of 2026-12-01: exact
+customer_id, All, retained context in Apply/Reset, pagination and Open → Back,
+and a validated Back to account with account-search parameters. Invoices waiting
+counts only the selected customer's active orders without an issued invoice.
+**52 related tests in 80.826 seconds**, finance/orders Ruff, git diff --check
+and manual checks passed. Models and relationship diagrams are unchanged.
+See [account-to-orders navigation](phase-23-deposits-and-order-settlement.md#account-customer-orders-navigation).
+Review the staged diff and commit this step. Next: Pending/default/mock audit,
+independent concurrency checks, reconciliation, an end-to-end scenario and the
+minimal 1C contract. PHASE 23 is not complete.
 See [the resume plan](phase-23-deposits-and-order-settlement.md#item-editing-next-session).
-End-of-PHASE-23 task added on 2026-11-24: provide navigation from a customer
-account page to that customer's staff order list. Pre-apply the customer filter,
-retain it through pagination and preserve return to the source account/search.
-This sequence preserves all unfinished work and does not mark PHASE 23 complete.
 
 Status: implementation started; remaining architecture decisions are being refined.
 
@@ -547,9 +551,12 @@ the 96-test related run, api/orders and orders Ruff and whitespace checks passed
 Batch API is also complete: 29 targeted API tests and 109 related tests
 in 89.852 seconds, then the full 1242-test run in 1057.890 seconds on 2026-11-26.
 Project-wide Ruff, migration consistency and whitespace checks passed.
-No unfinished RED. Commit this checkpoint, then continue PHASE 23 closure.
-Finish the step 9 account-to-orders link, Pending/mock audit, independent
-concurrency/retry checks, final reconciliation and the minimal 1C contract.
+History and APIs are committed as `6da4d12`. Account-to-orders navigation is
+complete; 52 related tests in 80.826 seconds, finance/orders Ruff, whitespace
+and manual navigation checks passed on 2026-12-01. No unfinished RED; review
+the staged diff and commit navigation.
+Step 9 still requires the Pending/default/mock audit, independent concurrency,
+amount/source reconciliation, an end-to-end scenario and the minimal 1C contract.
 Application changes/checks remain user-run; diagrams change when model links do.
 PHASE 23 is not complete.
 See the [model diagrams and settlement example](phase-23-deposits-and-order-settlement.md#order-funds-models)

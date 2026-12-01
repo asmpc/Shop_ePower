@@ -27,9 +27,12 @@ A Django platform being developed for wholesale and retail workflows:
 ---
 
 Latest full run: **1242 tests passed on 2026-11-26 in 1057.890 seconds**.
-The related run passed **109 tests in 89.852 seconds**. Project-wide Ruff,
-model/migration consistency (No changes detected) and `git diff --check` passed.
-Staff history and the customer indicator were checked manually.
+That checkpoint also passed 109 related tests, project-wide Ruff,
+model/migration consistency (No changes detected) and `git diff --check`.
+
+The subsequent account-to-orders navigation step passed **52 related tests in
+80.826 seconds on 2026-12-01**. Ruff for finance/orders, `git diff --check` and
+manual navigation checks passed.
 
 ## 🚀 Project Overview
 
@@ -729,7 +732,33 @@ The shared module now has **29 targeted API tests**: 8 reductions, 8 removals an
 The full run passed **1242 tests in 1057.890 seconds**; project-wide Ruff,
 makemigrations --check --dry-run (No changes detected) and whitespace checks passed.
 Models, migrations and relationships did not change; diagrams remain current.
-This checkpoint is ready to commit. Next: PHASE 23 closure tasks in the resume plan.
+History and the item-editing APIs are committed as `6da4d12`.
+
+<a id="account-customer-orders-navigation"></a>
+
+### Customer account to customer orders — 2026-12-01
+
+Customer orders in Customer information opens the staff list of all orders
+belonging to the account owner. The customer_id filter uses the exact user ID;
+status=all includes completed and cancelled orders. Access remains restricted
+to managers and administrators.
+
+Back to account appears to the right of the list heading and returns to the
+source account with its account-search parameters. The existing helper validates
+next. Apply retains the customer and return URL through hidden fields and starts
+on page one. Reset restores All for that customer and retains the return URL;
+the general list keeps its existing active-order default. Pagination by 20 and
+Open → Back retain the customer, status, page and path back to the account.
+
+Invoices waiting counts only that customer's NEW/PROCESSING orders needing an
+invoice without an active ISSUED document. The selected list status does not
+change this count. The list and counter share get_customer_queryset.
+
+Checks on 2026-12-01: **52 related tests in 80.826 seconds** — 5 new list tests,
+36 existing manager-view tests and 11 account-detail tests, including the new
+navigation test. Ruff for finance/orders, git diff --check and manual checks passed.
+Models, migrations, financial operations and relationship diagrams are unchanged.
+The latest full run remains **1242 tests on 2026-11-26**.
 
 <a id="order-funds-models"></a>
 
@@ -1289,6 +1318,12 @@ The latest verified full run passed **1242 tests in 1057.890 seconds on
 batch-addition APIs, money workflows and existing scenarios. The related run
 passed **109 tests in 89.852 seconds**. Project-wide Ruff,
 `makemigrations --check --dry-run` (No changes detected) and `git diff --check` passed.
+
+After account-to-orders navigation, **52 related tests in 80.826 seconds passed
+on 2026-12-01**, together with finance/orders Ruff and whitespace checks.
+Navigation was checked manually; this is a related run after the full 1242-test
+checkpoint.
+
 Tests run against an isolated PostgreSQL test database. GitHub Actions is
 configured to execute the full suite on pushes to `dev` and `main`, and on
 pull requests targeting `main`.
@@ -1662,7 +1697,10 @@ with orders Ruff, whitespace and manual display checks.
 The quantity-reduction API first passed eight targeted tests and 88 related tests.
 Item removal is also complete: 16 combined targeted tests and 96 related tests,
 api/orders and orders Ruff, and whitespace checks passed.
-All three item-editing APIs are complete; PHASE 23 closure tasks remain.
+History and all three item-editing APIs are committed as `6da4d12`.
+Account-to-orders navigation is complete: 52 related tests in 80.826 seconds,
+finance/orders Ruff, whitespace and manual checks passed on 2026-12-01.
+Next: the Pending/default/mock audit; PHASE 23 closure tasks remain.
 See the [current resume point](phase-23-deposits-and-order-settlement.md#item-editing-next-session).
 
 Receipt confirmation, assigning funds to an order, shipment settlement and

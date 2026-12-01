@@ -30,6 +30,63 @@ class TestsManagerAccountSummaryViews(TestCase):
         self.manager = create_test_manager()
         self.account = create_personal_customer_account(user=self.user)
 
+    # Из карточки счёта можно открыть все заказы выбранного клиента.
+    # Список содержит обратную ссылку в исходную карточку,
+    # сохраняя параметры поиска финансовых счетов.
+    def test_account_detail_links_to_customer_orders(self):
+        list_url = (
+            reverse("finance:manager_account_list")
+            + "?"
+            + urlencode(
+                {
+                    "q": self.user.email,
+                    "account_id": self.account.pk,
+                    "account_type": self.account.account_type,
+                    "status": self.account.status,
+                    "page": 1,
+                },
+            )
+        )
+        account_url = (
+            reverse(
+                "finance:manager_account_detail",
+                kwargs={"pk": self.account.pk},
+            )
+            + "?"
+            + urlencode({"next": list_url})
+        )
+        orders_url = (
+            reverse("orders:manager_order_list")
+            + "?"
+            + urlencode(
+                {
+                    "customer_id": self.user.pk,
+                    "status": "all",
+                    "next": account_url,
+                },
+            )
+        )
+
+        self.client.force_login(self.manager)
+
+        response = self.client.get(account_url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Customer orders")
+        self.assertContains(
+            response,
+            f'href="{escape(orders_url)}"',
+        )
+
+        orders_response = self.client.get(orders_url)
+
+        self.assertEqual(orders_response.status_code, 200)
+        self.assertContains(orders_response, "Back to account")
+        self.assertContains(
+            orders_response,
+            f'href="{escape(account_url)}"',
+        )
+
     # Карточка счёта клиента без заказов получает три нулевые суммы.
     # Чтение страницы не создаёт заказы или финансовые операции.
     def test_account_without_orders_has_zero_summary(self):

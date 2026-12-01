@@ -15,20 +15,21 @@ Staff snapshot/username/reason history is collapsed, paginated by 20 and retains
 navigation. Customers see the change indicator in My Orders and detail without
 private reasons.
 
-Checkpoint 2026-11-26: **1242 tests in 1057.890 seconds**.
-The related run passed **109 tests in 89.852 seconds**. Project-wide Ruff,
-model/migration consistency (No changes detected) and whitespace checks passed.
-Models, migrations and relationship diagrams did not change in this checkpoint.
-It is ready to commit; the earlier committed baseline was `835daed`
-(website batch addition). Dated sections retain historical checks.
+Latest full run: **1242 tests in 1057.890 seconds on 2026-11-26**.
+Staff history, the customer indicator and item-editing APIs are committed as
+`6da4d12`; dated sections retain that checkpoint's checks.
 
-Next: account-to-customer-orders navigation with retained context, Pending/
-default/mock audit, independent concurrency checks, amount/source reconciliation
-and end-to-end validation, and the minimal 1C exchange contract. Only after
-PHASE 23 closure: PHASE 24 (minimal 1C) and PHASE 25 (controlled pilot without
-real sales/live external payments).
+Account-to-customer-orders navigation with retained context is complete.
+Checkpoint 2026-12-01: **52 related tests in 80.826 seconds**, finance/orders
+Ruff, git diff --check and manual checks passed. No new models, migrations or
+relationship-diagram changes; staged diff review remains before committing.
 
-Current work order (updated 2026-11-26): [nine steps and checkpoints](#current-work-order).
+Next: Pending/default/mock audit, independent concurrency checks, amount/source
+reconciliation and an end-to-end scenario, and the minimal 1C exchange contract.
+Only after PHASE 23 closure: PHASE 24 (minimal 1C) and PHASE 25 (controlled pilot
+without real sales/live external payments).
+
+Current work order (updated 2026-12-01): [nine steps and checkpoints](#current-work-order).
 
 ## Completed Steps and Current Implementation Boundary
 
@@ -1397,7 +1398,33 @@ The shared module now has **29 targeted API tests**: 8 reductions, 8 removals an
 The full run passed **1242 tests in 1057.890 seconds**; project-wide Ruff,
 makemigrations --check --dry-run (No changes detected) and whitespace checks passed.
 Models, migrations and relationships did not change; diagrams remain current.
-This checkpoint is ready to commit. Next: PHASE 23 closure tasks in the resume plan.
+History and the item-editing APIs are committed as `6da4d12`.
+
+<a id="account-customer-orders-navigation"></a>
+
+### Customer account to customer orders — 2026-12-01
+
+Customer orders in Customer information opens the staff list of all orders
+belonging to the account owner. The customer_id filter uses the exact user ID;
+status=all includes completed and cancelled orders. Access remains restricted
+to managers and administrators.
+
+Back to account appears to the right of the list heading and returns to the
+source account with its account-search parameters. The existing helper validates
+next. Apply retains the customer and return URL through hidden fields and starts
+on page one. Reset restores All for that customer and retains the return URL;
+the general list keeps its existing active-order default. Pagination by 20 and
+Open → Back retain the customer, status, page and path back to the account.
+
+Invoices waiting counts only that customer's NEW/PROCESSING orders needing an
+invoice without an active ISSUED document. The selected list status does not
+change this count. The list and counter share get_customer_queryset.
+
+Checks on 2026-12-01: **52 related tests in 80.826 seconds** — 5 new list tests,
+36 existing manager-view tests and 11 account-detail tests, including the new
+navigation test. Ruff for finance/orders, git diff --check and manual checks passed.
+Models, migrations, financial operations and relationship diagrams are unchanged.
+The latest full run remains **1242 tests on 2026-11-26**.
 
 ## Remaining Decisions Before Further Financial Migrations
 
@@ -1658,10 +1685,11 @@ project-wide Ruff and git diff --check (LF/CRLF warnings only).
    whether Pending remains necessary for actual online payment attempts.
    Record that decision and update affected model choices/defaults, existing
    data, migrations and tests as needed. Preserve financial history.
-   At the end of PHASE 23, add navigation from the customer account page to the
-   staff list of that customer's orders with a pre-applied customer filter.
-   Preserve the filter through pagination and provide a return to the original
-   account page with its account-search context.
+   Account-to-customer-orders navigation is complete as of 2026-12-01:
+   exact customer filter, All, Apply/Reset, pagination and return with the
+   account-search context. The invoice count is customer-scoped; 52 related
+   tests, finance/orders Ruff, whitespace and manual checks passed.
+   See [details](#account-customer-orders-navigation).
    Independently test concurrent financial actions and invoice
    numbering, reconcile amounts/sources, run the full suite and a manual
    end-to-end scenario. Synchronize both READMEs, diagrams and plans; prepare
@@ -1678,55 +1706,46 @@ changing the sequence for a new request.
 
 <a id="item-editing-next-session"></a>
 
-### Checkpoint — 26 November 2026
+### Checkpoint — 1 December 2026
 
-Completed since `835daed` (website batch addition, 2026-11-24):
-
-- Selected-order history for managers/administrators: saved snapshots, author
-  username, reason, newest first, 20-entry pages, collapsed display and preserved
-  navigation. Customers receive neither internal history nor reasons.
-- Customer Order updated indicator in My Orders and detail. Per-order flags
-  require no individual history query for each list row; owner access,
-  status/page filters and return navigation are retained.
-- Quantity-reduction, selected-line removal and batch-addition APIs. Reasons
-  are required and shared for a batch. Existing services retain transaction
-  boundaries, reservations, totals and audit. Final-line, PROCESSING,
-  issued-invoice and recorded-shipment guards are preserved.
-- Confirmed customer prices are rechecked independently of the manager category.
-  Invalid nested data, inactive products, second-row stock failure and stale
-  prices leave the complete batch unchanged.
-- api.orders.tests.test_order_item_editing_api has 29 tests and shared setUp/
-  helpers. Other new modules cover one history selector test, five staff-history
-  view tests and seven customer-indicator scenarios.
+Customer account to customer orders navigation is complete:
+Customer orders opens All for the exact account owner's user ID. Apply retains
+the customer and return URL; Reset restores All on page one. Pagination and
+Open → Back retain the customer, status, page and return path.
+Back to account restores the source account with its search parameters.
+Invoices waiting counts only that customer's active orders without an
+issued invoice, independently of the selected list status.
 
 **Confirmed checks:**
 
-- Full run: **1242 tests in 1057.890 seconds on 2026-11-26**.
-- Related run: **109 tests in 89.852 seconds**, covering api.orders and
-  shop_epower.orders.tests.test_order_item_editing_services.
-- Project-wide Ruff passed; makemigrations --check --dry-run: No changes detected.
-- git diff --check passed; staged whitespace review remains before committing.
-- Staff display/collapse and customer indicators were checked manually.
+- **52 related tests in 80.826 seconds on 2026-12-01**: 5 new list tests,
+  36 manager-order-view tests and 11 account-detail tests.
+- This step adds 5 list tests and 1 account-navigation test.
+  Shared fixtures and URLs are reused in setUp.
+- Finance/orders Ruff and git diff --check passed.
+- Navigation, status changes, Reset and return were checked manually.
+- Latest full run: **1242 tests in 1057.890 seconds on 2026-11-26**.
+  History and item-editing APIs are committed as `6da4d12`.
 - No unfinished RED, new models or migrations; relationship diagrams remain current.
-  The previous full baseline was 1200 tests on 2026-11-24.
 
 **Next actions:**
 
-1. Review the staged diff and commit this checkpoint. Git remains user-run.
-2. Continue closure tasks: account-detail navigation to that customer's staff
-   order list with a pre-applied filter, retained pagination and return to the
-   original account with its account-search context.
-3. Audit Pending/default, legacy manual services and website/API actions, and
-   the mock provider; record the online-attempt decision and any required changes.
-4. Verify independent financial concurrency and invoice numbering, reconcile
-   amounts/sources, run an end-to-end scenario and prepare the minimal 1C exchange
-   contract. Then perform final regression and documentation synchronization.
+1. Review the staged diff and commit navigation. Git remains user-run.
+2. Audit Pending/default, legacy create_payment_for_order and
+   reset_payment_to_pending, related website/API actions and the mock provider.
+   Record the online-attempt decision and any required changes; preserve
+   financial history.
+3. Verify independent financial concurrency and invoice numbering.
+4. Reconcile amounts, available balances, assignments, debt, payouts and sources.
+5. Run manual end-to-end order, money and correction scenarios.
+6. Prepare the minimal 1C exchange contract.
+7. Run final regression, synchronize both language versions of documentation
+   and only then close PHASE 23.
 
-Account-to-orders navigation was explicitly added on 2026-11-24 and remains a
-required closure item. Preserve receipt/assignment/payout separation, LIFO
-release of excess prepayment and independent fulfillment/settlement.
-PHASE 23 is not complete. PHASES 24/25 follow closure; the pilot excludes real
-sales and live external payments.
+Account-to-orders navigation, added to the plan on 2026-11-24, is complete.
+Preserve receipt/assignment/payout separation, LIFO release of excess prepayment
+and independent fulfillment/settlement. PHASE 23 is not complete.
+PHASES 24/25 follow closure; the pilot excludes real sales and live payments.
 
 Teaching sequence: one targeted test → user result → explanation and minimal
 implementation → repeat the test. Run related modules after completed behavior.
