@@ -100,7 +100,7 @@ Django checks, and migration-state check passed at phase closure.
 
 ## PHASE 23 --- Order Funds & Full-Shipment Settlement
 
-Current work order (2026-11-24): [nine steps and checkpoints](phase-23-deposits-and-order-settlement.md#current-work-order).
+Current work order (2026-12-02): [nine steps and checkpoints](phase-23-deposits-and-order-settlement.md#current-work-order).
 Payment model protection is complete: nullable order, the at-least-one-reference
 constraint and migrations 0012/0013. The user confirmed 14 model/history tests,
 scoped Ruff and no outstanding model migrations. Both-language diagrams are updated;
@@ -180,11 +180,12 @@ key conflicts, debt/balance refusals, missing account and invalid amount/method
 are covered. This scoped run does not replace the latest full-project result.
 Payment website route unification is complete; invoice snapshots/item edits are next.
 Journal statuses are Paid / Returned / Cancelled. Returned is a payout projection;
-Pending entries/options are excluded here, while mock/legacy model support remains.
-Step 9 includes an explicit Pending/default and legacy-payment audit: review
-create/reset services, their website/API actions and the mock provider; remove
-obsolete manual flows, decide the online-attempt status model and update data,
-migrations and tests as needed without losing financial history.
+Pending is retired from active PaymentStatus; the default is PAID, with
+CANCELLED retained for receipt correction. MANUAL is the sole active provider.
+Legacy mock pages, manual status-change/reset website/API actions and services
+are removed. Historical values remain readable, including the archive mock
+filter. Migration 0019 changes field choices/default only; real online payments
+remain a future integration through the financial core.
 The nine legacy-test failures are resolved; mixed pagination and the initially
 hidden history are verified. The full-project regression checkpoint passed.
 Payment website routes now use `/shop/payments/`; the `payments` namespace
@@ -249,14 +250,52 @@ price snapshot, reservations and history entry with the shared reason and actor.
 The related regression passed 111 tests in 153.416 seconds; the full suite passed
 1200 tests in 1262.037 seconds on 2026-11-24. Project-wide Ruff,
 model/migration consistency (No changes detected) and whitespace checks passed.
-Next: commit this batch-addition checkpoint, then staff history display,
-the customer edit indicator and editing APIs. Independent concurrency/retry
-coverage and the Pending/mock audit remain in step 9. PHASE 23 is not complete.
+Batch addition is committed as `835daed`. Staff change history is implemented
+and checked on 2026-11-25: order-scoped snapshots with usernames/private reasons,
+collapsed display, 20-entry pages, expansion and preserved list-return context.
+One selector test, five history-view tests and seven related modules passed;
+orders Ruff, whitespace and manual display/collapse checks passed.
+See [staff history](phase-23-deposits-and-order-settlement.md#order-item-change-history).
+The website customer indicator is complete: Order updated in My Orders and
+detail, owner scoping, private reasons, Exists flags without per-row history
+queries, and retained status/page/navigation. Seven indicator tests and the
+combined 36-test run passed in 34.759 seconds on 2026-11-25; orders Ruff,
+whitespace and manual display checks passed.
+See [customer indicator](phase-23-deposits-and-order-settlement.md#customer-order-change-indicator).
+The quantity-reduction API is complete: manager/admin success, customer denial,
+required reasons, quantity/status/invoice/shipment guards and retained audit.
+Eight targeted tests and 88 related tests, api/orders and orders Ruff, and
+whitespace checks passed on 2026-11-25.
+See [quantity API](phase-23-deposits-and-order-settlement.md#order-item-quantity-api).
+Item removal is also complete: selected-line deletion, stock/reservation release,
+original author/reason, final-line protection and all editing guards.
+At the 2026-11-25 removal checkpoint, the shared module had 16 tests; 96 related tests,
+api/orders and orders Ruff and whitespace checks passed on 2026-11-25.
+See [editing APIs](phase-23-deposits-and-order-settlement.md#order-item-removal-api).
+The batch-addition API is now complete: a nonempty item list, one shared reason,
+confirmed customer prices, row validation and whole-batch rollback. The shared
+API module has 29 tests. The 109-test related run passed in 89.852 seconds and
+the full run passed 1242 tests in 1057.890 seconds on 2026-11-26; project-wide
+Ruff, migration consistency (No changes detected) and whitespace checks passed.
+See [batch API](phase-23-deposits-and-order-settlement.md#order-item-batch-addition-api).
+History and item-editing APIs are committed as `6da4d12`.
+Account-to-customer-orders navigation is complete as of 2026-12-01: exact
+customer_id, All, retained context in Apply/Reset, pagination and Open → Back,
+and a validated Back to account with account-search parameters. Invoices waiting
+counts only the selected customer's active orders without an issued invoice.
+**52 related tests in 80.826 seconds**, finance/orders Ruff, git diff --check
+and manual checks passed. Models and relationship diagrams are unchanged.
+See [account-to-orders navigation](phase-23-deposits-and-order-settlement.md#account-customer-orders-navigation).
+Navigation is committed as `f275fd1`. Legacy-payment cleanup is implemented
+and checked on 2026-12-02. The full run of **1204 tests in 3631.360 seconds**
+passed 1203 tests and found one outdated All-filter assertion. After its test-only
+correction, **25 related tests passed in 28.639 seconds**. Project-wide Ruff,
+migration consistency (No changes detected) and whitespace checks passed.
+The full suite was not rerun after the correction.
+See [cleanup and migration details](phase-23-deposits-and-order-settlement.md#legacy-payment-cleanup).
+Next: independent financial concurrency and invoice numbering, reconciliation,
+an end-to-end scenario and the minimal 1C contract. PHASE 23 is not complete.
 See [the resume plan](phase-23-deposits-and-order-settlement.md#item-editing-next-session).
-End-of-PHASE-23 task added on 2026-11-24: provide navigation from a customer
-account page to that customer's staff order list. Pre-apply the customer filter,
-retain it through pagination and preserve return to the source account/search.
-This sequence preserves all unfinished work and does not mark PHASE 23 complete.
 
 Status: implementation started; remaining architecture decisions are being refined.
 
@@ -507,10 +546,25 @@ Orderless account funding, inline receipt/payout forms, receipt correction and
 the combined Payments journal are implemented. Personal/legal accounts and
 safe return context remain separate. New invoice snapshots and pre-shipment
 quantity reduction/removal/batch addition are implemented.
-The current checkpoint is ready to commit after the full 1200-test run.
-Next: staff order-change history, the customer edit indicator and editing APIs.
-Finish the step 9 account-to-orders link, Pending/mock audit, independent
-concurrency/retry checks, final reconciliation and the minimal 1C contract.
+Website batch addition is committed as `835daed`. Staff order-change history
+passed scoped checks on 2026-11-25. The fully green checkpoint on 2026-11-26
+contained 1242 tests and took 1057.890 seconds.
+The website customer indicator passed seven targeted tests and the combined
+36-test run in 34.759 seconds on 2026-11-25, orders Ruff, whitespace and
+manual checks. The quantity-reduction API subsequently passed eight targeted
+tests and 88 related tests, api/orders and orders Ruff and whitespace checks.
+At the removal checkpoint, the shared module had 16 targeted tests and
+the 96-test related run, api/orders and orders Ruff and whitespace checks passed.
+Batch API is also complete: 29 targeted API tests and 109 related tests
+in 89.852 seconds, then the full 1242-test run in 1057.890 seconds on 2026-11-26.
+Project-wide Ruff, migration consistency and whitespace checks passed.
+History and APIs are committed as `6da4d12`; account-to-orders navigation as
+`f275fd1`. Navigation passed 52 related tests in 80.826 seconds and manual checks.
+Legacy-payment cleanup is implemented; the current suite contains 1204 tests.
+The full run found one outdated filter assertion; it is corrected and the
+25-test related rerun passed. Project-wide Ruff, migration consistency and
+whitespace checks passed on 2026-12-02. Independent concurrency, amount/source
+reconciliation, an end-to-end scenario and the minimal 1C contract remain.
 Application changes/checks remain user-run; diagrams change when model links do.
 PHASE 23 is not complete.
 See the [model diagrams and settlement example](phase-23-deposits-and-order-settlement.md#order-funds-models)

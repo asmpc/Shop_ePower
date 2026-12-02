@@ -62,7 +62,7 @@ class TestManagerPaymentHistoryAPI(
     ):
         create_test_payment_history(
             payment=self.payment,
-            old_status=PaymentStatus.PENDING,
+            old_status="pending",
             new_status=PaymentStatus.PAID,
             comment="Payment confirmed.",
             changed_by=self.manager,
@@ -105,7 +105,7 @@ class TestManagerPaymentHistoryAPI(
     ):
         create_test_payment_history(
             payment=self.payment,
-            old_status=PaymentStatus.PENDING,
+            old_status="pending",
             new_status=PaymentStatus.PAID,
             comment="Payment confirmed.",
             changed_by=self.admin,
@@ -214,7 +214,7 @@ class TestManagerPaymentHistoryAPI(
     ):
         create_test_payment_history(
             payment=self.payment,
-            old_status=PaymentStatus.PENDING,
+            old_status="pending",
             new_status=PaymentStatus.PAID,
             comment="First",
             changed_by=self.manager,

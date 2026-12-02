@@ -7,14 +7,12 @@ from shop_epower.payments.choices import PaymentMethod
 
 
 class PaymentStatus(models.TextChoices):
-    PENDING = "pending", "Pending"
     PAID = "paid", "Paid"
     CANCELLED = "cancelled", "Cancelled"
 
 
 class PaymentProvider(models.TextChoices):
     MANUAL = "manual", "Manual"
-    MOCK = "mock", "Mock provider"
 
 
 class Payment(models.Model):
@@ -42,7 +40,7 @@ class Payment(models.Model):
     status = models.CharField(
         max_length=30,
         choices=PaymentStatus.choices,
-        default=PaymentStatus.PENDING,
+        default=PaymentStatus.PAID,
     )
 
     provider = models.CharField(

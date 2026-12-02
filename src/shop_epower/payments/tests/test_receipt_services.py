@@ -26,10 +26,7 @@ from shop_epower.payments.models import (
     PaymentProvider,
     PaymentStatus,
 )
-from shop_epower.payments.services import (
-    record_manual_order_payment,
-    reset_payment_to_pending,
-)
+from shop_epower.payments.services import record_manual_order_payment
 
 
 class TestsPaymentReceiptServices(TestCase):
@@ -263,45 +260,6 @@ class TestsPaymentReceiptServices(TestCase):
         self.assertEqual(deposit.account, self.account)
         self.assertEqual(deposit.created_by, admin)
         self.assertEqual(deposit.actor_type, AccountTransactionActorType.ADMIN)
-        self.assertEqual(Payment.objects.count(), 1)
-        self.assertEqual(self.account.transactions.count(), 1)
-        self.assertEqual(self.account.available_balance, Decimal("40.00"))
-        self.assertEqual(self.account.debt_balance, Decimal("0.00"))
-
-    # Проверяем защиту подтверждённого поступления:
-    # старый сброс в PENDING запрещён для платежа с пополнением.
-    # Статус, связь, комментарий, история и баланс остаются прежними.
-    def test_linked_receipt_cannot_be_reset_to_pending(self):
-        payment = record_manual_order_payment(
-            order=self.order,
-            amount=Decimal("40.00"),
-            method=PaymentMethod.ON_RECEIPT,
-            operation_key="office:receipt:reset-forbidden:001",
-            created_by=self.manager,
-            comment="Office receipt confirmed.",
-        )
-
-        deposit_id = payment.deposit_transaction_id
-        history_count = payment.history.count()
-        admin = create_test_admin()
-
-        with self.assertRaisesMessage(
-                ValidationError,
-                "A payment linked to a financial deposit cannot be reset to pending.",
-        ):
-            reset_payment_to_pending(
-                payment=payment,
-                comment="Reset attempted.",
-                changed_by=admin,
-            )
-
-        payment.refresh_from_db()
-        self.account.refresh_from_db()
-
-        self.assertEqual(payment.status, PaymentStatus.PAID)
-        self.assertEqual(payment.deposit_transaction_id, deposit_id)
-        self.assertEqual(payment.manager_comment, "Office receipt confirmed.")
-        self.assertEqual(payment.history.count(), history_count)
         self.assertEqual(Payment.objects.count(), 1)
         self.assertEqual(self.account.transactions.count(), 1)
         self.assertEqual(self.account.available_balance, Decimal("40.00"))

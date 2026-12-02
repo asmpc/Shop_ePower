@@ -99,12 +99,14 @@ def get_money_movements_for_staff(
     ):
         return receipts.none()
 
+    # Значение mock допускается для чтения исторических записей.
     if provider not in (
         "",
         PaymentProvider.MANUAL,
-        PaymentProvider.MOCK,
+        "mock",
     ):
         return receipts.none()
+
     payouts = (
         CustomerPayout.objects.order_by()
         .annotate(

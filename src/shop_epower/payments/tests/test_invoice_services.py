@@ -60,7 +60,7 @@ class TestsInvoiceServices(TestCase):
         self.payment = create_test_payment(
             order=self.order,
             method=PaymentMethod.INVOICE,
-            status=PaymentStatus.PENDING,
+            status=PaymentStatus.PAID,
             provider=PaymentProvider.MANUAL,
             amount=Decimal("100.00"),
             currency_snapshot=get_base_currency(),

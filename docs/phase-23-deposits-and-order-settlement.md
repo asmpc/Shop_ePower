@@ -2,37 +2,37 @@
 
 **English | [Русский](ru/phase-23-deposits-and-order-settlement.md)**
 
-Status: implementation in progress. Receipt/invoice foundations, assignment
-before/after shipment and full shipment with prepayment application are
-implemented. Full shipment is connected to website/API completion; receipt
-registration, explicit assignment and whole-assignment cancellation are connected
-to the staff website and API. Customer balances are available on the profile and
-through the read-only API. The staff shipped-unpaid list is implemented with
-search, pagination and preserved return context. Receipt correction is connected
-to the website/API. Manual payout models, service, website and API are implemented.
-Payment website routes use `/shop/payments/`. New invoice line snapshots and
-snapshot-based PDFs are implemented. The schema migration is applied and a new
-invoice PDF is manually verified. Pre-shipment editing services are implemented;
-quantity reduction/removal and Payment actions use inline staff order forms.
-The 2026-11-23 website checkpoint passed 79 related tests in 88.412 seconds.
-Confirmation below Order actions subsequently passed 36 staff order-page tests
-in 77.028 seconds and manual checks; Esc closes confirmation without changing the order.
-The earlier related editing run passed 53 tests in 81.790 seconds; buttons remain
-visible with an issued invoice and explain that it must first be cancelled.
-Account money forms are complete: receipt/payout errors stay on the account page,
-and successful submissions and Payments navigation preserve search context.
-On 2026-11-24 all 62 related tests passed in 86.084 seconds, with finance/payments
-Ruff and whitespace checks. That earlier full run passed 1182 tests.
-Batch addition with one shared reason is now implemented and manually checked.
-The related run passed 111 tests in 153.416 seconds; the latest full run passed
-1200 tests in 1262.037 seconds on 2026-11-24. Project-wide Ruff, model/migration
-consistency (No changes detected) and whitespace checks passed.
-Next: commit batch addition, then staff history display, the customer edit
-indicator and editing APIs.
-Legacy demonstration invoices do not require a data backfill migration.
-PHASE 23 is not complete.
+Status: implementation in progress; PHASE 23 is not complete.
+Receipts, assignment/release before and after shipment, full shipment with
+prepayment application, receipt correction and manual payouts are connected
+to website/API. Customer balances are available on the profile/API; the
+unpaid-shipment work list retains search, pagination and return context.
+New invoices/PDFs use independent snapshots. Account/order money forms are inline.
 
-Current work order (updated 2026-11-24): [nine steps and checkpoints](#current-work-order).
+Pre-shipment editing is implemented in services, website and API: quantity
+reduction, selected-line removal and batch addition with one shared reason.
+Staff snapshot/username/reason history is collapsed, paginated by 20 and retains
+navigation. Customers see the change indicator in My Orders and detail without
+private reasons.
+
+The latest full run checked **1204 tests in 3631.360 seconds on 2026-12-02**:
+1203 passed; one outdated All-filter assertion failed. After its test-only
+correction, **25 related tests passed in 28.639 seconds**. Project-wide Ruff,
+model/migration consistency (No changes detected) and whitespace checks passed.
+The full suite was not rerun after the assertion correction.
+The previous fully green full run was 1242 tests on 2026-11-26.
+
+Staff history/item-editing APIs are committed as `6da4d12`; account-to-orders
+navigation as `f275fd1`. Legacy-payment cleanup is implemented and checked:
+active PAID/CANCELLED, MANUAL only, archive history retained and migration 0019
+created. See [cleanup results](#legacy-payment-cleanup).
+
+Next: independent financial concurrency and invoice numbering, amount/source
+reconciliation, a manual end-to-end scenario and the minimal 1C exchange contract.
+Only after PHASE 23 closure: PHASE 24 (minimal 1C) and PHASE 25 (controlled pilot
+without real sales/live external payments).
+
+Current work order (updated 2026-12-02): [nine steps and checkpoints](#current-work-order).
 
 ## Completed Steps and Current Implementation Boundary
 
@@ -1285,6 +1285,150 @@ in 153.416 seconds**; the full run passed **1200 tests in 1262.037 seconds on
 2026-11-24**. Project-wide Ruff, model/migration consistency (No changes detected)
 and `git diff --check` passed. No new migration is required for this checkpoint.
 
+<a id="order-item-change-history"></a>
+
+## Staff order-item change history — 2026-11-25
+
+A separate collapsed Order item changes panel below Order items has a Change
+history button on the right. It shows change type, time, the author's username,
+product-name and price snapshots, before/after quantities and order totals,
+and the private reason. It uses saved OrderItemChange data, including removed lines.
+
+The selector returns only the selected order's history, newest time/pk first,
+and loads authors in one query. Pages contain 20 entries; navigation expands
+the panel, scrolls back to it and retains the source list's filters/page.
+Links use the order-detail route and the validated back_url.
+
+Managers and administrators can view the history; authors remain the employees
+who made each edit. Customers receive 403 on the staff page, and their own
+order detail exposes neither internal history nor reasons. The user confirmed
+selector/view checks, seven related modules, orders Ruff, git diff --check
+and manual display/collapse checks. A subsequent full run passed 1242 tests
+in 1057.890 seconds on 2026-11-26. Models, links and migrations are unchanged.
+The website customer indicator and all three item-editing APIs are complete.
+
+Validation: one selector test and five history-view tests passed individually.
+The user then confirmed a related run of test_order_item_change_selectors,
+test_order_item_change_views, test_manager_views, test_order_item_addition_views,
+test_order_item_quantity_views, test_order_item_removal_views and
+test_order_detail_views. No new full-suite count or duration was reported.
+
+<a id="customer-order-change-indicator"></a>
+
+## Customer order-change indicator — 2026-11-25
+
+On the website, My Orders shows a blue Order updated badge beside the status
+when saved item-change history exists. Customer order detail shows the notice
+before Order information; items and totals reflect the current order.
+Unchanged orders have no notice, including when another order has changes.
+
+Detail uses order.item_changes.exists(); the list annotates has_item_changes
+with Exists/OuterRef in its order query. Reading flags on loaded rows does not
+issue individual history queries. Multiple changes retain one list row per order
+and correct pagination.
+
+Customers see only their own orders; another customer's detail returns 404.
+Reasons and internal change history remain staff-only.
+Status filters, page and My Orders → detail → Back navigation are retained.
+The flag reports an edit without adding website customer approval.
+
+The user confirmed seven targeted indicator tests and a combined run of
+**36 tests in 34.759 seconds on 2026-11-25**: indicator, customer pagination/detail,
+history selector and staff history views. Orders Ruff and git diff --check passed;
+the list badge and detail notice were checked manually.
+A subsequent full run passed 1242 tests in 1057.890 seconds on 2026-11-26.
+Models, migrations and relationship diagrams are unchanged. Quantity-reduction and removal APIs are implemented below.
+
+<a id="order-item-quantity-api"></a>
+<a id="order-item-removal-api"></a>
+
+## Quantity-reduction and item-removal APIs — 2026-11-25
+
+Both operations allow managers and administrators and return an updated order
+through OrderDetailSerializer with 200. Customers receive 403 even for their own order.
+
+- `POST /api/orders/manage/items/{item_id}/reduce/` requires new_quantity and
+  reason and calls reduce_order_item_quantity. Quantity must be an integer in
+  1..current-1. Reducing 7 → 5 at a price of 100 releases two reserved units,
+  changes 700 → 500 and records the author/reason.
+- `POST /api/orders/manage/items/{item_id}/remove/` requires reason and calls
+  remove_order_item. The last order line cannot be removed regardless of its
+  unit count. Removing the first batch from 7 × 100 + 2 × 130 leaves 260 and
+  returns seven units to stock. History retains the removed line's numeric ID
+  snapshot, author, reason, quantities and order totals.
+
+Missing/blank reasons, non-PROCESSING status, an issued invoice and a recorded
+shipment are rejected with 400 without changes. A recorded shipment blocks edits
+even with a PROCESSING label; its snapshots, debt and original transaction remain.
+The order is reloaded before serializing its updated total and items.
+
+Tests share api.orders.tests.test_order_item_editing_api,
+TestsManagerOrderItemEditingAPI, with common setUp, a second price-batch helper
+and unchanged-state checks accepting expected status/total.
+**16 targeted tests** passed: eight quantity reductions and eight removals.
+The first quantity-API checkpoint included 88 related tests. At the 2026-11-25
+stopping point, the user confirmed **96 related tests** (api.orders and
+test_order_item_editing_services), api/orders and orders Ruff, and git diff --check.
+No duration was reported for the 96-test run. The subsequent full run passed
+1242 tests in 1057.890 seconds on 2026-11-26. Models/migrations/links are unchanged.
+Batch-addition API is also implemented in the following section.
+
+<a id="order-item-batch-addition-api"></a>
+
+## Batch-addition API — 2026-11-26
+
+`POST /api/orders/manage/{order_id}/items/add/` requires one shared reason and a
+nonempty items list. Each row contains an active product ID, positive integer
+quantity and positive decimal confirmed_unit_price. The serializer prepares
+product objects and Decimal values; the view calls the existing add_order_items
+once for the complete batch and returns an updated order with 200.
+
+Managers and administrators may perform the action; customers receive 403 even
+for their own order. Each new line has its own ADDED entry with the shared
+reason and actual author. Existing price batches are retained.
+The baseline example is 700 + 2 × 130 + 1 × 260 = 1220.
+Prices use the order owner's category: a customer discount of 10% and manager
+category of 20% require confirmed prices 117/234, producing a total of 1168.
+
+Invalid nested data rejects the request before saving. Insufficient stock in the
+second row or a stale confirmed price rolls back the whole batch, including the
+first processed line, reservations and history. A supplier price changed before
+the request remains. The service enforces PROCESSING, issued-invoice and recorded-
+shipment guards. Adding items creates no receipt, invoice or financial transaction.
+
+The shared module now has **29 targeted API tests**: 8 reductions, 8 removals and
+13 additions. **109 related tests in 89.852 seconds** passed on 2026-11-26.
+The full run passed **1242 tests in 1057.890 seconds**; project-wide Ruff,
+makemigrations --check --dry-run (No changes detected) and whitespace checks passed.
+Models, migrations and relationships did not change; diagrams remain current.
+History and the item-editing APIs are committed as `6da4d12`.
+
+<a id="account-customer-orders-navigation"></a>
+
+### Customer account to customer orders — 2026-12-01
+
+Customer orders in Customer information opens the staff list of all orders
+belonging to the account owner. The customer_id filter uses the exact user ID;
+status=all includes completed and cancelled orders. Access remains restricted
+to managers and administrators.
+
+Back to account appears to the right of the list heading and returns to the
+source account with its account-search parameters. The existing helper validates
+next. Apply retains the customer and return URL through hidden fields and starts
+on page one. Reset restores All for that customer and retains the return URL;
+the general list keeps its existing active-order default. Pagination by 20 and
+Open → Back retain the customer, status, page and path back to the account.
+
+Invoices waiting counts only that customer's NEW/PROCESSING orders needing an
+invoice without an active ISSUED document. The selected list status does not
+change this count. The list and counter share get_customer_queryset.
+
+Checks on 2026-12-01: **52 related tests in 80.826 seconds** — 5 new list tests,
+36 existing manager-view tests and 11 account-detail tests, including the new
+navigation test. Ruff for finance/orders, git diff --check and manual checks passed.
+Models, migrations, financial operations and relationship diagrams are unchanged.
+At this checkpoint, the latest full run was **1242 tests on 2026-11-26**.
+
 ## Remaining Decisions Before Further Financial Migrations
 
 - Receipt registration already uses a stable `operation_key` and linked
@@ -1329,9 +1473,18 @@ and `git diff --check` passed. No new migration is required for this checkpoint.
   The latest related run passed 111 tests in 153.416 seconds; the full run passed
   1200 tests in 1262.037 seconds on 2026-11-24. Project-wide Ruff,
   model/migration consistency and whitespace checks passed.
-  Commit this checkpoint before starting the remaining work.
-  Staff history display, the customer edit indicator and
-  editing APIs remain queued. Other combinations with order cancellation, receipts,
+  Batch addition is committed as `835daed`. Staff history display passed its
+  selector/view checks and seven related modules on 2026-11-25, with orders Ruff,
+  whitespace and manual display/collapse checks. The website customer indicator
+  passed its seven tests and the combined 36-test run in 34.759 seconds on
+  2026-11-25; orders Ruff, whitespace and manual display checks passed.
+  The quantity-reduction API passed eight targeted tests and 88 related tests,
+  api/orders and orders Ruff, and whitespace checks on 2026-11-25.
+  Item-removal API is also complete: 16 combined targeted tests and 96 related
+  tests, api/orders and orders Ruff and whitespace checks passed on 2026-11-25.
+  Batch API is complete: 29 targeted API tests, 109 related tests in 89.852 seconds
+  and the full 1242-test run in 1057.890 seconds passed on 2026-11-26.
+  Other combinations with order cancellation, receipts,
   payouts and invoice snapshots, plus retries/concurrency, remain open.
   Never silently rewrite recorded shipments or original financial history.
 - How should the order-level debt list present multiple shipments or
@@ -1346,7 +1499,7 @@ before writing migrations.
 
 ## Incremental TDD Work Plan
 
-Single work order as of 2026-11-23. This list defines the immediate sequence;
+Single work order updated on 2026-12-02. This list defines the immediate sequence;
 earlier dated sections retain the history of decisions and validation.
 PHASE 23 remains open. Full shipment, debt creation, fund assignment/removal,
 customer balances and the staff shipped-unpaid list are implemented.
@@ -1512,21 +1665,34 @@ project-wide Ruff and git diff --check (LF/CRLF warnings only).
    The subsequent related run passed 111 tests in 153.416 seconds; the latest
    full run passed 1200 tests in 1262.037 seconds on 2026-11-24, with project-wide
    Ruff, model/migration consistency and whitespace checks.
-   Commit batch addition, then staff history/customer indicator and editing APIs.
+   Batch addition is committed as `835daed`. Staff history display is complete:
+   selector/view tests and seven related modules, orders Ruff, whitespace and
+   manual display/collapse checks passed on 2026-11-25.
+   The website customer indicator is complete: seven targeted tests and the
+   combined 36-test run in 34.759 seconds passed on 2026-11-25, with orders Ruff,
+   whitespace and manual checks. Quantity reduction through API passed eight
+   targeted tests and 88 related tests, api/orders and orders Ruff, and whitespace
+   checks on 2026-11-25. Removal API is also complete: 16 combined targeted tests
+   and 96 related tests, api/orders and orders Ruff and whitespace checks passed.
+   Batch API then passed 13 targeted scenarios (29 editing API tests overall),
+   109 related tests in 89.852 seconds and the full 1242-test run in 1057.890
+   seconds on 2026-11-26. Project-wide Ruff, migration consistency and whitespace
+   checks passed. Commit this checkpoint, then continue the closure tasks.
    New quantity at a new price is a separate line; update
    totals/reservations atomically. Explicitly cancel an issued invoice before
    editing; reject post-shipment edits. No partial-shipment interface or reversal
    of confirmed shipment is added.
-9. **Close PHASE 23.** Audit Pending and its model default, the old
-   create_payment_for_order/reset_payment_to_pending services and website/API
-   actions, and the mock provider. Remove obsolete manual-payment paths; decide
-   whether Pending remains necessary for actual online payment attempts.
-   Record that decision and update affected model choices/defaults, existing
-   data, migrations and tests as needed. Preserve financial history.
-   At the end of PHASE 23, add navigation from the customer account page to the
-   staff list of that customer's orders with a pre-applied customer filter.
-   Preserve the filter through pagination and provide a return to the original
-   account page with its account-search context.
+9. **Close PHASE 23.** Legacy-payment cleanup is implemented and checked on
+   2026-12-02: mock demonstration and manual status-change/reset services and
+   website/API actions removed; active statuses PAID/CANCELLED, default PAID,
+   active provider MANUAL only. Migration 0019 is created; financial history is
+   preserved. Real online payments remain a future financial-core integration.
+   See [cleanup results](#legacy-payment-cleanup).
+   Account-to-customer-orders navigation is complete as of 2026-12-01:
+   exact customer filter, All, Apply/Reset, pagination and return with the
+   account-search context. The invoice count is customer-scoped; 52 related
+   tests, finance/orders Ruff, whitespace and manual checks passed.
+   See [details](#account-customer-orders-navigation).
    Independently test concurrent financial actions and invoice
    numbering, reconcile amounts/sources, run the full suite and a manual
    end-to-end scenario. Synchronize both READMEs, diagrams and plans; prepare
@@ -1541,72 +1707,120 @@ application code, migrations, tests and Ruff; the assistant explains, reads and
 maintains documentation. Record the current point and unfinished step before
 changing the sequence for a new request.
 
+<a id="legacy-payment-cleanup"></a>
+
+### Legacy payment cleanup — decision on 2026-12-01
+
+The user confirmed that the old mock demonstration is no longer needed.
+It changes Payment status without crediting the account; website/API checkout
+already rejects online payments. Actual receipts use record_manual_account_payment/
+record_manual_order_payment and a linked financial transaction.
+
+Order: remove mock views, routes, URL service, template and their tests;
+then remove legacy manual actions/services; after clearing dependencies, retire
+Pending/default and old test assumptions and prepare any required migrations.
+Preserve historical records and financial traceability.
+Real online payments will be designed separately through the financial core.
+
+Mock views/routes/URL service and their tests have been removed, followed by
+legacy manual website/API actions. User checks passed on 2026-12-01: 3 checkout/
+PDF scenarios in 3.310 seconds; 51 order/payment-view tests in 261.256 seconds;
+3 targeted financial API scenarios in 13.397 seconds.
+The legacy services/payment.py module, its exports and tests have been removed;
+no create_payment_for_order/mark_payment_paid/mark_payment_cancelled/
+reset_payment_to_pending callers remain. Client history and journal fixtures use
+test helpers; old pending/mock values are retained as historical data.
+The guard test for the removed reset was retired. Client API history passed in
+2.105 seconds; then **27 related tests passed in 40.829 seconds on 2026-12-01**:
+18 money-movement selector tests, 8 receipt-service tests and 1 API-history test.
+
+On 2026-12-02, Pending was removed from active PaymentStatus and Payment.status
+now defaults to PAID. The history helper retains old pending as a string value.
+The user confirmed 9 model/API-history tests in 3.734 seconds, followed by
+**134 affected-module tests in 128.425 seconds**. Invoice/view fixtures use PAID;
+selectors distinguish CANCELLED/PAID. Historical snapshots and read checks retain
+the old pending/mock values.
+
+MOCK is removed from active PaymentProvider; MANUAL is the sole active provider.
+The journal retains the raw mock value as an archive filter, labelled
+Mock provider (archive). Unused validate_client_can_pay_online and its obsolete
+tests/fixtures are removed. Payment details label old non-active statuses as
+Historical; the obsolete pending-online notice is removed from customer orders.
+PaymentMethod.ONLINE remains a future option in the model; checkout still rejects
+unavailable online payments. Delivery/method compatibility is checked separately.
+
+The money-movement selector module passed 18 tests; the remaining compatibility
+validator passed **4 tests in 0.000 seconds**. The final page/back-context checks
+passed **5 tests in 7.620 seconds**.
+
+Migration **0019_retire_legacy_payment_workflow** depends on payments.0018 and
+contains four AlterField operations: Payment.provider/status and
+PaymentHistory.old_status/new_status. It changes choices/default without a data
+rewrite or relationship change. Creation and model/migration consistency are
+confirmed; application to the website database has not been separately reported.
+
+The full run on 2026-12-02 checked **1204 tests in 3631.360 seconds**:
+1203 passed and test_manager_order_filter_defaults_to_active failed because it
+prohibited the now-supported All option. The corrected test checks Active
+selected by default and All available but unselected. The targeted test passed,
+then **25 pagination/customer-navigation tests passed in 28.639 seconds**.
+Project-wide Ruff, makemigrations --check --dry-run (No changes detected) and
+git diff --check passed; only LF/CRLF warnings remain. The full suite was not
+rerun after this test-only fix. The reduced count reflects removal of tests for
+obsolete workflows. No unfinished RED remains; prepare the cleanup commit.
+Independent financial concurrency is the next implementation step.
+
 <a id="item-editing-next-session"></a>
 
-### Resume point: 24 November 2026
+### Checkpoint — 2 December 2026
 
-Batch item addition is implemented and ready to commit. The user confirmed
-1200 tests in 1262.037 seconds, project-wide Ruff, model/migration consistency
-(No changes detected) and whitespace checks. There is no unfinished red test.
+Account-to-customer-orders navigation is complete and committed as `f275fd1`.
+Customer orders opens All for the exact account owner's user ID. Apply, Reset,
+pagination and Open → Back retain customer and return context; Back to account
+restores the account search. The invoice count remains customer-scoped.
 
-**Completed in this checkpoint:**
-
-- Active-product search by name/article/brand, 20-entry pagination and current
-  customer-price preview with own/supplier stock and lead time.
-- Read-only calculate_product_base_price, reused by the existing price updater.
-  Preview does not save the catalog product or alter existing order prices.
-- One formset for the staged batch and one shared reason. Search, selection,
-  pagination and exclusion preserve both through the common POST form.
-  Staging/removal changes form data only; no persistent draft model is added.
-- add_order_items saves all active rows in one transaction through add_order_item.
-  Each line has its own snapshot/reservations/history with the same reason/actor.
-  A failed row rolls back the complete batch. Error responses preserve input.
-- The reason is required only on final confirmation; whitespace is rejected.
-  Excluded rows submit only DELETE and are not saved. An empty batch disables saving.
-- Manager/admin access, actual history authors, customer POST denial, PROCESSING,
-  shipment and issued-invoice guards remain. The issued-invoice Add button
-  reveals the cancellation notice. Earlier order lines and financial records stay unchanged.
-- Quantity/removal forms, shipment confirmation and account money forms from
-  the previous checkpoint remain in place. Model diagrams are unchanged because
-  this checkpoint introduces no new model links or migrations.
+Legacy-payment cleanup is implemented: active PAID/CANCELLED with default PAID,
+MANUAL only, mock and manual status-only actions/services removed. Archived
+history remains readable; migration 0019 is created. See the cleanup details above.
 
 **Confirmed checks:**
 
-- Full run: 1200 tests in 1262.037 seconds on 2026-11-24.
-- Related run: 111 tests in 153.416 seconds across editing services, addition,
-  quantity/removal views and the main staff order views.
-- Pricing regression: 18 currency/markup/supplier-price tests in 0.725 seconds.
-- Project-wide Ruff, makemigrations --check --dry-run and git diff --check passed.
-- The user manually checked search, stock/price preview, staging several lines
-  with one reason, retained state, exclusion and final saving.
+- 9 model/API-history tests in 3.734 seconds and 134 affected-module tests
+  in 128.425 seconds on 2026-12-02.
+- 18 money-movement selector tests, 4 compatibility-validator tests in 0.000
+  seconds and 5 page/back-context tests in 7.620 seconds passed.
+- Full regression: 1204 tests in 3631.360 seconds; 1203 passed, one obsolete
+  filter assertion failed. That assertion is corrected; the targeted test and
+  25 related tests in 28.639 seconds passed. There was no full rerun after the fix.
+- Project-wide Ruff, migration consistency (No changes detected) and
+  git diff --check passed; only LF/CRLF warnings remain.
+- The previous fully green full run was 1242 tests in 1057.890 seconds
+  on 2026-11-26. Navigation passed 52 related tests in 80.826 seconds and
+  manual checks on 2026-12-01.
+- No unfinished RED. Model relationships and the Mermaid diagrams are unchanged.
+  Application of payments.0019 to the website database is not separately confirmed.
 
-**Next steps:**
+**Next actions:**
 
-1. Commit this checkpoint: documentation in both languages, orders changes,
-   currency calculation/tests and the new addition/search templates.
-   Inspect git diff --cached --check and git diff --cached --stat.
-   Suggested title: `feat: add batch order item addition`.
-   The user runs git add/commit/push; documentation-only edits need no repeated tests.
-2. After the commit, start staff order-change history by TDD: a selector,
-   context and a collapsed/paginated history on the order page. Show username,
-   time, reason and stored item/quantity/price/total snapshots.
-3. Add the customer edit indicator without exposing private reasons/history,
-   then editing APIs using the same services and permissions.
-4. Close step 9: account-to-customer-orders navigation with preserved filter/page
-   and return to the source account/search; Pending/default/mock audit;
-   independent concurrency/retry checks and final reconciliation/end-to-end
-   validation. Preserve receipt/assignment/payout separation and LIFO release
-   of excess prepayment on reductions/removals.
+1. Review and commit the completed cleanup. Apply payments.0019 to the website
+   database if it has not already been applied.
+2. Verify independent concurrent financial actions and invoice numbering.
+3. Reconcile amounts, available balances, assignments, debt, payouts and sources.
+4. Run manual end-to-end order, money and correction scenarios.
+5. Prepare the minimal 1C exchange contract.
+6. Run final regression, synchronize both language versions of documentation
+   and only then close PHASE 23.
 
-The account-to-orders task was explicitly added on 2026-11-24 and remains queued
-for the end of PHASE 23. Do not lose it while implementing history or APIs.
-PHASE 23 is not complete. Minimal 1C (PHASE 24) and the controlled test pilot
-(PHASE 25, without real sales/live external payments) follow.
+The existing full-run result plus the corrected test and its related module
+checks are recorded separately; a new full run is not needed solely for that
+test-only correction. Preserve receipt/assignment/payout separation, LIFO release
+of excess prepayment and independent fulfillment/settlement. PHASE 23 remains
+open. PHASES 24/25 follow closure; the pilot excludes real sales and live payments.
 
 Teaching sequence: one targeted test → user result → explanation and minimal
-implementation → repeat that test; related modules after completed behavior.
-The user edits/runs application code, migrations, tests, Ruff and git.
-The assistant reads, explains and maintains documentation.
+implementation → repeat the test. Run related modules after completed behavior.
+Application code, migrations, tests, Ruff and Git remain user-run; the assistant
+reads, explains and maintains agreed documentation.
 
 ## Verification Gates
 

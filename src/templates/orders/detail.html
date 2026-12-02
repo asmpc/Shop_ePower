@@ -22,6 +22,18 @@
     </a>
 </div>
 
+{% if has_item_changes %}
+    <div class="alert alert-info" role="status">
+        <h5 class="alert-heading">
+            Order updated
+        </h5>
+
+        <p class="mb-0">
+            The items and total shown below reflect the current order.
+        </p>
+    </div>
+{% endif %}
+
 <div class="card mb-4">
     <div class="card-header">
         Order information
@@ -178,13 +190,6 @@
                     <strong>Amount:</strong>
                     {{ payment.amount }} {{ payment.currency_snapshot }}
                 </p>
-
-                {% if payment.method == "online" and payment.status == "pending" %}
-                    <div class="alert alert-warning mt-3 mb-0">
-                        Online payment integration is currently under approval.
-                        At the moment you can pay by invoice or on receipt.
-                    </div>
-                {% endif %}
             </div>
         {% empty %}
             <p class="mb-0">

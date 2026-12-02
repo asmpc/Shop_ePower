@@ -1,10 +1,11 @@
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 from uuid import uuid4
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.http import QueryDict
+from django.urls import reverse
 from django.views.generic import DetailView, ListView
 
 from shop_epower.accounts.models import Role
@@ -75,6 +76,18 @@ def get_manager_account_detail_context(
         "account_detail_url": parsed_return_url.path,
         "account_query": query_params,
     }
+
+    context["customer_orders_url"] = (
+        reverse("orders:manager_order_list")
+        + "?"
+        + urlencode(
+            {
+                "customer_id": account.user_id,
+                "status": "all",
+                "next": return_url,
+            },
+        )
+    )
 
     operations = get_account_transactions(account=account)
     paginator = Paginator(operations, 20)

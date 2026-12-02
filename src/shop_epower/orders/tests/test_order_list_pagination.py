@@ -410,7 +410,7 @@ class TestsManagerOrderListPagination(TestCase):
         self.client.force_login(manager)
 
         payment_list_url = reverse("payments:manager_payment_list")
-        back_url = f"{payment_list_url}?status=pending&page=2"
+        back_url = f"{payment_list_url}?status=paid&page=2"
         detail_url = reverse(
             "orders:manager_order_detail",
             args=[order.pk],
@@ -446,7 +446,8 @@ class TestsManagerOrderListPagination(TestCase):
             [new_order, processing_order],
         )
 
-    # Форма предлагает рабочий список вместо загрузки всех заказов.
+    # По умолчанию выбран рабочий список Active.
+    # Вариант All доступен, но автоматически не выбирается.
     def test_manager_order_filter_defaults_to_active(self):
         manager = create_test_manager()
         self.client.force_login(manager)
@@ -456,8 +457,13 @@ class TestsManagerOrderListPagination(TestCase):
         self.assertContains(
             response,
             '<option value="active" selected>Active</option>',
+            html=True,
         )
-        self.assertNotContains(response, '<option value="all"')
+        self.assertContains(
+            response,
+            '<option value="all">All</option>',
+            html=True,
+        )
 
     # Архивные заказы доступны по выбранному статусу.
     def test_manager_can_filter_completed_and_cancelled_orders(self):

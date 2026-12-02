@@ -6,14 +6,14 @@
     <div>
         <h1>Payment #{{ payment.id }}</h1>
 
-        {% if payment.status == "pending" %}
-            <span class="badge bg-warning text-dark">PENDING</span>
-        {% elif payment.status == "paid" %}
+        {% if payment.status == "paid" %}
             <span class="badge bg-success">PAID</span>
-        {% elif payment.status == "failed" %}
-            <span class="badge bg-danger">FAILED</span>
         {% elif payment.status == "cancelled" %}
             <span class="badge bg-secondary">CANCELLED</span>
+        {% else %}
+            <span class="badge bg-secondary">
+                Historical: {{ payment.get_status_display|upper }}
+            </span>
         {% endif %}
     </div>
 

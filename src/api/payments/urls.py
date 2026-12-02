@@ -14,9 +14,6 @@ from api.payments.views import (
     ManagerPaymentDetailAPIView,
     ManagerPaymentHistoryAPIView,
     ManagerPaymentListAPIView,
-    ManagerPaymentMarkCancelledAPIView,
-    ManagerPaymentMarkPaidAPIView,
-    ManagerPaymentResetToPendingAPIView,
     ManagerRecordAccountPayoutAPIView,
     ManagerRecordAccountReceiptAPIView,
     ManagerRecordReceiptAPIView,
@@ -90,24 +87,6 @@ urlpatterns = [
         "manage/<int:pk>/",
         ManagerPaymentDetailAPIView.as_view(),
         name="manager-payment-detail",
-    ),
-
-    path(
-        "manage/<int:pk>/mark-paid/",
-        ManagerPaymentMarkPaidAPIView.as_view(),
-        name="manager-payment-mark-paid",
-    ),
-
-    path(
-        "manage/<int:pk>/mark-cancelled/",
-        ManagerPaymentMarkCancelledAPIView.as_view(),
-        name="manager-payment-mark-cancelled",
-    ),
-
-    path(
-        "manage/<int:pk>/reset-to-pending/",
-        ManagerPaymentResetToPendingAPIView.as_view(),
-        name="manager-payment-reset-to-pending",
     ),
 
     path(

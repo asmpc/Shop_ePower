@@ -87,7 +87,7 @@ def create_test_invoice(
 def create_test_payment_history(
     *,
     payment,
-    old_status=PaymentStatus.PENDING,
+    old_status="pending",
     new_status=PaymentStatus.PAID,
     comment="Payment status changed.",
     changed_by=None,

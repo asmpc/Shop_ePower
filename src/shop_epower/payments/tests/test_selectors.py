@@ -25,10 +25,10 @@ class TestsPaymentSelectors(TestCase):
             password="testpass123",
         )
 
-        self.order_pending = create_test_order(
+        self.order_cancelled = create_test_order(
             user=self.user,
-            customer_name="Pending Client",
-            customer_email="pending@test.com",
+            customer_name="Cancelled Client",
+            customer_email="cancelled@test.com",
             customer_phone="",
             total_price=Decimal("100.00"),
             currency_snapshot=get_base_currency(),
@@ -43,10 +43,10 @@ class TestsPaymentSelectors(TestCase):
             currency_snapshot=get_base_currency(),
         )
 
-        self.pending_payment = create_test_payment(
-            order=self.order_pending,
+        self.cancelled_payment = create_test_payment(
+            order=self.order_cancelled,
             method=PaymentMethod.INVOICE,
-            status=PaymentStatus.PENDING,
+            status=PaymentStatus.CANCELLED,
             provider=PaymentProvider.MANUAL,
             amount=Decimal("100.00"),
             currency_snapshot=get_base_currency(),
@@ -56,7 +56,7 @@ class TestsPaymentSelectors(TestCase):
             order=self.order_paid,
             method=PaymentMethod.ONLINE,
             status=PaymentStatus.PAID,
-            provider=PaymentProvider.MOCK,
+            provider="mock",
             amount=Decimal("200.00"),
             currency_snapshot=get_base_currency(),
         )
@@ -70,20 +70,20 @@ class TestsPaymentSelectors(TestCase):
             list(payments),
             [
                 self.paid_payment,
-                self.pending_payment,
+                self.cancelled_payment,
             ],
         )
 
     # Проверяем фильтр по статусу оплаты.
     def test_get_payments_for_manager_filters_by_status(self):
         payments = get_payments_for_manager(
-            status=PaymentStatus.PENDING,
+            status=PaymentStatus.CANCELLED,
         )
 
         self.assertEqual(
             list(payments),
             [
-                self.pending_payment,
+                self.cancelled_payment,
             ],
         )
 
@@ -103,7 +103,7 @@ class TestsPaymentSelectors(TestCase):
     # Проверяем фильтр по payment provider.
     def test_get_payments_for_manager_filters_by_provider(self):
         payments = get_payments_for_manager(
-            provider=PaymentProvider.MOCK,
+            provider="mock",
         )
 
         self.assertEqual(
@@ -126,32 +126,32 @@ class TestsPaymentSelectors(TestCase):
     # По номеру заказа находим только связанный с ним платёж.
     def test_get_payments_for_manager_filters_by_order_id(self):
         payments = get_payments_for_manager(
-            order_id=self.order_pending.pk,
+            order_id=self.order_cancelled.pk,
         )
 
         self.assertEqual(
             list(payments),
-            [self.pending_payment],
+            [self.cancelled_payment],
         )
 
     # По ID операции находим ровно соответствующий платёж.
     def test_get_payments_for_manager_filters_by_transaction_id(self):
         payments = get_payments_for_manager(
-            transaction_id=self.pending_payment.transaction_id,
+            transaction_id=self.cancelled_payment.transaction_id,
         )
 
         self.assertEqual(
             list(payments),
-            [self.pending_payment],
+            [self.cancelled_payment],
         )
 
     # Ищем по email, сохранённому в заказе, без учёта регистра.
     def test_get_payments_for_manager_filters_by_customer_email(self):
         payments = get_payments_for_manager(
-            customer_email="PENDING@TEST.COM",
+            customer_email="CANCELLED@TEST.COM",
         )
 
         self.assertEqual(
             list(payments),
-            [self.pending_payment],
+            [self.cancelled_payment],
         )

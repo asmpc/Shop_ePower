@@ -1,10 +1,6 @@
 from django.urls import path
 
-from shop_epower.payments.views import (
-    client_invoice_pdf_view,
-    mock_checkout_view,
-    mock_payment_success_view,
-)
+from shop_epower.payments.views import client_invoice_pdf_view
 from shop_epower.payments.views_manager import (
     ManagerCancelInvoiceView,
     ManagerCancelReceiptView,
@@ -21,18 +17,6 @@ app_name = "payments"
 
 
 urlpatterns = [
-    path(
-        "mock/<str:transaction_id>/",
-        mock_checkout_view,
-        name="mock_checkout",
-    ),
-
-    path(
-        "mock/<str:transaction_id>/success/",
-        mock_payment_success_view,
-        name="mock_payment_success",
-    ),
-
     path(
         "invoices/<int:pk>/pdf/",
         client_invoice_pdf_view,

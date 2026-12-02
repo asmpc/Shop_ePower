@@ -1,3 +1,4 @@
+from urllib.parse import urlencode
 from uuid import uuid4
 
 from django.contrib import messages
@@ -5,13 +6,15 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Exists, OuterRef
-from django.http import Http404, HttpResponseBadRequest, HttpResponseForbidden
+from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.views import View
 from django.views.generic import DetailView, ListView
 
 from shop_epower.catalog.selectors.products import get_product_list_queryset
 from shop_epower.chat.selectors import get_chat_rooms_for_order
+from shop_epower.finance.navigation import get_safe_manager_account_return_url
 from shop_epower.orders.forms import (
     OrderFundAssignmentCancelForm,
     OrderFundAssignmentForm,
@@ -35,6 +38,7 @@ from shop_epower.orders.selectors import (
     get_order_financial_summary,
     get_order_fund_assignments,
     get_order_item_addition_unit_price,
+    get_order_item_changes,
     get_unpaid_order_shipments_for_staff,
 )
 from shop_epower.orders.services import (
@@ -50,18 +54,12 @@ from shop_epower.payments.forms import ManualPaymentReceiptForm
 from shop_epower.payments.models import (
     Invoice,
     InvoiceStatus,
-    Payment,
     PaymentMethod,
 )
 from shop_epower.payments.selectors import (
     get_active_invoice_for_order,
     get_invoice_workflow_state,
     get_invoices_for_order,
-)
-from shop_epower.payments.services import (
-    mark_payment_cancelled,
-    mark_payment_paid,
-    reset_payment_to_pending,
 )
 from shop_epower.suppliers.services.stock import get_product_inventory_public
 
@@ -78,7 +76,7 @@ class ManagerOrderListView(
 
     paginate_by = 20
 
-    def get_queryset(self):
+    def get_customer_queryset(self):
         user = self.request.user
 
         if user.role not in ["manager", "admin"]:
@@ -100,6 +98,24 @@ class ManagerOrderListView(
             )
         )
 
+        customer_id = self.request.GET.get("customer_id", "").strip()
+
+        if customer_id:
+            try:
+                customer_number = int(customer_id)
+            except ValueError:
+                return qs.none()
+
+            if not 1 <= customer_number <= 2**63 - 1:
+                return qs.none()
+
+            qs = qs.filter(user_id=customer_number)
+
+        return qs
+
+    def get_queryset(self):
+        qs = self.get_customer_queryset()
+
         status = self.request.GET.get("status", "active")
 
         if status == "active":
@@ -109,7 +125,7 @@ class ManagerOrderListView(
                     OrderStatus.PROCESSING,
                 ],
             )
-        else:
+        elif status != "all":
             qs = qs.filter(status=status)
 
         return qs.order_by("-created_at", "-pk")
@@ -122,16 +138,27 @@ class ManagerOrderListView(
             **kwargs,
         )
 
+        context["account_return_url"] = get_safe_manager_account_return_url(
+            self.request.GET.get("next"),
+        )
+
+        reset_params = {}
+        customer_id = self.request.GET.get("customer_id", "").strip()
+
+        if customer_id:
+            reset_params["customer_id"] = customer_id
+            reset_params["status"] = "all"
+
+        if context["account_return_url"]:
+            reset_params["next"] = context["account_return_url"]
+
+        context["reset_url"] = reverse("orders:manager_order_list")
+
+        if reset_params:
+            context["reset_url"] += "?" + urlencode(reset_params)
+
         context["waiting_invoices_count"] = (
-            Order.objects
-            .annotate(
-                has_active_invoice=Exists(
-                    Invoice.objects.filter(
-                        order_id=OuterRef("pk"),
-                        status=InvoiceStatus.ISSUED,
-                    ),
-                ),
-            )
+            self.get_customer_queryset()
             .filter(
                 payment_method=PaymentMethod.INVOICE,
                 status__in=[
@@ -258,6 +285,11 @@ def get_manager_order_detail_context(
         get_order_fund_assignments(order=order),
         20,
     ).get_page(request.GET.get("assignments_page"))
+
+    context["item_changes"] = Paginator(
+        get_order_item_changes(order=order),
+        20,
+    ).get_page(request.GET.get("changes_page"))
 
     addition_data = request.POST if request.method == "POST" else request.GET
 
@@ -607,138 +639,6 @@ class ManagerOrderFundAssignmentCancelView(
         return self.render_to_response(
             self.get_context_data(form=form),
         )
-
-
-class ManagerPaymentActionMixin(
-    LoginRequiredMixin,
-):
-    def dispatch(self, request, *args, **kwargs):
-
-        if request.user.role not in ["manager", "admin"]:
-            return HttpResponseForbidden()
-
-        return super().dispatch(request, *args, **kwargs)
-
-    def get_order(self):
-        return get_object_or_404(
-            Order,
-            pk=self.kwargs["pk"],
-        )
-
-    def get_payment(self):
-        order = self.get_order()
-
-        try:
-            payment_id = int(
-                self.request.POST.get("payment_id"),
-            )
-        except (TypeError, ValueError) as error:
-            raise Http404("Invalid payment ID.") from error
-
-        return get_object_or_404(
-            Payment,
-            pk=payment_id,
-            order=order,
-        )
-
-    def get_success_response(
-            self,
-            request,
-    ):
-        return redirect_to_manager_order_detail(
-            request=request,
-            order_id=self.kwargs["pk"],
-        )
-
-
-class AdminPaymentActionMixin(
-    ManagerPaymentActionMixin,
-):
-    def dispatch(self, request, *args, **kwargs):
-        if request.user.role != "admin":
-            return HttpResponseForbidden()
-
-        return super().dispatch(
-            request,
-            *args,
-            **kwargs,
-        )
-
-
-class AdminResetPaymentToPendingView(
-    AdminPaymentActionMixin,
-    View,
-):
-    def post(self, request, *args, **kwargs):
-        payment = self.get_payment()
-
-        try:
-            reset_payment_to_pending(
-                payment=payment,
-                comment=request.POST.get(
-                    "manager_comment",
-                    "",
-                ),
-                changed_by=request.user,
-            )
-
-            messages.success(
-                request,
-                "Payment reset to pending.",
-            )
-
-        except ValidationError as error:
-            messages.error(
-                request,
-                error.message,
-            )
-
-        return self.get_success_response(
-            request,
-        )
-
-
-class ManagerMarkPaymentPaidView(
-    ManagerPaymentActionMixin,
-    View,
-):
-    def post(self, request, *args, **kwargs):
-        payment = self.get_payment()
-
-        mark_payment_paid(
-            payment=payment,
-            manager_comment=request.POST.get(
-                "manager_comment",
-                "",
-            ),
-            changed_by=request.user,
-        )
-
-        return self.get_success_response(
-            request,
-        )
-
-
-class ManagerMarkPaymentCancelledView(
-    ManagerPaymentActionMixin,
-    View,
-):
-    def post(self, request, *args, **kwargs):
-        payment = self.get_payment()
-
-        mark_payment_cancelled(
-            payment=payment,
-            manager_comment=request.POST.get(
-                "manager_comment",
-                "",
-            ),
-            changed_by=request.user,
-        )
-
-        return self.get_success_response(
-            request,
-        )
-
 
 class ManagerOrderStatusUpdateView(
     LoginRequiredMixin,

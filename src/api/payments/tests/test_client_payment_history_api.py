@@ -10,11 +10,9 @@ from shop_epower.orders.tests.helpers import (
 from shop_epower.payments.models import (
     PaymentStatus,
 )
-from shop_epower.payments.services import (
-    mark_payment_paid,
-)
 from shop_epower.payments.tests.helpers import (
     create_test_payment,
+    create_test_payment_history,
 )
 
 
@@ -35,17 +33,21 @@ class TestsClientPaymentHistoryAPI(TestCase):
 
         self.payment = create_test_payment(
             order=self.order,
+            status=PaymentStatus.PAID,
         )
 
-    # Проверяем, что клиент может получить
-    # историю собственного платежа.
-    def test_client_can_get_own_payment_history(self):
-
-        mark_payment_paid(
+        create_test_payment_history(
             payment=self.payment,
-            manager_comment='Payment confirmed',
+            old_status="pending",
+            new_status=PaymentStatus.PAID,
+            comment="Payment confirmed",
             changed_by=self.user,
         )
+
+    # Клиент получает историю собственного платежа.
+    # Историческое значение pending сохраняется в ответе API
+    # независимо от действующего набора статусов новых платежей.
+    def test_client_can_get_own_payment_history(self):
 
         self.client.force_authenticate(
             user=self.user,
@@ -69,7 +71,7 @@ class TestsClientPaymentHistoryAPI(TestCase):
 
         self.assertEqual(
             history_item['old_status'],
-            PaymentStatus.PENDING,
+            "pending",
         )
 
         self.assertEqual(
