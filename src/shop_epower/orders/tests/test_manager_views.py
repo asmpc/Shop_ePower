@@ -6,7 +6,6 @@ from django.urls import reverse
 from django.utils.html import escape
 
 from shop_epower.accounts.tests.helpers import (
-    create_test_admin,
     create_test_manager,
     create_test_user,
 )
@@ -25,10 +24,7 @@ from shop_epower.payments.models import (
     PaymentProvider,
     PaymentStatus,
 )
-from shop_epower.payments.services import (
-    mark_payment_paid,
-    record_manual_order_payment,
-)
+from shop_epower.payments.services import record_manual_order_payment
 from shop_epower.payments.tests.helpers import (
     create_test_invoice,
     create_test_payment,
@@ -43,13 +39,6 @@ class TestsManagerOrderViews(TestCase):
             username="frontend-manager",
             password="testpass123",
             role="manager",
-        )
-
-        self.admin = create_test_admin(
-            email="admin@test.com",
-            username="admin",
-            password="testpass123",
-            role="admin",
         )
 
         self.client_user = create_test_user(
@@ -82,7 +71,7 @@ class TestsManagerOrderViews(TestCase):
         self.payment = create_test_payment(
             order=self.order,
             method=PaymentMethod.INVOICE,
-            status=PaymentStatus.PENDING,
+            status=PaymentStatus.PAID,
             provider=PaymentProvider.MANUAL,
             amount=self.order.total_price,
             currency_snapshot=get_base_currency(),
@@ -362,200 +351,6 @@ class TestsManagerOrderViews(TestCase):
             [self.payment],
         )
 
-    # Проверяем, что менеджер может отметить оплату
-    # как успешно оплаченную.
-    def test_manager_can_mark_payment_as_paid(self):
-        self.client.force_login(self.manager)
-
-        response = self.client.post(
-            reverse(
-                "orders:manager_mark_payment_paid",
-                args=[self.order.id],
-            ),
-            data={
-                "payment_id": self.payment.pk,
-                "manager_comment": "Invoice paid.",
-                "next": self.get_manager_order_list_url(),
-            },
-        )
-
-        self.assertRedirects(
-            response,
-            self.get_expected_manager_order_detail_url(),
-        )
-
-        self.payment.refresh_from_db()
-
-        self.assertEqual(
-            self.payment.status,
-            PaymentStatus.PAID,
-        )
-
-        self.assertEqual(
-            self.payment.manager_comment,
-            "Invoice paid.",
-        )
-
-    # Проверяем, что менеджер может отменить оплату.
-    def test_manager_can_mark_payment_as_cancelled(self):
-        self.client.force_login(self.manager)
-
-        response = self.client.post(
-            reverse(
-                "orders:manager_mark_payment_cancelled",
-                args=[self.order.id],
-            ),
-            data={
-                "payment_id": self.payment.pk,
-                "manager_comment": "Payment cancelled.",
-                "next": self.get_manager_order_list_url(),
-            },
-        )
-
-        self.assertRedirects(
-            response,
-            self.get_expected_manager_order_detail_url(),
-        )
-
-        self.payment.refresh_from_db()
-
-        self.assertEqual(
-            self.payment.status,
-            PaymentStatus.CANCELLED,
-        )
-
-        self.assertEqual(
-            self.payment.manager_comment,
-            "Payment cancelled.",
-        )
-
-    # Проверяем, что администратор тоже может отметить оплату
-    # как успешно оплаченную.
-    def test_admin_can_mark_payment_as_paid(self):
-        self.client.force_login(self.admin)
-
-        response = self.client.post(
-            reverse(
-                "orders:manager_mark_payment_paid",
-                args=[self.order.id],
-            ),
-            data={
-                "payment_id": self.payment.pk,
-                "manager_comment": "Admin confirmed payment.",
-                "next": self.get_manager_order_list_url(),
-            },
-        )
-
-        self.assertRedirects(
-            response,
-            self.get_expected_manager_order_detail_url(),
-        )
-
-        self.payment.refresh_from_db()
-
-        self.assertEqual(
-            self.payment.status,
-            PaymentStatus.PAID,
-        )
-
-        self.assertEqual(
-            self.payment.manager_comment,
-            "Admin confirmed payment.",
-        )
-
-    # Проверяем, что клиент не может изменять статус оплаты.
-    def test_client_cannot_mark_payment_as_paid(self):
-        self.client.force_login(self.client_user)
-
-        response = self.client.post(
-            reverse(
-                "orders:manager_mark_payment_paid",
-                args=[self.order.id],
-            ),
-        )
-
-        self.assertEqual(
-            response.status_code,
-            403,
-        )
-
-        self.payment.refresh_from_db()
-
-        self.assertEqual(
-            self.payment.status,
-            PaymentStatus.PENDING,
-        )
-
-    # Проверяем, что администратор может вернуть
-    # платеж из PAID в PENDING.
-    def test_admin_can_reset_payment_to_pending(self):
-        mark_payment_paid(
-            payment=self.payment,
-        )
-
-        self.client.force_login(
-            self.admin,
-        )
-
-        response = self.client.post(
-            reverse(
-                "orders:admin_reset_payment_to_pending",
-                args=[self.order.id],
-            ),
-            data={
-                "payment_id": self.payment.pk,
-                "manager_comment": "Wrong payment.",
-                "next": self.get_manager_order_list_url(),
-            },
-        )
-
-        self.assertRedirects(
-            response,
-            self.get_expected_manager_order_detail_url(),
-        )
-
-        self.payment.refresh_from_db()
-
-        self.assertEqual(
-            self.payment.status,
-            PaymentStatus.PENDING,
-        )
-
-        self.assertEqual(
-            self.payment.manager_comment,
-            "Wrong payment.",
-        )
-
-    # Проверяем, что менеджер не может
-    # вернуть платеж в PENDING.
-    def test_manager_cannot_reset_payment_to_pending(self):
-        mark_payment_paid(
-            payment=self.payment,
-        )
-
-        self.client.force_login(
-            self.manager,
-        )
-
-        response = self.client.post(
-            reverse(
-                "orders:admin_reset_payment_to_pending",
-                args=[self.order.id],
-            ),
-        )
-
-        self.assertEqual(
-            response.status_code,
-            403,
-        )
-
-        self.payment.refresh_from_db()
-
-        self.assertEqual(
-            self.payment.status,
-            PaymentStatus.PAID,
-        )
-
     # Проверяем список менеджера при нескольких платежах одного заказа:
     # заказ отображается один раз, а счётчик ожидающих счетов
     # считает заказы, а не отдельные платежи.
@@ -690,133 +485,6 @@ class TestsManagerOrderViews(TestCase):
             f'href="{invoice_pdf_url}"',
         )
         self.assertContains(response, "Invoice generated")
-
-    # Проверяем подтверждение конкретного платежа:
-    # менеджер переводит выбранный платёж в PAID,
-    # а другой платёж того же заказа остаётся PENDING.
-    def test_manager_marks_selected_payment_paid(self):
-        self.payment.amount = Decimal("40.00")
-        self.payment.save(update_fields=["amount"])
-
-        selected_payment = create_test_payment(
-            order=self.order,
-            method=PaymentMethod.INVOICE,
-            amount=Decimal("60.00"),
-        )
-
-        self.client.force_login(self.manager)
-
-        response = self.client.post(
-            reverse(
-                "orders:manager_mark_payment_paid",
-                kwargs={"pk": self.order.pk},
-            ),
-            data={
-                "payment_id": selected_payment.pk,
-                "manager_comment": "Second partial payment received.",
-            },
-        )
-
-        self.assertEqual(response.status_code, 302)
-
-        self.payment.refresh_from_db()
-        selected_payment.refresh_from_db()
-
-        self.assertEqual(
-            selected_payment.status,
-            PaymentStatus.PAID,
-        )
-        self.assertEqual(
-            self.payment.status,
-            PaymentStatus.PENDING,
-        )
-
-    # Проверяем принадлежность платежа заказу:
-    # нельзя подтвердить платёж другого заказа через текущий заказ.
-    # Сервер возвращает 404, оба платежа остаются без изменений.
-    def test_manager_cannot_mark_payment_from_another_order_paid(self):
-        other_order = create_test_order(
-            user=self.client_user,
-            total_price=Decimal("70.00"),
-            status=OrderStatus.PROCESSING,
-        )
-
-        foreign_payment = create_test_payment(
-            order=other_order,
-            method=PaymentMethod.INVOICE,
-            amount=Decimal("70.00"),
-        )
-
-        self.client.force_login(self.manager)
-
-        response = self.client.post(
-            reverse(
-                "orders:manager_mark_payment_paid",
-                kwargs={"pk": self.order.pk},
-            ),
-            data={
-                "payment_id": foreign_payment.pk,
-            },
-        )
-
-        self.assertEqual(response.status_code, 404)
-
-        self.payment.refresh_from_db()
-        foreign_payment.refresh_from_db()
-
-        self.assertEqual(
-            self.payment.status,
-            PaymentStatus.PENDING,
-        )
-        self.assertEqual(
-            foreign_payment.status,
-            PaymentStatus.PENDING,
-        )
-
-    # Проверяем отмену выбранного ожидающего платежа:
-    # только он получает статус CANCELLED.
-    # Другой платёж и статус заказа остаются без изменений.
-    def test_manager_marks_selected_payment_cancelled(self):
-        self.payment.amount = Decimal("40.00")
-        self.payment.save(update_fields=["amount"])
-
-        selected_payment = create_test_payment(
-            order=self.order,
-            method=PaymentMethod.INVOICE,
-            amount=Decimal("60.00"),
-        )
-
-        self.client.force_login(self.manager)
-
-        response = self.client.post(
-            reverse(
-                "orders:manager_mark_payment_cancelled",
-                kwargs={"pk": self.order.pk},
-            ),
-            data={
-                "payment_id": selected_payment.pk,
-                "manager_comment": "Payment cancelled.",
-            },
-        )
-
-        self.assertEqual(response.status_code, 302)
-
-        self.payment.refresh_from_db()
-        selected_payment.refresh_from_db()
-        self.order.refresh_from_db()
-
-        self.assertEqual(
-            selected_payment.status,
-            PaymentStatus.CANCELLED,
-        )
-        self.assertEqual(
-            self.payment.status,
-            PaymentStatus.PENDING,
-        )
-        self.assertEqual(
-            self.order.status,
-            OrderStatus.PROCESSING,
-        )
 
     # После перевыпуска карточка менеджера показывает действующий Invoice.
     # Аннулированный документ сохраняется, а Payment для показа не требуется.

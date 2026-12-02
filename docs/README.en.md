@@ -18,7 +18,7 @@ A Django platform being developed for wholesale and retail workflows:
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
 ![Celery](https://img.shields.io/badge/Celery-5.6-37814A?logo=celery&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/Automated_Tests-1242-success)
+![Tests](https://img.shields.io/badge/Automated_Tests-1204-success)
 [![Shop_ePower CI](https://github.com/asmpc/Shop_ePower/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/asmpc/Shop_ePower/actions/workflows/ci.yml)
 
 
@@ -26,13 +26,14 @@ A Django platform being developed for wholesale and retail workflows:
 
 ---
 
-Latest full run: **1242 tests passed on 2026-11-26 in 1057.890 seconds**.
-That checkpoint also passed 109 related tests, project-wide Ruff,
-model/migration consistency (No changes detected) and `git diff --check`.
+Checkpoint **2026-12-02**: the suite contains **1204 tests** after retiring
+obsolete payment workflows. The full run took 3631.360 seconds and found one
+outdated order-filter assertion; the other 1203 tests passed. After correcting
+the assertion, **25 related tests passed in 28.639 seconds**. Project-wide Ruff,
+model/migration consistency (No changes detected) and `git diff --check` passed.
 
-The subsequent account-to-orders navigation step passed **52 related tests in
-80.826 seconds on 2026-12-01**. Ruff for finance/orders, `git diff --check` and
-manual navigation checks passed.
+The legacy payment workflow is removed; financial history is preserved.
+[Results and the next PHASE 23 step](phase-23-deposits-and-order-settlement.md#item-editing-next-session).
 
 ## 🚀 Project Overview
 
@@ -216,10 +217,10 @@ receipt or invoice creation does not automatically assign funds or settle debt.
 - Service for confirmed office/bank receipts with atomic, idempotent account credits
 - Separate checkout preference, actual receipt and invoice workflows
 - Online method retained in the model; live provider integration deferred
-- Pending, paid and cancelled statuses; legacy pending/mock flows retained
-- Immutable payment history
-- Manager payment actions
-- Administrator-only legacy resets; credited receipts protected from reset
+- Active Payment statuses: paid and cancelled; the default is PAID
+- Immutable status history; legacy pending/mock values remain readable as archive data
+- Legacy mock pages and status-change/reset actions removed
+- Receipt correction requires a reason and a financial transaction
 - Invoice issuance from an order without a payment
 - One issued invoice per order, enforced by a database constraint
 - Cancellation and reissue with retained documents and distinct numbers
@@ -758,7 +759,7 @@ Checks on 2026-12-01: **52 related tests in 80.826 seconds** — 5 new list test
 36 existing manager-view tests and 11 account-detail tests, including the new
 navigation test. Ruff for finance/orders, git diff --check and manual checks passed.
 Models, migrations, financial operations and relationship diagrams are unchanged.
-The latest full run remains **1242 tests on 2026-11-26**.
+At this checkpoint, the latest full run was **1242 tests on 2026-11-26**.
 
 <a id="order-funds-models"></a>
 
@@ -1313,16 +1314,25 @@ with the schema at [`/api/schema/`](http://127.0.0.1:8000/api/schema/).
 
 Shop_ePower is developed with a strong automated-testing focus.
 
-The latest verified full run passed **1242 tests in 1057.890 seconds on
-2026-11-26**, including staff history, customer indicators, reduction/removal/
-batch-addition APIs, money workflows and existing scenarios. The related run
-passed **109 tests in 89.852 seconds**. Project-wide Ruff,
-`makemigrations --check --dry-run` (No changes detected) and `git diff --check` passed.
+Checkpoint **2026-12-02**: the suite contains **1204 tests** after retiring
+obsolete payment workflows. The full run took 3631.360 seconds and found one
+outdated order-filter assertion; the other 1203 tests passed. After correcting
+the assertion, **25 related tests passed in 28.639 seconds**. Project-wide Ruff,
+model/migration consistency (No changes detected) and `git diff --check` passed.
 
-After account-to-orders navigation, **52 related tests in 80.826 seconds passed
-on 2026-12-01**, together with finance/orders Ruff and whitespace checks.
-Navigation was checked manually; this is a related run after the full 1242-test
-checkpoint.
+The corrected assertion checks Active selected by default and All available but
+unselected. The full suite was not rerun after this test-only correction.
+The reduced count reflects removal of tests for obsolete payment workflows.
+
+Cleanup checks also passed **134 affected-module tests in 128.425 seconds**,
+18 money-movement selector tests, 4 payment/delivery compatibility checks and
+5 page/return checks in 7.620 seconds. Only LF/CRLF warnings remain in
+`git diff --check`.
+
+The previous fully successful single full run passed **1242 tests in 1057.890
+seconds on 2026-11-26**. Account-to-orders navigation separately passed 52 related
+tests in 80.826 seconds and manual checks on 2026-12-01.
+See [legacy payment cleanup](phase-23-deposits-and-order-settlement.md#legacy-payment-cleanup).
 
 Tests run against an isolated PostgreSQL test database. GitHub Actions is
 configured to execute the full suite on pushes to `dev` and `main`, and on
@@ -1566,7 +1576,8 @@ roadmap and current phase plan identify the remaining integration tasks.
 - Order-based invoice issuance, staff cancellation and reissue with retained history
 - Payment-independent client invoice data/PDF access and paginated staff history
 - Removal of active failed-payment paths; historical data preserved
-- Full suite of 1242 tests passed in 1057.890 seconds on 2026-11-26
+- Current suite: 1204 tests; full-run and subsequent scoped results are recorded under Testing
+- Legacy mock/Pending and manual status-change/reset actions removed; history preserved
 - Manual cash/bank payouts: LIFO sources, staff website form, API and combined receipt/payout journal
 - Atomic full shipment, independent item snapshots and prepayment application
   connected to website/API completion; browser confirmation and staff-only POST
@@ -1697,10 +1708,10 @@ with orders Ruff, whitespace and manual display checks.
 The quantity-reduction API first passed eight targeted tests and 88 related tests.
 Item removal is also complete: 16 combined targeted tests and 96 related tests,
 api/orders and orders Ruff, and whitespace checks passed.
-History and all three item-editing APIs are committed as `6da4d12`.
-Account-to-orders navigation is complete: 52 related tests in 80.826 seconds,
-finance/orders Ruff, whitespace and manual checks passed on 2026-12-01.
-Next: the Pending/default/mock audit; PHASE 23 closure tasks remain.
+History and item-editing APIs are committed as `6da4d12`; account-to-orders
+navigation is committed as `f275fd1`. Pending/default/mock cleanup is implemented
+and checked: PAID/CANCELLED, MANUAL only, readable archive history and migration 0019.
+Next: independent financial concurrency and invoice numbering.
 See the [current resume point](phase-23-deposits-and-order-settlement.md#item-editing-next-session).
 
 Receipt confirmation, assigning funds to an order, shipment settlement and

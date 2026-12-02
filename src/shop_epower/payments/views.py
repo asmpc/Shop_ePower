@@ -1,59 +1,9 @@
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import (
-    get_object_or_404,
-    redirect,
-    render,
-)
-from django.urls import reverse
+from django.shortcuts import get_object_or_404
 
-from shop_epower.payments.models import (
-    Invoice,
-    Payment,
-)
-from shop_epower.payments.services import (
-    build_invoice_pdf_response,
-    mark_payment_paid,
-)
+from shop_epower.payments.models import Invoice
+from shop_epower.payments.services import build_invoice_pdf_response
 
-
-def mock_checkout_view(
-    request,
-    transaction_id,
-):
-    payment = get_object_or_404(
-        Payment,
-        transaction_id=transaction_id,
-    )
-
-    return render(
-        request,
-        "payments/mock_checkout.html",
-        {
-            "payment": payment,
-        },
-    )
-
-
-def mock_payment_success_view(
-    request,
-    transaction_id,
-):
-    payment = get_object_or_404(
-        Payment,
-        transaction_id=transaction_id,
-    )
-
-    mark_payment_paid(
-        payment=payment,
-        manager_comment="Mock provider payment success.",
-    )
-
-    return redirect(
-        reverse(
-            "orders:detail",
-            args=[payment.order.id],
-        )
-    )
 
 @login_required
 def client_invoice_pdf_view(

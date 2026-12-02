@@ -11,7 +11,6 @@ from shop_epower.accounts.tests.helpers import (
 from shop_epower.core.currency import get_base_currency
 from shop_epower.orders.tests.helpers import create_test_order
 from shop_epower.payments.models import (
-    PaymentHistory,
     PaymentMethod,
     PaymentProvider,
     PaymentStatus,
@@ -56,7 +55,7 @@ class TestsManagerPaymentViews(TestCase):
         self.payment = create_test_payment(
             order=self.order,
             method=PaymentMethod.INVOICE,
-            status=PaymentStatus.PENDING,
+            status=PaymentStatus.PAID,
             provider=PaymentProvider.MANUAL,
             amount=Decimal("100.00"),
             currency_snapshot=get_base_currency(),
@@ -212,7 +211,7 @@ class TestsManagerPaymentViews(TestCase):
     def test_payment_detail_shows_payment_history(self):
         create_test_payment_history(
             payment=self.payment,
-            old_status=PaymentStatus.PENDING,
+            old_status="pending",
             new_status=PaymentStatus.PAID,
             comment="Invoice paid.",
             changed_by=self.manager,
@@ -257,43 +256,6 @@ class TestsManagerPaymentViews(TestCase):
         self.assertContains(
             response,
             "PAID",
-        )
-
-    # Проверяем, что manager action сохраняет пользователя
-    # в PaymentHistory.changed_by.
-    def test_manager_payment_action_creates_history_with_changed_by(self):
-        self.client.force_login(
-            self.manager,
-        )
-
-        response = self.client.post(
-            reverse(
-                "orders:manager_mark_payment_paid",
-                args=[self.order.id],
-            ),
-            {
-                "payment_id": self.payment.pk,
-                "manager_comment": "Invoice received",
-            },
-        )
-
-        self.assertEqual(
-            response.status_code,
-            302,
-        )
-
-        history = PaymentHistory.objects.get(
-            payment=self.payment,
-        )
-
-        self.assertEqual(
-            history.changed_by,
-            self.manager,
-        )
-
-        self.assertEqual(
-            history.new_status,
-            PaymentStatus.PAID,
         )
 
     # При 21 подтверждённом поступлении первая страница содержит 20,
@@ -399,7 +361,7 @@ class TestsManagerPaymentViews(TestCase):
         list_url = reverse("payments:manager_payment_list")
         back_url = (
             f"{list_url}"
-            "?status=pending&method=invoice&provider=manual&page=1"
+            "?status=paid&method=invoice&provider=manual&page=1"
         )
         detail_url = reverse(
             "payments:manager_payment_detail",
@@ -412,7 +374,7 @@ class TestsManagerPaymentViews(TestCase):
         self.assertEqual(response.context["back_url"], back_url)
         self.assertContains(
             response,
-            f'href="{list_url}?status=pending&amp;method=invoice'
+            f'href="{list_url}?status=paid&amp;method=invoice'
             '&amp;provider=manual&amp;page=1"',
         )
 

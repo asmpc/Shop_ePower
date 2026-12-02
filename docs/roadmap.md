@@ -100,7 +100,7 @@ Django checks, and migration-state check passed at phase closure.
 
 ## PHASE 23 --- Order Funds & Full-Shipment Settlement
 
-Current work order (2026-12-01): [nine steps and checkpoints](phase-23-deposits-and-order-settlement.md#current-work-order).
+Current work order (2026-12-02): [nine steps and checkpoints](phase-23-deposits-and-order-settlement.md#current-work-order).
 Payment model protection is complete: nullable order, the at-least-one-reference
 constraint and migrations 0012/0013. The user confirmed 14 model/history tests,
 scoped Ruff and no outstanding model migrations. Both-language diagrams are updated;
@@ -180,11 +180,12 @@ key conflicts, debt/balance refusals, missing account and invalid amount/method
 are covered. This scoped run does not replace the latest full-project result.
 Payment website route unification is complete; invoice snapshots/item edits are next.
 Journal statuses are Paid / Returned / Cancelled. Returned is a payout projection;
-Pending entries/options are excluded here, while mock/legacy model support remains.
-Step 9 includes an explicit Pending/default and legacy-payment audit: review
-create/reset services, their website/API actions and the mock provider; remove
-obsolete manual flows, decide the online-attempt status model and update data,
-migrations and tests as needed without losing financial history.
+Pending is retired from active PaymentStatus; the default is PAID, with
+CANCELLED retained for receipt correction. MANUAL is the sole active provider.
+Legacy mock pages, manual status-change/reset website/API actions and services
+are removed. Historical values remain readable, including the archive mock
+filter. Migration 0019 changes field choices/default only; real online payments
+remain a future integration through the financial core.
 The nine legacy-test failures are resolved; mixed pagination and the initially
 hidden history are verified. The full-project regression checkpoint passed.
 Payment website routes now use `/shop/payments/`; the `payments` namespace
@@ -285,9 +286,15 @@ counts only the selected customer's active orders without an issued invoice.
 **52 related tests in 80.826 seconds**, finance/orders Ruff, git diff --check
 and manual checks passed. Models and relationship diagrams are unchanged.
 See [account-to-orders navigation](phase-23-deposits-and-order-settlement.md#account-customer-orders-navigation).
-Review the staged diff and commit this step. Next: Pending/default/mock audit,
-independent concurrency checks, reconciliation, an end-to-end scenario and the
-minimal 1C contract. PHASE 23 is not complete.
+Navigation is committed as `f275fd1`. Legacy-payment cleanup is implemented
+and checked on 2026-12-02. The full run of **1204 tests in 3631.360 seconds**
+passed 1203 tests and found one outdated All-filter assertion. After its test-only
+correction, **25 related tests passed in 28.639 seconds**. Project-wide Ruff,
+migration consistency (No changes detected) and whitespace checks passed.
+The full suite was not rerun after the correction.
+See [cleanup and migration details](phase-23-deposits-and-order-settlement.md#legacy-payment-cleanup).
+Next: independent financial concurrency and invoice numbering, reconciliation,
+an end-to-end scenario and the minimal 1C contract. PHASE 23 is not complete.
 See [the resume plan](phase-23-deposits-and-order-settlement.md#item-editing-next-session).
 
 Status: implementation started; remaining architecture decisions are being refined.
@@ -540,8 +547,8 @@ the combined Payments journal are implemented. Personal/legal accounts and
 safe return context remain separate. New invoice snapshots and pre-shipment
 quantity reduction/removal/batch addition are implemented.
 Website batch addition is committed as `835daed`. Staff order-change history
-passed scoped checks on 2026-11-25. The latest full run passed 1242 tests in
-1057.890 seconds on 2026-11-26.
+passed scoped checks on 2026-11-25. The fully green checkpoint on 2026-11-26
+contained 1242 tests and took 1057.890 seconds.
 The website customer indicator passed seven targeted tests and the combined
 36-test run in 34.759 seconds on 2026-11-25, orders Ruff, whitespace and
 manual checks. The quantity-reduction API subsequently passed eight targeted
@@ -551,12 +558,13 @@ the 96-test related run, api/orders and orders Ruff and whitespace checks passed
 Batch API is also complete: 29 targeted API tests and 109 related tests
 in 89.852 seconds, then the full 1242-test run in 1057.890 seconds on 2026-11-26.
 Project-wide Ruff, migration consistency and whitespace checks passed.
-History and APIs are committed as `6da4d12`. Account-to-orders navigation is
-complete; 52 related tests in 80.826 seconds, finance/orders Ruff, whitespace
-and manual navigation checks passed on 2026-12-01. No unfinished RED; review
-the staged diff and commit navigation.
-Step 9 still requires the Pending/default/mock audit, independent concurrency,
-amount/source reconciliation, an end-to-end scenario and the minimal 1C contract.
+History and APIs are committed as `6da4d12`; account-to-orders navigation as
+`f275fd1`. Navigation passed 52 related tests in 80.826 seconds and manual checks.
+Legacy-payment cleanup is implemented; the current suite contains 1204 tests.
+The full run found one outdated filter assertion; it is corrected and the
+25-test related rerun passed. Project-wide Ruff, migration consistency and
+whitespace checks passed on 2026-12-02. Independent concurrency, amount/source
+reconciliation, an end-to-end scenario and the minimal 1C contract remain.
 Application changes/checks remain user-run; diagrams change when model links do.
 PHASE 23 is not complete.
 See the [model diagrams and settlement example](phase-23-deposits-and-order-settlement.md#order-funds-models)

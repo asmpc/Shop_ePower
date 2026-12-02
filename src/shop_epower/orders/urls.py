@@ -8,9 +8,6 @@ from shop_epower.orders.views import (
     order_success_view,
 )
 from shop_epower.orders.views_manager import (
-    AdminResetPaymentToPendingView,
-    ManagerMarkPaymentCancelledView,
-    ManagerMarkPaymentPaidView,
     ManagerOrderDeliveryUpdateView,
     ManagerOrderDetailView,
     ManagerOrderFundAssignmentCancelView,
@@ -114,24 +111,6 @@ urlpatterns = [
         "manage/<int:pk>/delivery/",
         ManagerOrderDeliveryUpdateView.as_view(),
         name="manager_order_delivery_update",
-    ),
-
-    path(
-        "manage/orders/<int:pk>/payment/mark-paid/",
-        ManagerMarkPaymentPaidView.as_view(),
-        name="manager_mark_payment_paid",
-    ),
-
-    path(
-        "manage/orders/<int:pk>/payment/mark-cancelled/",
-        ManagerMarkPaymentCancelledView.as_view(),
-        name="manager_mark_payment_cancelled",
-    ),
-
-    path(
-        "manage/orders/<int:pk>/payment/reset-to-pending/",
-        AdminResetPaymentToPendingView.as_view(),
-        name="admin_reset_payment_to_pending",
     ),
 
 ]

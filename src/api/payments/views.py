@@ -7,10 +7,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from api.payments.permissions import (
-    IsAdmin,
-    IsManagerOrAdmin,
-)
+from api.payments.permissions import IsManagerOrAdmin
 from api.payments.serializers import (
     InvoiceDetailSerializer,
     ManagerCustomerPayoutSerializer,
@@ -47,12 +44,9 @@ from shop_epower.payments.services import (
     cancel_invoice,
     cancel_manual_order_payment,
     create_invoice_for_order,
-    mark_payment_cancelled,
-    mark_payment_paid,
     record_manual_account_payment,
     record_manual_account_payout,
     record_manual_order_payment,
-    reset_payment_to_pending,
 )
 
 
@@ -191,114 +185,6 @@ class ManagerPaymentDetailAPIView(RetrieveAPIView):
 
     def get_queryset(self):
         return get_payments_for_manager()
-
-
-class BaseManagerPaymentActionAPIView(APIView):
-
-    permission_classes = (
-        IsManagerOrAdmin,
-    )
-
-    queryset = Payment.objects.all()
-
-    action_service = None
-
-    def get_object(self):
-
-        return get_object_or_404(
-            self.queryset,
-            pk=self.kwargs["pk"],
-        )
-
-    def post(self, request, pk):
-
-        payment = self.get_object()
-
-        payment = self.action_service(
-            payment=payment,
-            changed_by=request.user,
-        )
-
-        return Response(
-            {
-                "id": payment.pk,
-                "status": payment.status,
-            },
-            status=status.HTTP_200_OK,
-        )
-
-
-class ManagerPaymentMarkPaidAPIView(
-    BaseManagerPaymentActionAPIView,
-):
-
-    action_service = staticmethod(
-        mark_payment_paid,
-    )
-
-
-class ManagerPaymentMarkCancelledAPIView(
-    BaseManagerPaymentActionAPIView,
-):
-
-    action_service = staticmethod(
-        mark_payment_cancelled,
-    )
-
-
-class ManagerPaymentResetToPendingAPIView(APIView):
-
-    permission_classes = (
-        IsAdmin,
-    )
-
-    queryset = Payment.objects.all()
-
-    def get_object(self):
-
-        return get_object_or_404(
-            self.queryset,
-            pk=self.kwargs["pk"],
-        )
-
-    def post(
-            self,
-            request,
-            pk,
-    ):
-
-        payment = self.get_object()
-
-        try:
-            payment = reset_payment_to_pending(
-                payment=payment,
-                comment=request.data.get(
-                    "comment",
-                    "",
-                ),
-                changed_by=request.user,
-            )
-
-
-        except DjangoValidationError as exc:
-
-            raise DRFValidationError(
-
-                {
-
-                    "detail": exc.messages[0],
-
-                }
-
-            ) from exc
-
-        return Response(
-            {
-                "id": payment.pk,
-                "status": payment.status,
-            },
-            status=status.HTTP_200_OK,
-        )
 
 
 class ManagerPaymentHistoryAPIView(

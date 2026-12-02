@@ -17,12 +17,11 @@ from shop_epower.payments.models import (
 from shop_epower.payments.selectors import get_money_movements_for_staff
 from shop_epower.payments.services import (
     cancel_manual_order_payment,
-    create_payment_for_order,
-    mark_payment_paid,
     record_manual_account_payment,
     record_manual_account_payout,
     record_manual_order_payment,
 )
+from shop_epower.payments.tests.helpers import create_test_payment
 
 
 class TestsStaffMoneyMovementSelectors(TestCase):
@@ -259,18 +258,21 @@ class TestsStaffMoneyMovementSelectors(TestCase):
             ],
         )
 
-    # Проверяем исключение ожидающей попытки оплаты:
-    # Pending сохраняется в прежнем платёжном сценарии,
-    # но не показывается в журнале денежных движений.
+    # Историческая ожидающая запись не попадает в денежный журнал.
+    # Просмотр журнала не меняет её сохранённый статус.
     def test_pending_payment_attempt_is_excluded_from_journal(self):
         order = create_test_order(
             user=self.user,
             customer_account=self.account,
         )
 
-        pending_payment = create_payment_for_order(
+        pending_payment = create_test_payment(
             order=order,
             method=PaymentMethod.ONLINE,
+            status="pending",
+            provider="mock",
+            amount=order.total_price,
+            currency_snapshot=order.currency_snapshot,
         )
 
         movements = get_money_movements_for_staff(
@@ -292,7 +294,7 @@ class TestsStaffMoneyMovementSelectors(TestCase):
 
         self.assertEqual(
             pending_payment.status,
-            PaymentStatus.PENDING,
+            "pending",
         )
 
     # Проверяем поиск по статусу Returned:
@@ -442,24 +444,21 @@ class TestsStaffMoneyMovementSelectors(TestCase):
             ],
         )
 
-    # Проверяем фильтр ручных операций:
-    # ручное поступление и выплата отображаются,
-    # подтверждённая mock-оплата исключается.
+    # Фильтр ручных операций показывает поступление и выплату.
+    # Историческая запись с провайдером mock доступна отдельно.
     def test_manual_provider_filter_includes_receipt_and_payout(self):
         order = create_test_order(
             user=self.user,
             customer_account=self.account,
         )
 
-        mock_payment = create_payment_for_order(
+        mock_payment = create_test_payment(
             order=order,
             method=PaymentMethod.ONLINE,
-        )
-
-        mark_payment_paid(
-            payment=mock_payment,
-            manager_comment="Mock provider payment confirmed.",
-            changed_by=self.manager,
+            status=PaymentStatus.PAID,
+            provider="mock",
+            amount=order.total_price,
+            currency_snapshot=order.currency_snapshot,
         )
 
         movements = get_money_movements_for_staff(
@@ -478,7 +477,7 @@ class TestsStaffMoneyMovementSelectors(TestCase):
         )
 
         mock_movements = get_money_movements_for_staff(
-            provider=PaymentProvider.MOCK,
+            provider="mock",
         )
 
         self.assertEqual(

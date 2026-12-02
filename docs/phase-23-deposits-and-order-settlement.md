@@ -15,21 +15,24 @@ Staff snapshot/username/reason history is collapsed, paginated by 20 and retains
 navigation. Customers see the change indicator in My Orders and detail without
 private reasons.
 
-Latest full run: **1242 tests in 1057.890 seconds on 2026-11-26**.
-Staff history, the customer indicator and item-editing APIs are committed as
-`6da4d12`; dated sections retain that checkpoint's checks.
+The latest full run checked **1204 tests in 3631.360 seconds on 2026-12-02**:
+1203 passed; one outdated All-filter assertion failed. After its test-only
+correction, **25 related tests passed in 28.639 seconds**. Project-wide Ruff,
+model/migration consistency (No changes detected) and whitespace checks passed.
+The full suite was not rerun after the assertion correction.
+The previous fully green full run was 1242 tests on 2026-11-26.
 
-Account-to-customer-orders navigation with retained context is complete.
-Checkpoint 2026-12-01: **52 related tests in 80.826 seconds**, finance/orders
-Ruff, git diff --check and manual checks passed. No new models, migrations or
-relationship-diagram changes; staged diff review remains before committing.
+Staff history/item-editing APIs are committed as `6da4d12`; account-to-orders
+navigation as `f275fd1`. Legacy-payment cleanup is implemented and checked:
+active PAID/CANCELLED, MANUAL only, archive history retained and migration 0019
+created. See [cleanup results](#legacy-payment-cleanup).
 
-Next: Pending/default/mock audit, independent concurrency checks, amount/source
-reconciliation and an end-to-end scenario, and the minimal 1C exchange contract.
+Next: independent financial concurrency and invoice numbering, amount/source
+reconciliation, a manual end-to-end scenario and the minimal 1C exchange contract.
 Only after PHASE 23 closure: PHASE 24 (minimal 1C) and PHASE 25 (controlled pilot
 without real sales/live external payments).
 
-Current work order (updated 2026-12-01): [nine steps and checkpoints](#current-work-order).
+Current work order (updated 2026-12-02): [nine steps and checkpoints](#current-work-order).
 
 ## Completed Steps and Current Implementation Boundary
 
@@ -1424,7 +1427,7 @@ Checks on 2026-12-01: **52 related tests in 80.826 seconds** — 5 new list test
 36 existing manager-view tests and 11 account-detail tests, including the new
 navigation test. Ruff for finance/orders, git diff --check and manual checks passed.
 Models, migrations, financial operations and relationship diagrams are unchanged.
-The latest full run remains **1242 tests on 2026-11-26**.
+At this checkpoint, the latest full run was **1242 tests on 2026-11-26**.
 
 ## Remaining Decisions Before Further Financial Migrations
 
@@ -1496,7 +1499,7 @@ before writing migrations.
 
 ## Incremental TDD Work Plan
 
-Single work order updated on 2026-11-26. This list defines the immediate sequence;
+Single work order updated on 2026-12-02. This list defines the immediate sequence;
 earlier dated sections retain the history of decisions and validation.
 PHASE 23 remains open. Full shipment, debt creation, fund assignment/removal,
 customer balances and the staff shipped-unpaid list are implemented.
@@ -1679,12 +1682,12 @@ project-wide Ruff and git diff --check (LF/CRLF warnings only).
    totals/reservations atomically. Explicitly cancel an issued invoice before
    editing; reject post-shipment edits. No partial-shipment interface or reversal
    of confirmed shipment is added.
-9. **Close PHASE 23.** Audit Pending and its model default, the old
-   create_payment_for_order/reset_payment_to_pending services and website/API
-   actions, and the mock provider. Remove obsolete manual-payment paths; decide
-   whether Pending remains necessary for actual online payment attempts.
-   Record that decision and update affected model choices/defaults, existing
-   data, migrations and tests as needed. Preserve financial history.
+9. **Close PHASE 23.** Legacy-payment cleanup is implemented and checked on
+   2026-12-02: mock demonstration and manual status-change/reset services and
+   website/API actions removed; active statuses PAID/CANCELLED, default PAID,
+   active provider MANUAL only. Migration 0019 is created; financial history is
+   preserved. Real online payments remain a future financial-core integration.
+   See [cleanup results](#legacy-payment-cleanup).
    Account-to-customer-orders navigation is complete as of 2026-12-01:
    exact customer filter, All, Apply/Reset, pagination and return with the
    account-search context. The invoice count is customer-scoped; 52 related
@@ -1704,48 +1707,115 @@ application code, migrations, tests and Ruff; the assistant explains, reads and
 maintains documentation. Record the current point and unfinished step before
 changing the sequence for a new request.
 
+<a id="legacy-payment-cleanup"></a>
+
+### Legacy payment cleanup — decision on 2026-12-01
+
+The user confirmed that the old mock demonstration is no longer needed.
+It changes Payment status without crediting the account; website/API checkout
+already rejects online payments. Actual receipts use record_manual_account_payment/
+record_manual_order_payment and a linked financial transaction.
+
+Order: remove mock views, routes, URL service, template and their tests;
+then remove legacy manual actions/services; after clearing dependencies, retire
+Pending/default and old test assumptions and prepare any required migrations.
+Preserve historical records and financial traceability.
+Real online payments will be designed separately through the financial core.
+
+Mock views/routes/URL service and their tests have been removed, followed by
+legacy manual website/API actions. User checks passed on 2026-12-01: 3 checkout/
+PDF scenarios in 3.310 seconds; 51 order/payment-view tests in 261.256 seconds;
+3 targeted financial API scenarios in 13.397 seconds.
+The legacy services/payment.py module, its exports and tests have been removed;
+no create_payment_for_order/mark_payment_paid/mark_payment_cancelled/
+reset_payment_to_pending callers remain. Client history and journal fixtures use
+test helpers; old pending/mock values are retained as historical data.
+The guard test for the removed reset was retired. Client API history passed in
+2.105 seconds; then **27 related tests passed in 40.829 seconds on 2026-12-01**:
+18 money-movement selector tests, 8 receipt-service tests and 1 API-history test.
+
+On 2026-12-02, Pending was removed from active PaymentStatus and Payment.status
+now defaults to PAID. The history helper retains old pending as a string value.
+The user confirmed 9 model/API-history tests in 3.734 seconds, followed by
+**134 affected-module tests in 128.425 seconds**. Invoice/view fixtures use PAID;
+selectors distinguish CANCELLED/PAID. Historical snapshots and read checks retain
+the old pending/mock values.
+
+MOCK is removed from active PaymentProvider; MANUAL is the sole active provider.
+The journal retains the raw mock value as an archive filter, labelled
+Mock provider (archive). Unused validate_client_can_pay_online and its obsolete
+tests/fixtures are removed. Payment details label old non-active statuses as
+Historical; the obsolete pending-online notice is removed from customer orders.
+PaymentMethod.ONLINE remains a future option in the model; checkout still rejects
+unavailable online payments. Delivery/method compatibility is checked separately.
+
+The money-movement selector module passed 18 tests; the remaining compatibility
+validator passed **4 tests in 0.000 seconds**. The final page/back-context checks
+passed **5 tests in 7.620 seconds**.
+
+Migration **0019_retire_legacy_payment_workflow** depends on payments.0018 and
+contains four AlterField operations: Payment.provider/status and
+PaymentHistory.old_status/new_status. It changes choices/default without a data
+rewrite or relationship change. Creation and model/migration consistency are
+confirmed; application to the website database has not been separately reported.
+
+The full run on 2026-12-02 checked **1204 tests in 3631.360 seconds**:
+1203 passed and test_manager_order_filter_defaults_to_active failed because it
+prohibited the now-supported All option. The corrected test checks Active
+selected by default and All available but unselected. The targeted test passed,
+then **25 pagination/customer-navigation tests passed in 28.639 seconds**.
+Project-wide Ruff, makemigrations --check --dry-run (No changes detected) and
+git diff --check passed; only LF/CRLF warnings remain. The full suite was not
+rerun after this test-only fix. The reduced count reflects removal of tests for
+obsolete workflows. No unfinished RED remains; prepare the cleanup commit.
+Independent financial concurrency is the next implementation step.
+
 <a id="item-editing-next-session"></a>
 
-### Checkpoint — 1 December 2026
+### Checkpoint — 2 December 2026
 
-Customer account to customer orders navigation is complete:
-Customer orders opens All for the exact account owner's user ID. Apply retains
-the customer and return URL; Reset restores All on page one. Pagination and
-Open → Back retain the customer, status, page and return path.
-Back to account restores the source account with its search parameters.
-Invoices waiting counts only that customer's active orders without an
-issued invoice, independently of the selected list status.
+Account-to-customer-orders navigation is complete and committed as `f275fd1`.
+Customer orders opens All for the exact account owner's user ID. Apply, Reset,
+pagination and Open → Back retain customer and return context; Back to account
+restores the account search. The invoice count remains customer-scoped.
+
+Legacy-payment cleanup is implemented: active PAID/CANCELLED with default PAID,
+MANUAL only, mock and manual status-only actions/services removed. Archived
+history remains readable; migration 0019 is created. See the cleanup details above.
 
 **Confirmed checks:**
 
-- **52 related tests in 80.826 seconds on 2026-12-01**: 5 new list tests,
-  36 manager-order-view tests and 11 account-detail tests.
-- This step adds 5 list tests and 1 account-navigation test.
-  Shared fixtures and URLs are reused in setUp.
-- Finance/orders Ruff and git diff --check passed.
-- Navigation, status changes, Reset and return were checked manually.
-- Latest full run: **1242 tests in 1057.890 seconds on 2026-11-26**.
-  History and item-editing APIs are committed as `6da4d12`.
-- No unfinished RED, new models or migrations; relationship diagrams remain current.
+- 9 model/API-history tests in 3.734 seconds and 134 affected-module tests
+  in 128.425 seconds on 2026-12-02.
+- 18 money-movement selector tests, 4 compatibility-validator tests in 0.000
+  seconds and 5 page/back-context tests in 7.620 seconds passed.
+- Full regression: 1204 tests in 3631.360 seconds; 1203 passed, one obsolete
+  filter assertion failed. That assertion is corrected; the targeted test and
+  25 related tests in 28.639 seconds passed. There was no full rerun after the fix.
+- Project-wide Ruff, migration consistency (No changes detected) and
+  git diff --check passed; only LF/CRLF warnings remain.
+- The previous fully green full run was 1242 tests in 1057.890 seconds
+  on 2026-11-26. Navigation passed 52 related tests in 80.826 seconds and
+  manual checks on 2026-12-01.
+- No unfinished RED. Model relationships and the Mermaid diagrams are unchanged.
+  Application of payments.0019 to the website database is not separately confirmed.
 
 **Next actions:**
 
-1. Review the staged diff and commit navigation. Git remains user-run.
-2. Audit Pending/default, legacy create_payment_for_order and
-   reset_payment_to_pending, related website/API actions and the mock provider.
-   Record the online-attempt decision and any required changes; preserve
-   financial history.
-3. Verify independent financial concurrency and invoice numbering.
-4. Reconcile amounts, available balances, assignments, debt, payouts and sources.
-5. Run manual end-to-end order, money and correction scenarios.
-6. Prepare the minimal 1C exchange contract.
-7. Run final regression, synchronize both language versions of documentation
+1. Review and commit the completed cleanup. Apply payments.0019 to the website
+   database if it has not already been applied.
+2. Verify independent concurrent financial actions and invoice numbering.
+3. Reconcile amounts, available balances, assignments, debt, payouts and sources.
+4. Run manual end-to-end order, money and correction scenarios.
+5. Prepare the minimal 1C exchange contract.
+6. Run final regression, synchronize both language versions of documentation
    and only then close PHASE 23.
 
-Account-to-orders navigation, added to the plan on 2026-11-24, is complete.
-Preserve receipt/assignment/payout separation, LIFO release of excess prepayment
-and independent fulfillment/settlement. PHASE 23 is not complete.
-PHASES 24/25 follow closure; the pilot excludes real sales and live payments.
+The existing full-run result plus the corrected test and its related module
+checks are recorded separately; a new full run is not needed solely for that
+test-only correction. Preserve receipt/assignment/payout separation, LIFO release
+of excess prepayment and independent fulfillment/settlement. PHASE 23 remains
+open. PHASES 24/25 follow closure; the pilot excludes real sales and live payments.
 
 Teaching sequence: one targeted test → user result → explanation and minimal
 implementation → repeat the test. Run related modules after completed behavior.

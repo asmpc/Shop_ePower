@@ -6,7 +6,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Exists, OuterRef
-from django.http import Http404, HttpResponseBadRequest, HttpResponseForbidden
+from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.views import View
@@ -54,18 +54,12 @@ from shop_epower.payments.forms import ManualPaymentReceiptForm
 from shop_epower.payments.models import (
     Invoice,
     InvoiceStatus,
-    Payment,
     PaymentMethod,
 )
 from shop_epower.payments.selectors import (
     get_active_invoice_for_order,
     get_invoice_workflow_state,
     get_invoices_for_order,
-)
-from shop_epower.payments.services import (
-    mark_payment_cancelled,
-    mark_payment_paid,
-    reset_payment_to_pending,
 )
 from shop_epower.suppliers.services.stock import get_product_inventory_public
 
@@ -645,138 +639,6 @@ class ManagerOrderFundAssignmentCancelView(
         return self.render_to_response(
             self.get_context_data(form=form),
         )
-
-
-class ManagerPaymentActionMixin(
-    LoginRequiredMixin,
-):
-    def dispatch(self, request, *args, **kwargs):
-
-        if request.user.role not in ["manager", "admin"]:
-            return HttpResponseForbidden()
-
-        return super().dispatch(request, *args, **kwargs)
-
-    def get_order(self):
-        return get_object_or_404(
-            Order,
-            pk=self.kwargs["pk"],
-        )
-
-    def get_payment(self):
-        order = self.get_order()
-
-        try:
-            payment_id = int(
-                self.request.POST.get("payment_id"),
-            )
-        except (TypeError, ValueError) as error:
-            raise Http404("Invalid payment ID.") from error
-
-        return get_object_or_404(
-            Payment,
-            pk=payment_id,
-            order=order,
-        )
-
-    def get_success_response(
-            self,
-            request,
-    ):
-        return redirect_to_manager_order_detail(
-            request=request,
-            order_id=self.kwargs["pk"],
-        )
-
-
-class AdminPaymentActionMixin(
-    ManagerPaymentActionMixin,
-):
-    def dispatch(self, request, *args, **kwargs):
-        if request.user.role != "admin":
-            return HttpResponseForbidden()
-
-        return super().dispatch(
-            request,
-            *args,
-            **kwargs,
-        )
-
-
-class AdminResetPaymentToPendingView(
-    AdminPaymentActionMixin,
-    View,
-):
-    def post(self, request, *args, **kwargs):
-        payment = self.get_payment()
-
-        try:
-            reset_payment_to_pending(
-                payment=payment,
-                comment=request.POST.get(
-                    "manager_comment",
-                    "",
-                ),
-                changed_by=request.user,
-            )
-
-            messages.success(
-                request,
-                "Payment reset to pending.",
-            )
-
-        except ValidationError as error:
-            messages.error(
-                request,
-                error.message,
-            )
-
-        return self.get_success_response(
-            request,
-        )
-
-
-class ManagerMarkPaymentPaidView(
-    ManagerPaymentActionMixin,
-    View,
-):
-    def post(self, request, *args, **kwargs):
-        payment = self.get_payment()
-
-        mark_payment_paid(
-            payment=payment,
-            manager_comment=request.POST.get(
-                "manager_comment",
-                "",
-            ),
-            changed_by=request.user,
-        )
-
-        return self.get_success_response(
-            request,
-        )
-
-
-class ManagerMarkPaymentCancelledView(
-    ManagerPaymentActionMixin,
-    View,
-):
-    def post(self, request, *args, **kwargs):
-        payment = self.get_payment()
-
-        mark_payment_cancelled(
-            payment=payment,
-            manager_comment=request.POST.get(
-                "manager_comment",
-                "",
-            ),
-            changed_by=request.user,
-        )
-
-        return self.get_success_response(
-            request,
-        )
-
 
 class ManagerOrderStatusUpdateView(
     LoginRequiredMixin,

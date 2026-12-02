@@ -40,6 +40,14 @@ class TestsPaymentModel(TestCase):
             PaymentStatus.values,
         )
 
+    # Устаревший PENDING отсутствует в действующих статусах платежа.
+    # Ожидание оплаты заказа не требует создания ожидающего Payment.
+    def test_pending_is_not_available_payment_status(self):
+        self.assertNotIn(
+            "pending",
+            PaymentStatus.values,
+        )
+
     # Проверяем создание payment:
     # платеж создаётся для конкретного заказа,
     # способ оплаты, сумма и валюта сохраняются корректно.
@@ -58,7 +66,7 @@ class TestsPaymentModel(TestCase):
         )
 
     # Проверяем значения по умолчанию:
-    # новый платеж создаётся в статусе PENDING,
+    # новый платёж создаётся в статусе PAID,
     # а провайдер по умолчанию MANUAL.
     def test_payment_has_default_status_and_provider(self):
         payment = create_test_payment(
@@ -68,7 +76,7 @@ class TestsPaymentModel(TestCase):
 
         self.assertEqual(
             payment.status,
-            PaymentStatus.PENDING,
+            PaymentStatus.PAID,
         )
 
         self.assertEqual(

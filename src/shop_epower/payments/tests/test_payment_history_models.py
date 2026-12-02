@@ -44,7 +44,7 @@ class TestsPaymentHistoryModel(TestCase):
         self.payment = create_test_payment(
             order=self.order,
             method=PaymentMethod.INVOICE,
-            status=PaymentStatus.PENDING,
+            status=PaymentStatus.PAID,
             provider=PaymentProvider.MANUAL,
             amount=Decimal("100.00"),
             currency_snapshot=get_base_currency(),
@@ -55,7 +55,7 @@ class TestsPaymentHistoryModel(TestCase):
     def test_create_payment_history(self):
         history = PaymentHistory.objects.create(
             payment=self.payment,
-            old_status=PaymentStatus.PENDING,
+            old_status="pending",
             new_status=PaymentStatus.PAID,
         )
 
@@ -66,7 +66,7 @@ class TestsPaymentHistoryModel(TestCase):
 
         self.assertEqual(
             history.old_status,
-            PaymentStatus.PENDING,
+            "pending",
         )
 
         self.assertEqual(
@@ -79,7 +79,7 @@ class TestsPaymentHistoryModel(TestCase):
     def test_payment_history_stores_comment(self):
         history = PaymentHistory.objects.create(
             payment=self.payment,
-            old_status=PaymentStatus.PENDING,
+            old_status="pending",
             new_status=PaymentStatus.CANCELLED,
             comment="Payment cancelled by manager.",
         )
@@ -94,7 +94,7 @@ class TestsPaymentHistoryModel(TestCase):
     def test_payment_history_stores_changed_by(self):
         history = PaymentHistory.objects.create(
             payment=self.payment,
-            old_status=PaymentStatus.PENDING,
+            old_status="pending",
             new_status=PaymentStatus.CANCELLED,
             changed_by=self.manager,
         )
@@ -109,7 +109,7 @@ class TestsPaymentHistoryModel(TestCase):
     def test_payment_history_related_name(self):
         history = PaymentHistory.objects.create(
             payment=self.payment,
-            old_status=PaymentStatus.PENDING,
+            old_status="pending",
             new_status=PaymentStatus.PAID,
         )
 
@@ -128,7 +128,7 @@ class TestsPaymentHistoryModel(TestCase):
     def test_payment_history_str(self):
         history = PaymentHistory.objects.create(
             payment=self.payment,
-            old_status=PaymentStatus.PENDING,
+            old_status="pending",
             new_status=PaymentStatus.PAID,
         )
 
