@@ -2,37 +2,30 @@
 
 **English | [Русский](ru/phase-23-deposits-and-order-settlement.md)**
 
-Status: implementation in progress; PHASE 23 is not complete.
-Receipts, assignment/release before and after shipment, full shipment with
-prepayment application, receipt correction and manual payouts are connected
-to website/API. Customer balances are available on the profile/API; the
-unpaid-shipment work list retains search, pagination and return context.
-New invoices/PDFs use independent snapshots. Account/order money forms are inline.
+Status: implementation and acceptance checks complete on 2026-12-03;
+the result is prepared for the final checkpoint commit.
 
-Pre-shipment editing is implemented in services, website and API: quantity
-reduction, selected-line removal and batch addition with one shared reason.
-Staff snapshot/username/reason history is collapsed, paginated by 20 and retains
-navigation. Customers see the change indicator in My Orders and detail without
-private reasons.
+**1214 tests passed on 2026-12-03 in 1284.832 seconds.**
+Project-wide Ruff, `makemigrations --check --dry-run` (No changes detected)
+and `git diff --check` passed; only LF/CRLF warnings remain.
 
-The latest full run checked **1204 tests in 3631.360 seconds on 2026-12-02**:
-1203 passed; one outdated All-filter assertion failed. After its test-only
-correction, **25 related tests passed in 28.639 seconds**. Project-wide Ruff,
-model/migration consistency (No changes detected) and whitespace checks passed.
-The full suite was not rerun after the assertion correction.
-The previous fully green full run was 1242 tests on 2026-11-26.
+Receipts, assignment/release before and after shipment, full-shipment settlement,
+receipt correction, manual payouts, invoice snapshots, pre-shipment item edits,
+staff/customer balances and navigation are implemented on the website/API.
+Eight new concurrency scenarios, the invoice race fix and two direct
+order/account navigation tests are included in the full run.
+The main manual money workflow and repeated read-only reconciliation reported
+Issues: 0. No unfinished RED remains.
 
-Staff history/item-editing APIs are committed as `6da4d12`; account-to-orders
-navigation as `f275fd1`. Legacy-payment cleanup is implemented and checked:
-active PAID/CANCELLED, MANUAL only, archive history retained and migration 0019
-created. See [cleanup results](#legacy-payment-cleanup).
+See [the final checkpoint](#phase-23-final-checkpoint).
+Model diagrams are unchanged. Earlier dated sections retain the decision/test history.
 
-Next: independent financial concurrency and invoice numbering, amount/source
-reconciliation, a manual end-to-end scenario and the minimal 1C exchange contract.
-Only after PHASE 23 closure: PHASE 24 (minimal 1C) and PHASE 25 (controlled pilot
-without real sales/live external payments).
+1C work, including contract preparation, is deferred by user decision to PHASE 24
+until access to the existing database is available. The initial scope is
+1C → Shop_ePower: in-stock products and their prices.
+PHASE 25 remains a controlled internet pilot without real sales/live payments.
 
-Current work order (updated 2026-12-02): [nine steps and checkpoints](#current-work-order).
+Implementation history: [nine steps and checkpoints](#current-work-order).
 
 ## Completed Steps and Current Implementation Boundary
 
@@ -1429,7 +1422,10 @@ navigation test. Ruff for finance/orders, git diff --check and manual checks pas
 Models, migrations, financial operations and relationship diagrams are unchanged.
 At this checkpoint, the latest full run was **1242 tests on 2026-11-26**.
 
-## Remaining Decisions Before Further Financial Migrations
+## Archived Design Questions and Further Extensions
+
+This section preserves questions from earlier checkpoints. The accepted PHASE 23
+scope and its verified result are recorded in the [final checkpoint](#phase-23-final-checkpoint).
 
 - Receipt registration already uses a stable `operation_key` and linked
   account credit. What additional evidence of office payment or bank
@@ -1499,9 +1495,9 @@ before writing migrations.
 
 ## Incremental TDD Work Plan
 
-Single work order updated on 2026-12-02. This list defines the immediate sequence;
-earlier dated sections retain the history of decisions and validation.
-PHASE 23 remains open. Full shipment, debt creation, fund assignment/removal,
+The numbered work order retains the implementation history.
+The verified result is recorded in the [final checkpoint](#phase-23-final-checkpoint).
+Full shipment, debt creation, fund assignment/removal,
 customer balances and the staff shipped-unpaid list are implemented.
 Receipt correction is connected to the service, website and API; 18 service,
 13 website and 11 API tests pass. Order financial UI is complete: histories retain
@@ -1693,19 +1689,24 @@ project-wide Ruff and git diff --check (LF/CRLF warnings only).
    account-search context. The invoice count is customer-scoped; 52 related
    tests, finance/orders Ruff, whitespace and manual checks passed.
    See [details](#account-customer-orders-navigation).
-   Independently test concurrent financial actions and invoice
-   numbering, reconcile amounts/sources, run the full suite and a manual
-   end-to-end scenario. Synchronize both READMEs, diagrams and plans; prepare
-   the minimal 1C exchange contract. Only then PHASE 24 (minimal 1C integration)
-   and PHASE 25 (controlled internet pilot without real sales/live external payments).
+   The agreed 8 concurrent financial/invoice scenarios passed on 2026-12-03.
+   Current-database reconciliation and the manual money scenario reported
+   Issues: 0. Direct order/account round-trip navigation is checked.
+   Final full regression passed: 1214 tests in 1284.832 seconds, together with
+   project-wide Ruff, migration consistency and whitespace checks. Both-language
+   documentation is synchronized; final commit and publication remain.
+   By user decision, 1C contract preparation moves to PHASE 24 until access to
+   the existing database is available. The first exchange imports in-stock
+   products and prices from 1C. PHASE 25 remains a controlled internet pilot
+   without real sales or live external payments.
 
-For each small step: explain the scenario → one new test → user result →
-implementation → repeat that test. Run related modules after completing behavior
-and the full suite at substantial milestones. Shared fixtures belong in setUp;
-money-specific setup stays in the test or a small helper. The user edits/runs
-application code, migrations, tests and Ruff; the assistant explains, reads and
-maintains documentation. Record the current point and unfinished step before
-changing the sequence for a new request.
+For new business logic or a found defect: explain → targeted test → user result →
+minimal implementation → repeat. For existing behavior, prepare a compact set of
+missing scenarios and run the completed block together; group suitable variants
+with subTest. Reuse shared fixtures/helpers and do not duplicate established checks.
+A full run belongs at a substantial checkpoint. Application code, migrations,
+tests, Ruff and Git remain user-run; the assistant reads, explains and maintains
+agreed documentation. Record the current point before switching work.
 
 <a id="legacy-payment-cleanup"></a>
 
@@ -1757,7 +1758,8 @@ Migration **0019_retire_legacy_payment_workflow** depends on payments.0018 and
 contains four AlterField operations: Payment.provider/status and
 PaymentHistory.old_status/new_status. It changes choices/default without a data
 rewrite or relationship change. Creation and model/migration consistency are
-confirmed; application to the website database has not been separately reported.
+confirmed. On 2026-12-02 the user confirmed the website database had no outstanding
+payment migrations (No migrations to apply).
 
 The full run on 2026-12-02 checked **1204 tests in 3631.360 seconds**:
 1203 passed and test_manager_order_filter_defaults_to_active failed because it
@@ -1767,60 +1769,134 @@ then **25 pagination/customer-navigation tests passed in 28.639 seconds**.
 Project-wide Ruff, makemigrations --check --dry-run (No changes detected) and
 git diff --check passed; only LF/CRLF warnings remain. The full suite was not
 rerun after this test-only fix. The reduced count reflects removal of tests for
-obsolete workflows. No unfinished RED remains; prepare the cleanup commit.
-Independent financial concurrency is the next implementation step.
+obsolete workflows. Cleanup is committed as 63fa377 and published on dev.
+The subsequent concurrency block is described below; no unfinished RED remains.
+
+<a id="financial-concurrency-checkpoint"></a>
+
+### Financial and invoice concurrency — 2026-12-03
+
+Eight new scenarios use TransactionTestCase, separate thread connections and a
+shared start barrier. The user confirmed the six order scenarios together and
+scoped Ruff, then both invoice scenarios with the existing invoice-service modules
+and scoped Ruff. Durations of the successful runs were not supplied.
+
+- Competing assignments cannot spend the same available funds.
+- Concurrent duplicate requests return one assignment and debit once.
+- Assignment and payout compete for the same balance; only one can spend it.
+- Repeated concurrent completion creates one shipment, debt and prepayment application.
+- Completion with assignment cancellation preserves the final available balance,
+  full debt and reversal history, whichever action runs first.
+- Completion with an additional assignment settles the shipment once, whichever
+  action runs first.
+- One order receives one issued invoice and a business refusal for the second request.
+- Different orders receive invoices with distinct numbers.
+
+The initial two invoice tests failed in 7.850 seconds with duplicate invoice
+numbers. Invoice issuance now re-reads and locks Order, revalidates current data,
+checks for an issued invoice, and locks the shared CompanySettings row before
+calculating the number. Both locks remain held through document/item persistence.
+This serializes invoice creation for the current single-company configuration.
+The number format and count-based calculation are retained; the standalone
+generate_invoice_number helper does not reserve a number. Actual issuance uses
+the protected snapshot service for both order/payment entry points.
+No model links or migrations change.
+
+<a id="financial-e2e-and-navigation-checkpoint"></a>
+
+### Reconciliation, manual workflow and account navigation — 2026-12-03
+
+The user reported Issues: 0 from the read-only current-database diagnostic,
+then repeated that result after the main manual website workflow. It compares
+cached available/debt balances to journal deltas, assignment/payout source totals,
+deposit capacity and application limits. These results concern the current
+database snapshot; no record counts were supplied.
+
+The confirmed manual scenario starts with zero balances and an order of S > 100:
+issue Invoice; receive S + 50; assign 60; complete shipment; refuse a payout of
+20 while debt remains; assign S - 60; pay out 20; receive a separate 10 and
+cancel that erroneous receipt with a reason. The expected final state is
+available 30, debt 0, order COMPLETED, invoice/PDF amount S, with actor/reason
+history and distinct Returned/Cancelled entries. The user confirmed the scenario
+and the repeated diagnostic.
+
+Direct navigation is implemented in the staff order's Financial summary:
+Customer account opens the exact linked financial account, including legal
+accounts when the same customer also has a personal account. Back to order
+retains the order page/history parameters and original list context.
+The account keeps Back to accounts for ordinary account-list entry.
+External return addresses, orders using another account and out-of-range order
+IDs are rejected. Two new navigation tests, existing order/account-view modules
+and scoped Ruff passed. Durations were not supplied.
+Model relationships and the model diagrams are unchanged.
+
+<a id="one-c-import-deferred"></a>
+
+### 1C scope and deferral — user decision on 2026-12-03
+
+The existing 1C database is currently inaccessible to the user. The whole 1C
+work item, including contract preparation, is deferred to the start of PHASE 24
+until access is available. The agreed first scope is **1C → Shop_ePower:
+in-stock products and their prices**. Order, shipment and money exchange are
+outside this initial scope. Configuration/release, price types and meaning,
+availability data and transport remain undecided.
+This explicitly replaces the former order/shipment/money integration proposal.
+No integration implementation or contract draft has been created.
+1C access and the contract are removed from the PHASE 23 exit gates.
+
+<a id="phase-23-final-checkpoint"></a>
+
+### Final verified result — 3 December 2026
+
+PHASE 23 implementation and acceptance checks are complete.
+The result is prepared for the final checkpoint commit.
+
+- Full suite: **1214 tests passed in 1284.832 seconds** on 2026-12-03.
+- Project-wide Ruff: All checks passed.
+- Model/migration consistency: No changes detected.
+- git diff --check: no whitespace errors; only LF/CRLF warnings.
+- Current-database reconciliation before and after the main manual website
+  money workflow: Issues: 0.
+- The full run includes 8 new financial/invoice concurrency scenarios and
+  2 order/account navigation tests. No unfinished RED remains.
+
+The invoice fix locks and re-reads the order, validates its current data and
+holds the shared company-settings lock through number calculation and
+document/item persistence. The direct Customer account / Back to order links
+retain the linked account and original navigation context.
+No model relationships or diagrams changed in this closing block.
+
+Earlier checkpoints remain historical records: the 1204-test run on 2026-12-02
+found one obsolete filter assertion, which was corrected; the current full
+green result supersedes that checkpoint. The lower count than the former
+1242-test suite reflects removal of obsolete workflow tests followed by ten
+new closing checks.
+
+Navigation is already committed as f275fd1 and legacy-payment retirement as
+63fa377. The final invoice/navigation/concurrency changes and updated documents
+are ready for review, commit and publication; no final commit ID is claimed here.
 
 <a id="item-editing-next-session"></a>
 
-### Checkpoint — 2 December 2026
+### Next checkpoint
 
-Account-to-customer-orders navigation is complete and committed as `f275fd1`.
-Customer orders opens All for the exact account owner's user ID. Apply, Reset,
-pagination and Open → Back retain customer and return context; Back to account
-restores the account search. The invoice count remains customer-scoped.
+1. Review the staged diff, commit and publish the verified PHASE 23 result.
+2. Resume PHASE 24 only when access to the existing 1C database is available:
+   agree the contract for **1C → Shop_ePower, in-stock products and their prices**.
+   Configuration/release, price meaning/types and transport remain undecided.
 
-Legacy-payment cleanup is implemented: active PAID/CANCELLED with default PAID,
-MANUAL only, mock and manual status-only actions/services removed. Archived
-history remains readable; migration 0019 is created. See the cleanup details above.
+The 1C deferral is the user's explicit decision and does not leave an unfinished
+PHASE 23 implementation requirement. PHASE 25 remains a controlled internet
+pilot without real sales or live external payments.
 
-**Confirmed checks:**
-
-- 9 model/API-history tests in 3.734 seconds and 134 affected-module tests
-  in 128.425 seconds on 2026-12-02.
-- 18 money-movement selector tests, 4 compatibility-validator tests in 0.000
-  seconds and 5 page/back-context tests in 7.620 seconds passed.
-- Full regression: 1204 tests in 3631.360 seconds; 1203 passed, one obsolete
-  filter assertion failed. That assertion is corrected; the targeted test and
-  25 related tests in 28.639 seconds passed. There was no full rerun after the fix.
-- Project-wide Ruff, migration consistency (No changes detected) and
-  git diff --check passed; only LF/CRLF warnings remain.
-- The previous fully green full run was 1242 tests in 1057.890 seconds
-  on 2026-11-26. Navigation passed 52 related tests in 80.826 seconds and
-  manual checks on 2026-12-01.
-- No unfinished RED. Model relationships and the Mermaid diagrams are unchanged.
-  Application of payments.0019 to the website database is not separately confirmed.
-
-**Next actions:**
-
-1. Review and commit the completed cleanup. Apply payments.0019 to the website
-   database if it has not already been applied.
-2. Verify independent concurrent financial actions and invoice numbering.
-3. Reconcile amounts, available balances, assignments, debt, payouts and sources.
-4. Run manual end-to-end order, money and correction scenarios.
-5. Prepare the minimal 1C exchange contract.
-6. Run final regression, synchronize both language versions of documentation
-   and only then close PHASE 23.
-
-The existing full-run result plus the corrected test and its related module
-checks are recorded separately; a new full run is not needed solely for that
-test-only correction. Preserve receipt/assignment/payout separation, LIFO release
-of excess prepayment and independent fulfillment/settlement. PHASE 23 remains
-open. PHASES 24/25 follow closure; the pilot excludes real sales and live payments.
-
-Teaching sequence: one targeted test → user result → explanation and minimal
-implementation → repeat the test. Run related modules after completed behavior.
+For existing behavior, provide a compact block of necessary tests and run it
+together. Use suitable subTest variants and shared fixtures/helpers. Targeted
+red/implementation/green remains appropriate for new logic or a found error.
 Application code, migrations, tests, Ruff and Git remain user-run; the assistant
 reads, explains and maintains agreed documentation.
+
+Preserve receipt/assignment/payout separation, LIFO release of excess prepayment
+and independent fulfillment/settlement.
 
 ## Verification Gates
 

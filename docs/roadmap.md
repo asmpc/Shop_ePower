@@ -100,7 +100,7 @@ Django checks, and migration-state check passed at phase closure.
 
 ## PHASE 23 --- Order Funds & Full-Shipment Settlement
 
-Current work order (2026-12-02): [nine steps and checkpoints](phase-23-deposits-and-order-settlement.md#current-work-order).
+Current work order (2026-12-03): [nine steps and checkpoints](phase-23-deposits-and-order-settlement.md#current-work-order).
 Payment model protection is complete: nullable order, the at-least-one-reference
 constraint and migrations 0012/0013. The user confirmed 14 model/history tests,
 scoped Ruff and no outstanding model migrations. Both-language diagrams are updated;
@@ -286,18 +286,23 @@ counts only the selected customer's active orders without an issued invoice.
 **52 related tests in 80.826 seconds**, finance/orders Ruff, git diff --check
 and manual checks passed. Models and relationship diagrams are unchanged.
 See [account-to-orders navigation](phase-23-deposits-and-order-settlement.md#account-customer-orders-navigation).
-Navigation is committed as `f275fd1`. Legacy-payment cleanup is implemented
-and checked on 2026-12-02. The full run of **1204 tests in 3631.360 seconds**
-passed 1203 tests and found one outdated All-filter assertion. After its test-only
-correction, **25 related tests passed in 28.639 seconds**. Project-wide Ruff,
-migration consistency (No changes detected) and whitespace checks passed.
-The full suite was not rerun after the correction.
-See [cleanup and migration details](phase-23-deposits-and-order-settlement.md#legacy-payment-cleanup).
-Next: independent financial concurrency and invoice numbering, reconciliation,
-an end-to-end scenario and the minimal 1C contract. PHASE 23 is not complete.
-See [the resume plan](phase-23-deposits-and-order-settlement.md#item-editing-next-session).
+**1214 tests passed on 2026-12-03 in 1284.832 seconds.**
+Project-wide Ruff, `makemigrations --check --dry-run` (No changes detected)
+and `git diff --check` passed; only LF/CRLF warnings remain.
 
-Status: implementation started; remaining architecture decisions are being refined.
+PHASE 23 implementation and acceptance checks are complete; the result is
+prepared for the final checkpoint commit. The full run includes eight financial/
+invoice concurrency tests, the invoice issuance race fix and two direct
+order/account navigation tests. The main manual money workflow and its repeated
+current-database reconciliation both passed with Issues: 0.
+See [the verified phase result](phase-23-deposits-and-order-settlement.md#phase-23-final-checkpoint).
+
+By user decision on 2026-12-03, 1C work, including contract preparation, moves to
+PHASE 24 until the existing database becomes accessible. The initial scope is
+**1C → Shop_ePower: in-stock products and their prices**. Configuration/release,
+price types and meaning, availability data and transport will be clarified then.
+
+Status: implementation and acceptance checks complete; final commit/publication remain.
 
 Completed first step (2026-10-13): new orders record their owner's matching
 personal or legal customer account. Checkout rejects a missing account.
@@ -560,22 +565,23 @@ in 89.852 seconds, then the full 1242-test run in 1057.890 seconds on 2026-11-26
 Project-wide Ruff, migration consistency and whitespace checks passed.
 History and APIs are committed as `6da4d12`; account-to-orders navigation as
 `f275fd1`. Navigation passed 52 related tests in 80.826 seconds and manual checks.
-Legacy-payment cleanup is implemented; the current suite contains 1204 tests.
-The full run found one outdated filter assertion; it is corrected and the
-25-test related rerun passed. Project-wide Ruff, migration consistency and
-whitespace checks passed on 2026-12-02. Independent concurrency, amount/source
-reconciliation, an end-to-end scenario and the minimal 1C contract remain.
+Legacy-payment cleanup is implemented. Final full regression passed on 2026-12-03:
+1214 tests in 1284.832 seconds, project-wide Ruff, migration consistency and
+whitespace checks. The agreed 8 concurrency scenarios, invoice issuance fix,
+direct order/account navigation, manual money workflow and reconciliation are
+included in the verified result. Final commit and publication remain.
+The 1C product/price-import contract is deferred to PHASE 24 until access is available.
 Application changes/checks remain user-run; diagrams change when model links do.
-PHASE 23 is not complete.
+PHASE 23 implementation and acceptance checks are complete; the final checkpoint is ready to commit.
 See the [model diagrams and settlement example](phase-23-deposits-and-order-settlement.md#order-funds-models)
 and the [English README model map](README.en.md#order-funds-models).
 Existing debt allocation cannot be reused before an order has debt. Source
 traceability is retained for assignments, receipt correction and payouts;
-independent concurrency coverage remains open.
+the agreed concurrency block is checked.
 The detailed phase plan and its published Russian version record the current boundary.
 Application code, tests, and migrations remain user-edited and user-run.
-The exit goal is a testable order-to-money flow
-ready for a minimal 1C exchange, not every future finance feature.
+The exit goal is a verified order-to-money workflow.
+1C access and import-contract preparation are not PHASE 23 exit prerequisites.
 
 See [the PHASE 23 design draft](phase-23-deposits-and-order-settlement.md).
 
@@ -585,19 +591,25 @@ See [the PHASE 23 design draft](phase-23-deposits-and-order-settlement.md).
 
 ## PHASE 24 --- Minimal 1C Integration
 
-- confirm the customer's 1C configuration, exchange method, data ownership,
-  and the smallest useful set of exchanged objects;
-- use test data and an agreed exchange contract, with idempotent imports,
-  validation, error reporting, and a repeatable reconciliation check;
-- integrate only the order, shipment, and money facts required for the
-  internet pilot; defer broader ERP and supplier workflows.
+Deferred by user decision on 2026-12-03 until the existing 1C database
+becomes accessible. Contract preparation starts this phase.
+
+- initial scope: receive in-stock products and their prices from 1C;
+- once access is available, clarify configuration/release, price types and meaning,
+  availability data, product matching and transport;
+- agree the contract and implement idempotent imports on test data, validation,
+  error reporting and reconciliation;
+- availability updates must account for website reservations; new prices must
+  preserve existing order-item and invoice snapshots;
+- order, shipment and money exchange is outside the initial scope.
 
 ## PHASE 25 --- Controlled Online Pilot
 
 - deploy a clearly labelled test environment reachable over the internet;
 - allow demonstration and testing without real sales or live payments;
 - prepare access control, HTTPS, backups, logging, and a rollback path;
-- verify the full order-to-money-to-1C test scenario before inviting users.
+- verify the 1C product/availability/price import, catalog display and complete
+  website order-to-money workflow before inviting users.
 
 ------------------------------------------------------------------------
 

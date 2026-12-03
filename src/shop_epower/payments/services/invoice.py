@@ -2,7 +2,9 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 
+from shop_epower.orders.models import Order
 from shop_epower.payments.models import (
+    CompanySettings,
     Invoice,
     InvoiceItem,
     InvoiceStatus,
@@ -68,6 +70,21 @@ def _create_invoice_snapshot(
     order,
     payment=None,
 ):
+    # Заказ блокируется до проверки действующего счёта
+    # и сохранения снимка его данных и позиций.
+    order = Order.objects.select_for_update().get(
+        pk=order.pk,
+    )
+
+    if payment is None and order.payment_method != PaymentMethod.INVOICE:
+        raise ValidationError(
+            "Invoice can be created only for invoice payment method."
+        )
+
+    validate_order_ready_for_invoice(
+        order=order,
+    )
+
     if Invoice.objects.filter(
         order=order,
         status=InvoiceStatus.ISSUED,
@@ -82,6 +99,12 @@ def _create_invoice_snapshot(
         raise ValidationError(
             "Company settings are required to create invoice."
         )
+
+    # Общая блокировка удерживается до сохранения Invoice и его строк.
+    # Следующий запрос рассчитывает номер после завершения предыдущего.
+    company_settings = CompanySettings.objects.select_for_update().get(
+        pk=company_settings.pk,
+    )
 
     if not order.customer_name:
         raise ValidationError(
