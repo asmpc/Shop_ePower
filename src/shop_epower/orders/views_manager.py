@@ -216,6 +216,31 @@ def get_manager_order_detail_context(
         ),
     }
 
+    context["customer_account_url"] = None
+
+    if order.customer_account_id is not None:
+        order_detail_url = reverse(
+            "orders:manager_order_detail",
+            kwargs={"pk": order.pk},
+        )
+        if request.path == order_detail_url:
+            order_return_url = request.get_full_path()
+        else:
+            order_return_url = (
+                order_detail_url
+                + "?"
+                + urlencode({"next": context["back_url"]})
+            )
+
+        context["customer_account_url"] = (
+            reverse(
+                "finance:manager_account_detail",
+                kwargs={"pk": order.customer_account_id},
+            )
+            + "?"
+            + urlencode({"next": order_return_url})
+        )
+
     if form is not None:
         context["form"] = form
 

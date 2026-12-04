@@ -18,7 +18,7 @@ A Django platform being developed for wholesale and retail workflows:
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
 ![Celery](https://img.shields.io/badge/Celery-5.6-37814A?logo=celery&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/Automated_Tests-1204-success)
+![Tests](https://img.shields.io/badge/Automated_Tests-1214-success)
 [![Shop_ePower CI](https://github.com/asmpc/Shop_ePower/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/asmpc/Shop_ePower/actions/workflows/ci.yml)
 
 
@@ -26,14 +26,16 @@ A Django platform being developed for wholesale and retail workflows:
 
 ---
 
-Checkpoint **2026-12-02**: the suite contains **1204 tests** after retiring
-obsolete payment workflows. The full run took 3631.360 seconds and found one
-outdated order-filter assertion; the other 1203 tests passed. After correcting
-the assertion, **25 related tests passed in 28.639 seconds**. Project-wide Ruff,
-model/migration consistency (No changes detected) and `git diff --check` passed.
+**1214 tests passed on 2026-12-03 in 1284.832 seconds.**
+Project-wide Ruff, `makemigrations --check --dry-run` (No changes detected)
+and `git diff --check` passed; only LF/CRLF warnings remain.
 
-The legacy payment workflow is removed; financial history is preserved.
-[Results and the next PHASE 23 step](phase-23-deposits-and-order-settlement.md#item-editing-next-session).
+PHASE 23 implementation and acceptance checks are complete.
+The result is prepared for the final checkpoint commit.
+[Phase result and the next step](phase-23-deposits-and-order-settlement.md#phase-23-final-checkpoint).
+
+1C work is deferred to PHASE 24 until database access is available.
+Initial scope: in-stock products and prices from 1C to Shop_ePower.
 
 ## 🚀 Project Overview
 
@@ -1314,25 +1316,18 @@ with the schema at [`/api/schema/`](http://127.0.0.1:8000/api/schema/).
 
 Shop_ePower is developed with a strong automated-testing focus.
 
-Checkpoint **2026-12-02**: the suite contains **1204 tests** after retiring
-obsolete payment workflows. The full run took 3631.360 seconds and found one
-outdated order-filter assertion; the other 1203 tests passed. After correcting
-the assertion, **25 related tests passed in 28.639 seconds**. Project-wide Ruff,
-model/migration consistency (No changes detected) and `git diff --check` passed.
+**1214 tests passed on 2026-12-03 in 1284.832 seconds.**
+Project-wide Ruff, `makemigrations --check --dry-run` (No changes detected)
+and `git diff --check` passed; only LF/CRLF warnings remain.
 
-The corrected assertion checks Active selected by default and All available but
-unselected. The full suite was not rerun after this test-only correction.
-The reduced count reflects removal of tests for obsolete payment workflows.
+The full run includes the closing changes: eight concurrency tests, the invoice
+issuance race fix and two order → financial account → order navigation tests.
+Obsolete tests were removed with the retired payment workflows.
 
-Cleanup checks also passed **134 affected-module tests in 128.425 seconds**,
-18 money-movement selector tests, 4 payment/delivery compatibility checks and
-5 page/return checks in 7.620 seconds. Only LF/CRLF warnings remain in
-`git diff --check`.
-
-The previous fully successful single full run passed **1242 tests in 1057.890
-seconds on 2026-11-26**. Account-to-orders navigation separately passed 52 related
-tests in 80.826 seconds and manual checks on 2026-12-01.
-See [legacy payment cleanup](phase-23-deposits-and-order-settlement.md#legacy-payment-cleanup).
+The manual money scenario is confirmed; current-database reconciliation before
+and after it reported **Issues: 0**. Models and migrations are consistent.
+Dated intermediate results remain in the
+[PHASE 23 plan](phase-23-deposits-and-order-settlement.md#phase-23-final-checkpoint).
 
 Tests run against an isolated PostgreSQL test database. GitHub Actions is
 configured to execute the full suite on pushes to `dev` and `main`, and on
@@ -1576,7 +1571,7 @@ roadmap and current phase plan identify the remaining integration tasks.
 - Order-based invoice issuance, staff cancellation and reissue with retained history
 - Payment-independent client invoice data/PDF access and paginated staff history
 - Removal of active failed-payment paths; historical data preserved
-- Current suite: 1204 tests; full-run and subsequent scoped results are recorded under Testing
+- Full suite: 1214 tests in 1284.832 seconds on 2026-12-03; project-wide Ruff, migration consistency and whitespace checks passed
 - Legacy mock/Pending and manual status-change/reset actions removed; history preserved
 - Manual cash/bank payouts: LIFO sources, staff website form, API and combined receipt/payout journal
 - Atomic full shipment, independent item snapshots and prepayment application
@@ -1590,9 +1585,9 @@ roadmap and current phase plan identify the remaining integration tasks.
   tests and related modules plus Ruff passed on 2026-10-25; manual actions and
   preserved order-list filters confirmed
 
-### 🚧 Current Work
+### PHASE 23 Result
 
-**PHASE 23 — Order Funds & Full-Shipment Settlement**
+**Implementation and acceptance checks are complete; the result is ready for the final checkpoint commit.**
 
 The account link, receipt-service foundation, website/API invoice block,
 and pre-shipment assignment/release services are implemented. New orders
@@ -1711,7 +1706,10 @@ api/orders and orders Ruff, and whitespace checks passed.
 History and item-editing APIs are committed as `6da4d12`; account-to-orders
 navigation is committed as `f275fd1`. Pending/default/mock cleanup is implemented
 and checked: PAID/CANCELLED, MANUAL only, readable archive history and migration 0019.
-Next: independent financial concurrency and invoice numbering.
+The agreed 8-scenario concurrency block passed on 2026-12-03; the invoice race
+is fixed. Reconciliation and the manual end-to-end scenario passed with Issues: 0;
+direct order/account round-trip navigation is checked. Final full regression passed:
+1214 tests in 1284.832 seconds, together with all quality checks.
 See the [current resume point](phase-23-deposits-and-order-settlement.md#item-editing-next-session).
 
 Receipt confirmation, assigning funds to an order, shipment settlement and
@@ -1721,7 +1719,7 @@ line snapshots; legacy demonstration invoice backfill is excluded.
 
 ### 🗺️ Next Milestones
 
-- PHASE 24: minimal 1C integration using an agreed exchange contract
+- PHASE 24: import in-stock products and prices from 1C; contract and connection work resume when database access is available
 - PHASE 25: an internet-accessible test pilot without real sales or live payments
 
 Further capabilities remain in the [roadmap](roadmap.md), including
@@ -1739,7 +1737,7 @@ COMPLETED
    └── PHASE 22 — Customer financial core
         │
         ▼
-PHASE 23 — Order funds and full-shipment settlement 🚧
+PHASE 23 — Order funds and full-shipment settlement — verified
         │
         ▼
 PHASE 24 — Minimal 1C integration
