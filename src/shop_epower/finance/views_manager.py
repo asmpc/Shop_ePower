@@ -10,8 +10,8 @@ from django.views.generic import DetailView, ListView
 
 from shop_epower.accounts.models import Role
 from shop_epower.finance.navigation import (
+    get_safe_manager_account_back_url,
     get_safe_manager_account_detail_url,
-    get_safe_manager_account_list_url,
 )
 from shop_epower.finance.selectors import (
     get_account_status_history,
@@ -60,6 +60,10 @@ def get_manager_account_detail_context(
     )
     parsed_return_url = urlsplit(return_url)
     query_params = QueryDict(parsed_return_url.query)
+    back_url = get_safe_manager_account_back_url(
+        query_params.get("next"),
+        account=account,
+    )
 
     context = {
         "account": (
@@ -69,8 +73,11 @@ def get_manager_account_detail_context(
             .select_related("user")
             .get(pk=account.pk)
         ),
-        "back_url": get_safe_manager_account_list_url(
-            query_params.get("next"),
+        "back_url": back_url,
+        "back_label": (
+            "Back to accounts"
+            if urlsplit(back_url).path == reverse("finance:manager_account_list")
+            else "Back to order"
         ),
         "return_url": return_url,
         "account_detail_url": parsed_return_url.path,
