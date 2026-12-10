@@ -134,10 +134,15 @@ class TestsCatalogTranslations(TestCase):
                 for pair in labels:
                     self.assertIn(pair[index], page_text)
 
-                back_label = ("Back to", "К категории")[index]
-                self.assertIn(
-                    f"{back_label} {self.product.category.name}",
-                    page_text,
+                back_label = (
+                    "Back to product list",
+                    "Назад к списку товаров",
+                )[index]
+                self.assertContains(
+                    response,
+                    f'<a href="{reverse("catalog:product_list")}" '
+                    f'class="btn btn-sm btn-outline-secondary">{back_label}</a>',
+                    html=True,
                 )
                 self.assertContains(response, self.product.brand.name)
 

@@ -4,7 +4,7 @@ from urllib.parse import urlencode
 from django.core.paginator import Page
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from django.utils.html import escape
+from django.utils.html import escape, strip_tags
 
 from shop_epower.accounts.tests.helpers import (
     create_test_admin,
@@ -550,13 +550,14 @@ class TestsManagerFinanceViews(TestCase):
         )
 
         currency = transaction.currency_snapshot
-        self.assertContains(
-            response,
+        page_text = " ".join(strip_tags(response.content.decode()).split())
+        self.assertIn(
             f"Available change: 123.45 {currency}",
+            page_text,
         )
-        self.assertContains(
-            response,
+        self.assertIn(
             f"Available after: 123.45 {currency}",
+            page_text,
         )
         self.assertContains(response, "Bank transfer received.")
 

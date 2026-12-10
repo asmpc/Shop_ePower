@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% load i18n %}
 
+{% block extra_css %}
+    {% include "includes/summary_row_styles.html" %}
+{% endblock %}
+
 {% block content %}
 <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
     <h1 class="mb-0">{% translate "Account" %} #{{ account.pk }}</h1>
@@ -82,43 +86,57 @@
     <div class="collapse{% if account_query.transactions_page %} show{% endif %}" id="transaction-history">
         <div class="card-body">
             {% for transaction in transactions %}
-                <div class="border-bottom py-2">
-                    <strong>{{ transaction.get_operation_type_display }}</strong>
-                    <span class="text-muted">{{ transaction.created_at }}</span>
+                <div class="border rounded p-3{% if not forloop.last %} mb-3{% endif %}">
+                    <div class="row g-3 align-items-start summary-row summary-row-lg">
+                        <div class="col-12 col-lg-4">
+                            <h5 class="mb-1">{{ transaction.get_operation_type_display }}</h5>
+                            <time class="text-muted small" datetime="{{ transaction.created_at|date:'c' }}">
+                                {{ transaction.created_at }}
+                            </time>
+                        </div>
 
-                    <div class="small">
+                        <div class="col-6 col-lg-3">
+                            <div class="text-muted small mb-1">{% translate "Available change" %}:</div>
+                            <div class="fw-semibold {% if transaction.available_delta > 0 %}text-success{% elif transaction.available_delta < 0 %}text-danger{% else %}text-muted{% endif %}">
+                                {{ transaction.available_delta }} {{ transaction.currency_snapshot }}
+                            </div>
+
+                            <div class="text-muted small mt-2 mb-1">{% translate "Available after" %}:</div>
+                            <div>{{ transaction.available_balance_after }} {{ transaction.currency_snapshot }}</div>
+                        </div>
+
+                        <div class="col-6 col-lg-3">
+                            <div class="text-muted small mb-1">{% translate "Debt change" %}:</div>
+                            <div class="fw-semibold {% if transaction.debt_delta > 0 %}text-danger{% elif transaction.debt_delta < 0 %}text-success{% else %}text-muted{% endif %}">
+                                {{ transaction.debt_delta }} {{ transaction.currency_snapshot }}
+                            </div>
+
+                            <div class="text-muted small mt-2 mb-1">{% translate "Debt after" %}:</div>
+                            <div>{{ transaction.debt_balance_after }} {{ transaction.currency_snapshot }}</div>
+                        </div>
+
+                        <div class="col-12 col-lg-2">
+                            <div class="text-muted small mb-1">{% translate "Performed by" %}:</div>
+                            <div>
+                                {% if transaction.created_by_id %}
+                                    {{ transaction.created_by.username }}
+                                {% elif transaction.actor_type == "system" %}
+                                    {% translate "System" %}
+                                {% else %}
+                                    {% translate "Unknown" %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-muted small text-break mt-3">
                         {% translate "Key" %}: {{ transaction.operation_key }}
                     </div>
 
-                    <div class="row g-2 mt-2">
-                        <div class="col-md-6">
-                            {% translate "Available change" %}: {{ transaction.available_delta }} {{ transaction.currency_snapshot }}
-                        </div>
-                        <div class="col-md-6">
-                            {% translate "Debt change" %}: {{ transaction.debt_delta }} {{ transaction.currency_snapshot }}
-                        </div>
-                        <div class="col-md-6">
-                            {% translate "Available after" %}: {{ transaction.available_balance_after }} {{ transaction.currency_snapshot }}
-                        </div>
-                        <div class="col-md-6">
-                            {% translate "Debt after" %}: {{ transaction.debt_balance_after }} {{ transaction.currency_snapshot }}
-                        </div>
-                    </div>
-
-                    <div class="small mt-2">
-                        {% translate "Performed by" %}:
-                        {% if transaction.created_by_id %}
-                            {{ transaction.created_by.username }}
-                        {% elif transaction.actor_type == "system" %}
-                            {% translate "System" %}
-                        {% else %}
-                            {% translate "Unknown" %}
-                        {% endif %}
-                    </div>
-
                     {% if transaction.comment %}
-                        <div class="small mt-2">
-                            {% translate "Comment" %}: {{ transaction.comment }}
+                        <div class="mt-2 text-break">
+                            <div class="text-muted small mb-1">{% translate "Comment" %}:</div>
+                            <p class="mb-0">{{ transaction.comment|linebreaksbr }}</p>
                         </div>
                     {% endif %}
                 </div>

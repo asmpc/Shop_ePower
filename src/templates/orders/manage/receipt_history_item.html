@@ -1,0 +1,71 @@
+{% load i18n %}
+<div class="border rounded p-3{% if not forloop.last %} mb-3{% endif %}">
+    <div class="row g-3 align-items-center summary-row summary-row-lg">
+        <div class="col-12 col-lg-4">
+            <h5 class="mb-0">
+                {% blocktranslate with payment_id=payment.pk %}Payment #{{ payment_id }}{% endblocktranslate %}
+            </h5>
+        </div>
+
+        <div class="col-12 col-lg-2">
+            <div class="text-muted small mb-1">{% translate "Method:" %}</div>
+            <div>{{ payment.get_method_display }}</div>
+        </div>
+
+        <div class="col-12 col-lg-2">
+            <div class="text-muted small mb-1">{% translate "Status:" %}</div>
+            <span class="badge {% if payment.status == 'paid' %}bg-success{% elif payment.status == 'cancelled' %}bg-danger{% else %}bg-secondary{% endif %}">
+                {{ payment.get_status_display }}
+            </span>
+        </div>
+
+        <div class="col-12 col-lg-2">
+            <div class="text-muted small mb-1">{% translate "Amount:" %}</div>
+            <div class="fw-semibold">{{ payment.amount }} {{ payment.currency_snapshot }}</div>
+        </div>
+
+        <div class="col-12 col-lg-2 text-lg-end">
+            <a
+                href="{% url 'payments:manager_payment_detail' payment.pk %}?next={{ request.get_full_path|urlencode:'' }}"
+                class="btn btn-outline-secondary btn-sm"
+            >
+                {% translate "Open payment" %}
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3 mt-1 summary-row summary-row-lg">
+        <div class="col-12 col-lg-2">
+            <div class="text-muted small mb-1">{% translate "Provider:" context "payment" %}</div>
+            <div>{{ payment.get_provider_display }}</div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="text-muted small mb-1">{% translate "Transaction ID:" %}</div>
+            <div class="text-break">{{ payment.transaction_id|default:"-" }}</div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="text-muted small mb-1">{% translate "Provider payment ID:" %}</div>
+            <div class="text-break">{{ payment.provider_payment_id|default:"-" }}</div>
+        </div>
+
+        <div class="col-12 col-lg-2 text-muted small">
+            <p class="mb-1">
+                <strong>{% translate "Registered by:" %}</strong>
+                {% if payment.deposit_transaction.created_by %}
+                    {{ payment.deposit_transaction.created_by.username }}
+                {% elif payment.deposit_transaction.actor_type == "system" %}
+                    {% translate "System" %}
+                {% else %}
+                    {% translate "Unknown" %}
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <div class="text-muted small mb-1">{% translate "Manager comment:" %}</div>
+        <p class="mb-0 text-break">{{ payment.manager_comment|default:"-" }}</p>
+    </div>
+</div>

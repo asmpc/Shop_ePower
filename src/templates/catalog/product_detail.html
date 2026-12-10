@@ -38,12 +38,10 @@
 
             <div class="mt-2">
                 <a
-                    href="{% url 'catalog:product_list' %}?category={{ product.category.slug }}"
+                    href="{{ back_url }}"
                     class="btn btn-sm btn-outline-secondary"
                 >
-                    {% blocktranslate trimmed with category=product.category.name %}
-                        Back to {{ category }}
-                    {% endblocktranslate %}
+                    {% translate "Back to product list" %}
                 </a>
             </div>
         </div>
@@ -85,7 +83,7 @@
                 <h5>{% translate "Variants" %}</h5>
                 <div class="d-flex flex-wrap gap-3">
                     {% for variant in variants %}
-                        <a href="{% url 'catalog:product_detail' variant.slug %}" class="text-decoration-none text-dark">
+                        <a href="{% url 'catalog:product_detail' variant.slug %}?next={{ back_url|urlencode:'' }}" class="text-decoration-none text-dark">
                             <div class="card {% if variant.id == product.id %}border-primary{% endif %}" style="width: 120px;">
                                 {% if variant.images.first %}
                                     <img src="{{ variant.images.first.image.url }}" class="card-img-top" style="height: 90px; object-fit: cover;" alt="{{ variant.name }}">

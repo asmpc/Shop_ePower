@@ -1,12 +1,28 @@
 {% load i18n %}
 <div class="card mb-3 border-secondary">
     <div class="card-body">
-        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
-            <h5 class="mb-0">
-                {{ item.product_name }}
-            </h5>
+        <div class="row g-3 align-items-center summary-row">
+            <div class="col-12 col-md-5">
+                <h5 class="mb-0">{{ item.product_name }}</h5>
+            </div>
 
-            <div class="d-flex flex-wrap gap-2">
+            <div class="col-4 col-md-2">
+                <div class="text-muted small mb-1">{% translate "Price:" %}</div>
+                <div>{{ item.unit_price }} {{ item.currency_snapshot }}</div>
+            </div>
+
+            <div class="col-4 col-md-2">
+                <div class="text-muted small mb-1">{% translate "Quantity:" %}</div>
+                <div>{{ item.quantity }}</div>
+            </div>
+
+            <div class="col-4 col-md-3">
+                <div class="text-muted small mb-1">{% translate "Total:" %}</div>
+                <div class="fw-semibold">{{ item.total_price }} {{ item.currency_snapshot }}</div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
                 {% if quantity_form %}
                     <button
                         type="button"
@@ -54,23 +70,7 @@
                         {% translate "Remove item..." %}
                     </button>
                 {% endif %}
-            </div>
         </div>
-
-        <p class="mb-1">
-            <strong>{% translate "Price:" %}</strong>
-            {{ item.unit_price }} {{ item.currency_snapshot }}
-        </p>
-
-        <p class="mb-1">
-            <strong>{% translate "Quantity:" %}</strong>
-            {{ item.quantity }}
-        </p>
-
-        <p class="mb-0">
-            <strong>{% translate "Total:" %}</strong>
-            {{ item.total_price }} {{ item.currency_snapshot }}
-        </p>
     </div>
 
     {% if item_editing_blocked_by_invoice %}

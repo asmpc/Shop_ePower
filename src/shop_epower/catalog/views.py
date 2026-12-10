@@ -2,6 +2,7 @@ from django.views.generic import DetailView, ListView
 
 from shop_epower.accounts.services.roles import is_manager
 from shop_epower.catalog.models import Brand, Category, Product
+from shop_epower.catalog.navigation import get_safe_catalog_return_url
 from shop_epower.catalog.selectors.product_data import prepare_product_for_user
 from shop_epower.catalog.selectors.products import (
     get_product_detail_queryset,
@@ -118,6 +119,9 @@ class ProductDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context["back_url"] = get_safe_catalog_return_url(
+            self.request.GET.get("next"),
+        )
 
         context["is_manager"] = is_manager(self.request.user)
 

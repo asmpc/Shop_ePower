@@ -64,7 +64,7 @@
             </form>
 
             <a
-                href="{% url 'catalog:product_detail' product.slug %}"
+                href="{% url 'catalog:product_detail' product.slug %}?next={{ request.get_full_path|urlencode:'' }}"
                 class="btn btn-sm btn-outline-secondary w-100"
             >
                 {% translate "View" %}

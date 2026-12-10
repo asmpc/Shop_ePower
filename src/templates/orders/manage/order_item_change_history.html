@@ -19,47 +19,48 @@
         <div class="card-body">
             {% for change in item_changes %}
                 <div class="border rounded p-3 mb-3">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                        <h5 class="mb-0">
-                            {{ change.product_name }}
-                        </h5>
+                    <div class="row g-3 align-items-center summary-row">
+                        <div class="col-12 col-md-4">
+                            <h5 class="mb-2">{{ change.product_name }}</h5>
+                            <span class="badge bg-secondary text-wrap">
+                                {{ change.get_change_type_display }}
+                            </span>
+                        </div>
 
-                        <span class="badge bg-secondary">
-                            {{ change.get_change_type_display }}
-                        </span>
+                        <div class="col-6 col-md-2">
+                            <div class="text-muted small mb-1">{% translate "Quantity:" %}</div>
+                            <div>{{ change.old_quantity }} → {{ change.new_quantity }}</div>
+                        </div>
+
+                        <div class="col-6 col-md-2">
+                            <div class="text-muted small mb-1">{% translate "Unit price:" %}</div>
+                            <div>{{ change.unit_price }} {{ change.currency_snapshot }}</div>
+                        </div>
+
+                        <div class="col-12 col-md-4">
+                            <div class="text-muted small mb-1">{% translate "Order total:" %}</div>
+                            <div class="fw-semibold">{{ change.old_order_total }} → {{ change.new_order_total }} {{ change.currency_snapshot }}</div>
+                        </div>
                     </div>
 
-                    <p class="mb-1">
-                        <strong>{% translate "Changed at:" %}</strong>
-                        <time datetime="{{ change.created_at|date:'c' }}">
-                            {{ change.created_at }}
-                        </time>
-                    </p>
+                    <div class="d-flex flex-wrap gap-1 column-gap-4 text-muted small text-break mt-3">
+                        <p class="mb-1">
+                            <strong>{% translate "Changed at:" %}</strong>
+                            <time datetime="{{ change.created_at|date:'c' }}">
+                                {{ change.created_at }}
+                            </time>
+                        </p>
 
-                    <p class="mb-1">
-                        <strong>{% translate "Changed by:" %}</strong>
-                        {{ change.changed_by.username }}
-                    </p>
+                        <p class="mb-1">
+                            <strong>{% translate "Changed by:" %}</strong>
+                            {{ change.changed_by.username }}
+                        </p>
+                    </div>
 
-                    <p class="mb-1">
-                        <strong>{% translate "Quantity:" %}</strong>
-                        {{ change.old_quantity }} → {{ change.new_quantity }}
-                    </p>
-
-                    <p class="mb-1">
-                        <strong>{% translate "Unit price:" %}</strong>
-                        {{ change.unit_price }} {{ change.currency_snapshot }}
-                    </p>
-
-                    <p class="mb-1">
-                        <strong>{% translate "Order total:" %}</strong>
-                        {{ change.old_order_total }} → {{ change.new_order_total }} {{ change.currency_snapshot }}
-                    </p>
-
-                    <p class="mb-0">
-                        <strong>{% translate "Reason:" %}</strong>
-                        {{ change.reason|linebreaksbr }}
-                    </p>
+                    <div class="mt-2 text-break">
+                        <div class="text-muted small mb-1">{% translate "Reason:" %}</div>
+                        <div>{{ change.reason|linebreaksbr }}</div>
+                    </div>
                 </div>
             {% empty %}
                 <p class="mb-0">

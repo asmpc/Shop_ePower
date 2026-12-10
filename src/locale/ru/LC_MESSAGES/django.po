@@ -2643,9 +2643,8 @@ msgid "Out of stock"
 msgstr "Нет в наличии"
 
 #: templates/catalog/product_detail.html:44
-#, python-format
-msgid "Back to %(category)s"
-msgstr "К категории %(category)s"
+msgid "Back to product list"
+msgstr "Назад к списку товаров"
 
 #: templates/catalog/product_detail.html:77
 msgid "Brand:"

@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% load i18n l10n %}
 
+{% block extra_css %}
+    {% include "includes/summary_row_styles.html" %}
+{% endblock %}
+
 {% block content %}
 
 <div class="d-flex justify-content-between align-items-start mb-3">
@@ -141,22 +145,27 @@
     </div>
 
     <div class="card-body">
-        <p class="mb-1">
-            <strong>{% translate "Name:" %}</strong> {{ order.customer_name }}
-        </p>
+        <div class="row g-3 align-items-center summary-row summary-row-lg">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="text-muted small mb-1">{% translate "Name:" %}</div>
+                <div>{{ order.customer_name }}</div>
+            </div>
 
-        <p class="mb-1">
-            <strong>{% translate "Email:" %}</strong> {{ order.customer_email }}
-        </p>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="text-muted small mb-1">{% translate "Email:" %}</div>
+                <div>{{ order.customer_email }}</div>
+            </div>
 
-        <p class="mb-1">
-            <strong>{% translate "Phone:" %}</strong> {{ order.customer_phone }}
-        </p>
+            <div class="col-6 col-lg-3">
+                <div class="text-muted small mb-1">{% translate "Phone:" %}</div>
+                <div>{{ order.customer_phone }}</div>
+            </div>
 
-        <p class="mb-0">
-            <strong>{% translate "Total:" %}</strong>
-            {{ order.total_price }} {{ order.currency_snapshot }}
-        </p>
+            <div class="col-6 col-lg-3">
+                <div class="text-muted small mb-1">{% translate "Total:" %}</div>
+                <div class="fw-semibold">{{ order.total_price }} {{ order.currency_snapshot }}</div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -379,67 +388,7 @@
     <div class="collapse{% if request.GET.payments_page %} show{% endif %}" id="receipt-history">
         <div class="card-body">
             {% for payment in payments %}
-                <div class="border rounded p-3 mb-3">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                        <h5 class="mb-0">
-                            {% blocktranslate with payment_id=payment.pk %}Payment #{{ payment_id }}{% endblocktranslate %}
-                        </h5>
-
-                        <a
-                            href="{% url 'payments:manager_payment_detail' payment.pk %}?next={{ request.get_full_path|urlencode:'' }}"
-                            class="btn btn-outline-secondary btn-sm"
-                        >
-                            {% translate "Open payment" %}
-                        </a>
-                    </div>
-
-                    <p class="mb-1">
-                        <strong>{% translate "Method:" %}</strong>
-                        {{ payment.get_method_display }}
-                    </p>
-
-                    <p class="mb-1">
-                        <strong>{% translate "Status:" %}</strong>
-                        {{ payment.get_status_display }}
-                    </p>
-
-                    <p class="mb-1">
-                        <strong>{% translate "Provider:" context "payment" %}</strong>
-                        {{ payment.get_provider_display }}
-                    </p>
-
-                    <p class="mb-1">
-                        <strong>{% translate "Amount:" %}</strong>
-                        {{ payment.amount }} {{ payment.currency_snapshot }}
-                    </p>
-
-                    <p class="mb-1">
-                        <strong>{% translate "Transaction ID:" %}</strong>
-                        {{ payment.transaction_id|default:"-" }}
-                    </p>
-
-                    <p class="mb-1">
-                        <strong>{% translate "Provider payment ID:" %}</strong>
-                        {{ payment.provider_payment_id|default:"-" }}
-                    </p>
-
-                    <p class="mb-1">
-                        <strong>{% translate "Registered by:" %}</strong>
-
-                        {% if payment.deposit_transaction.created_by %}
-                            {{ payment.deposit_transaction.created_by.username }}
-                        {% elif payment.deposit_transaction.actor_type == "system" %}
-                            {% translate "System" %}
-                        {% else %}
-                            {% translate "Unknown" %}
-                        {% endif %}
-                    </p>
-
-                    <p class="mb-0">
-                        <strong>{% translate "Manager comment:" %}</strong>
-                        {{ payment.manager_comment|default:"-" }}
-                    </p>
-                </div>
+                {% include "orders/manage/receipt_history_item.html" %}
             {% empty %}
                 <p class="mb-0">{% translate "No payment information." %}</p>
             {% endfor %}
@@ -502,66 +451,7 @@
     <div class="collapse{% if request.GET.assignments_page %} show{% endif %}" id="assignment-history">
         <div class="card-body">
             {% for assignment in fund_assignments %}
-                <div class="border rounded p-3 mb-3">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                        <h5 class="mb-0">
-                            {% blocktranslate with assignment_id=assignment.pk %}Assignment #{{ assignment_id }}{% endblocktranslate %}
-                        </h5>
-
-                        {% if assignment.account_transaction.reversal %}
-                            <span class="badge bg-secondary">{% translate "CANCELLED" context "fund assignment status" %}</span>
-                        {% else %}
-                            <div class="d-flex align-items-center flex-wrap gap-2">
-                                <span class="badge bg-success">{% translate "ACTIVE" %}</span>
-
-                                <a
-                                    href="{% url 'orders:manager_cancel_order_fund_assignment' assignment.pk %}?next={{ back_url|urlencode }}"
-                                    class="btn btn-outline-danger btn-sm"
-                                >
-                                    {% translate "Cancel assignment" %}
-                                </a>
-                            </div>
-                        {% endif %}
-                    </div>
-
-                    <p class="mb-1">
-                        <strong>{% translate "Amount:" %}</strong>
-                        {{ assignment.amount }} {{ assignment.account_transaction.currency_snapshot }}
-                    </p>
-
-                    <p class="mb-1">
-                        <strong>{% translate "Assigned by:" %}</strong>
-                        {{ assignment.account_transaction.created_by.email|default:"-" }}
-                    </p>
-
-                    <p class="mb-1">
-                        <strong>{% translate "Created:" %}</strong>
-                        {{ assignment.created_at }}
-                    </p>
-
-                    <p class="mb-0">
-                        <strong>{% translate "Comment:" %}</strong>
-                        {{ assignment.account_transaction.comment|default:"-" }}
-                    </p>
-                    {% if assignment.account_transaction.reversal %}
-                        <div class="alert alert-secondary mt-3 mb-0">
-                            <p class="mb-1">
-                                <strong>{% translate "Cancellation reason:" %}</strong>
-                                {{ assignment.account_transaction.reversal.comment }}
-                            </p>
-
-                            <p class="mb-1">
-                                <strong>{% translate "Cancelled by:" %}</strong>
-                                {{ assignment.account_transaction.reversal.created_by.email|default:"-" }}
-                            </p>
-
-                            <p class="mb-0">
-                                <strong>{% translate "Cancelled:" %}</strong>
-                                {{ assignment.account_transaction.reversal.created_at }}
-                            </p>
-                        </div>
-                    {% endif %}
-                </div>
+                {% include "orders/manage/fund_assignment_history_item.html" %}
             {% empty %}
                 <p class="mb-0">{% translate "No fund assignments." %}</p>
             {% endfor %}
@@ -747,20 +637,24 @@
 
     <div class="card-body">
         {% if invoice %}
-            <p class="mb-1">
-                <strong>{% translate "Invoice number:" %}</strong>
-                {{ invoice.invoice_number }}
-            </p>
+            <div class="row g-3 align-items-center summary-row">
+                <div class="col-12 col-md-4">
+                    <div class="text-muted small mb-1">{% translate "Invoice number:" %}</div>
+                    <div class="fw-semibold">{{ invoice.invoice_number }}</div>
+                </div>
 
-            <p class="mb-1">
-                <strong>{% translate "Status:" %}</strong>
-                {{ invoice.get_status_display }}
-            </p>
+                <div class="col-6 col-md-4">
+                    <div class="text-muted small mb-1">{% translate "Status:" %}</div>
+                    <span class="badge {% if invoice.status == 'issued' %}bg-success{% elif invoice.status == 'cancelled' %}bg-danger{% else %}bg-secondary{% endif %}">
+                        {{ invoice.get_status_display }}
+                    </span>
+                </div>
 
-            <p class="mb-1">
-                <strong>{% translate "Amount:" %}</strong>
-                {{ invoice.amount }} {{ invoice.currency_snapshot }}
-            </p>
+                <div class="col-6 col-md-4">
+                    <div class="text-muted small mb-1">{% translate "Amount:" %}</div>
+                    <div class="fw-semibold">{{ invoice.amount }} {{ invoice.currency_snapshot }}</div>
+                </div>
+            </div>
 
             {% if invoice.status == "cancelled" %}
                 <hr>
@@ -771,25 +665,27 @@
                     </p>
 
                     {% if invoice.cancel_comment %}
-                        <p class="mb-1">
-                            <strong>{% translate "Cancellation comment:" %}</strong>
-                            {{ invoice.cancel_comment }}
-                        </p>
+                        <div class="mb-3">
+                            <div class="text-muted small mb-1">{% translate "Cancellation comment:" %}</div>
+                            <div>{{ invoice.cancel_comment }}</div>
+                        </div>
                     {% endif %}
 
-                    {% if invoice.cancelled_by %}
-                        <p class="mb-1">
-                            <strong>{% translate "Cancelled by:" %}</strong>
-                            {{ invoice.cancelled_by }}
-                        </p>
-                    {% endif %}
+                    <div class="row g-3">
+                        {% if invoice.cancelled_by %}
+                            <div class="col-12 col-sm-6">
+                                <div class="text-muted small mb-1">{% translate "Cancelled by:" %}</div>
+                                <div class="text-break">{{ invoice.cancelled_by }}</div>
+                            </div>
+                        {% endif %}
 
-                    {% if invoice.cancelled_at %}
-                        <p class="mb-0">
-                            <strong>{% translate "Cancelled at:" %}</strong>
-                            {{ invoice.cancelled_at }}
-                        </p>
-                    {% endif %}
+                        {% if invoice.cancelled_at %}
+                            <div class="col-12 col-sm-6">
+                                <div class="text-muted small mb-1">{% translate "Cancelled at:" %}</div>
+                                <div>{{ invoice.cancelled_at }}</div>
+                            </div>
+                        {% endif %}
+                    </div>
                 </div>
 
             {% elif request.user.role == "manager" or request.user.role == "admin" %}
@@ -1084,52 +980,7 @@
     <div class="collapse{% if request.GET.invoices_page %} show{% endif %}" id="invoice-history">
         <div class="card-body">
             {% for entry in invoice_history %}
-                <div class="border-bottom py-3">
-                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
-                        <div>
-                            <strong>{{ entry.invoice_number }}</strong>
-
-                            {% if entry.status == "issued" %}
-                                <span class="badge bg-success ms-2">
-                                    {{ entry.get_status_display }}
-                                </span>
-                            {% else %}
-                                <span class="badge bg-secondary ms-2">
-                                    {{ entry.get_status_display }}
-                                </span>
-                            {% endif %}
-                        </div>
-
-                        <a
-                            href="{% url 'payments:manager_invoice_pdf' entry.pk %}"
-                            class="btn btn-outline-secondary btn-sm"
-                        >
-                            {% translate "Download PDF" %}
-                        </a>
-                    </div>
-
-                    <div class="small text-muted mt-2">
-                        {% translate "Created:" %} {{ entry.created_at }}
-                    </div>
-
-                    <div>
-                        {% translate "Amount:" %} {{ entry.amount }} {{ entry.currency_snapshot }}
-                    </div>
-
-                    {% if entry.status == "cancelled" %}
-                        <div class="mt-2">
-                            {% translate "Reason:" %} {{ entry.cancel_comment }}
-                        </div>
-
-                        <div class="small text-muted">
-                            {% translate "Cancelled by:" %} {{ entry.cancelled_by.email|default:"—" }}
-                        </div>
-
-                        <div class="small text-muted">
-                            {% translate "Cancelled at:" %} {{ entry.cancelled_at|default:"—" }}
-                        </div>
-                    {% endif %}
-                </div>
+                {% include "orders/manage/invoice_history_item.html" %}
             {% empty %}
                 <div class="text-muted">
                     {% translate "No invoices yet." %}
