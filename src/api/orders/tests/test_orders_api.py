@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 from shop_epower.accounts.tests.helpers import create_test_user
@@ -117,6 +117,7 @@ class TestsOrdersAPI(TestCase):
     # Проверяем список заказов API:
     # пользователь видит только свои заказы,
     # чужие заказы в выдачу не попадают.
+    @override_settings(LANGUAGE_CODE="en")
     def test_orders_list_api_returns_only_user_orders(self):
         other_user = create_test_user(
             email="other-list@example.com",
@@ -152,6 +153,7 @@ class TestsOrdersAPI(TestCase):
     # Проверяем detail API заказа:
     # пользователь может получить только свой заказ,
     # а данные заказа и items корректно сериализуются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_order_detail_api_returns_user_order(self):
 
         self.client.force_authenticate(user=self.user)

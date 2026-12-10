@@ -1,8 +1,10 @@
-from django.contrib.auth.tokens import default_token_generator
-from django.test import TestCase
-from django.urls import reverse
-from django.utils.encoding import force_bytes
-from django.utils.http import urlsafe_base64_encode
+import re
+from urllib.parse import urlsplit
+
+from django.conf import settings
+from django.core import mail
+from django.test import Client, TestCase, override_settings
+from django.urls import resolve, reverse
 
 from shop_epower.accounts.tests.helpers import create_test_user
 
@@ -116,36 +118,97 @@ class TestsFrontendAuth(TestCase):
             200
         )
 
-    # Проверяем core-логику перехода по ссылке сброса пароля:
-    # генерируем uid и token вручную, затем открываем password_reset_confirm.
-    # Здесь не тестируем отправку email, а только валидность reset-ссылки.
+    # Проверяем письмо восстановления на RU/ENG
+    # и доступность формы смены пароля.
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+    )
     def test_user_can_reset_password(self):
-        user = self.user  # или создавай нового
-
-        uid = urlsafe_base64_encode(force_bytes(user.pk))
-        token = default_token_generator.make_token(user)
-
-        reset_url = reverse(
-            'accounts:password_reset_confirm',
-            kwargs={
-                'uidb64': uid,
-                'token': token
-            }
+        cases = (
+            (
+                "ru",
+                "Сброс пароля",
+                "Чтобы сбросить пароль, перейдите по ссылке:",
+                "Новый пароль",
+                "Ссылка для сброса пароля недействительна или устарела.",
+            ),
+            (
+                "en",
+                "Password reset",
+                "To reset your password, follow this link:",
+                "Set new password",
+                "The password reset link is invalid or has expired.",
+            ),
         )
 
-        response = self.client.get(reset_url)
+        for language, subject, body_text, title, invalid_text in cases:
+            with self.subTest(language=language):
+                client = Client()
+                client.cookies[settings.LANGUAGE_COOKIE_NAME] = language
+                mail.outbox.clear()
 
-        # иногда Django делает redirect -> follow=True
-        self.assertEqual(
-            response.status_code in [200, 302],
-            True
-        )
+                response = client.post(
+                    reverse("accounts:password_reset"),
+                    data={"email": self.user.email},
+                )
 
-        response = self.client.get(reset_url, follow=True)
+                self.assertRedirects(
+                    response,
+                    reverse("accounts:password_reset_done"),
+                    fetch_redirect_response=False,
+                )
+                self.assertEqual(len(mail.outbox), 1)
 
-        self.assertEqual(response.status_code, 200)
+                message = mail.outbox[0]
+                self.assertEqual(message.to, [self.user.email])
+                self.assertIn(subject, message.subject)
+                self.assertIn(body_text, message.body)
 
-        self.assertContains(
-            response,
-            'Set new password'
-        )
+                # Находим настоящую ссылку в полученном письме.
+                link = re.search(r"https?://[^\s<>]+", message.body)
+                self.assertIsNotNone(link)
+
+                reset_path = urlsplit(link.group()).path
+                self.assertEqual(
+                    resolve(reset_path).view_name,
+                    "accounts:password_reset_confirm",
+                )
+
+                # Открываем форму и проверяем её язык.
+                response = client.get(reset_path, follow=True)
+                self.assertTrue(response.context["validlink"])
+                self.assertContains(
+                    response,
+                    f"<title>{title}</title>",
+                    html=True,
+                )
+                self.assertContains(response, 'name="new_password1"')
+                self.assertContains(response, 'name="new_password2"')
+
+                # Отправляем новый пароль по адресу открытой формы.
+                new_password = f"NewStrongPassword-{language}-2026!"
+                response = client.post(
+                    response.wsgi_request.path,
+                    data={
+                        "new_password1": new_password,
+                        "new_password2": new_password,
+                    },
+                )
+                self.assertRedirects(
+                    response,
+                    reverse("accounts:password_reset_complete"),
+                )
+
+                self.user.refresh_from_db()
+                self.assertTrue(
+                    self.user.check_password(new_password),
+                )
+
+                # После смены пароля прежняя ссылка недействительна.
+                response = client.get(reset_path)
+                self.assertFalse(response.context["validlink"])
+                self.assertContains(response, invalid_text)
+                self.assertNotContains(
+                    response,
+                    'name="new_password1"',
+                )

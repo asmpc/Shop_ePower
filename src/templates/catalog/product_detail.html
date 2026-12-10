@@ -1,5 +1,7 @@
 {% extends "base.html" %}
-{% load static %}
+{% load i18n static %}
+
+{% block title %}{{ product.name }}{% endblock %}
 
 {% block content %}
 
@@ -35,7 +37,14 @@
             {% endif %}
 
             <div class="mt-2">
-                <a href="{% url 'catalog:product_list' %}?category={{ product.category.slug }}" class="btn btn-sm btn-outline-secondary">Back to {{ product.category.name }}</a>
+                <a
+                    href="{% url 'catalog:product_list' %}?category={{ product.category.slug }}"
+                    class="btn btn-sm btn-outline-secondary"
+                >
+                    {% blocktranslate trimmed with category=product.category.name %}
+                        Back to {{ category }}
+                    {% endblocktranslate %}
+                </a>
             </div>
         </div>
 
@@ -62,18 +71,18 @@
                 <div class="mb-2">
                     <input type="number" name="quantity" value="1" min="1" class="form-control" style="max-width: 120px;">
                 </div>
-                <button type="submit" class="btn btn-primary w-100">Add to cart</button>
+                <button type="submit" class="btn btn-primary w-100">{% translate "Add to cart" %}</button>
             </form>
 
-            <p><strong>Brand:</strong> {{ product.brand.name }}</p>
-            <p><strong>Category:</strong> {{ product.category.name }}</p>
+            <p><strong>{% translate "Brand:" %}</strong> {{ product.brand.name }}</p>
+            <p><strong>{% translate "Category:" %}</strong> {{ product.category.name }}</p>
 
             {% if product.description %}
                 <p>{{ product.description }}</p>
             {% endif %}
 
             {% if variants %}
-                <h5>Variants</h5>
+                <h5>{% translate "Variants" %}</h5>
                 <div class="d-flex flex-wrap gap-3">
                     {% for variant in variants %}
                         <a href="{% url 'catalog:product_detail' variant.slug %}" class="text-decoration-none text-dark">
@@ -97,16 +106,16 @@
         <hr>
         <div class="card p-3 mb-3">
             {% if supplier_inventory_details %}
-                <h5>Supplier inventory</h5>
+                <h5>{% translate "Supplier inventory" %}</h5>
                 <table class="table table-sm table-bordered">
                     <thead>
                         <tr>
-                            <th>Supplier</th>
-                            <th>Article</th>
-                            <th>Supplier price</th>
-                            <th>Currency</th>
-                            <th>Stock</th>
-                            <th>Lead time</th>
+                            <th>{% translate "Supplier" %}</th>
+                            <th>{% translate "Article" %}</th>
+                            <th>{% translate "Supplier price" %}</th>
+                            <th>{% translate "Currency" %}</th>
+                            <th>{% translate "Stock" %}</th>
+                            <th>{% translate "Lead time" %}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -117,23 +126,31 @@
                                 <td>{{ item.supplier_price }}</td>
                                 <td>{{ item.currency }}</td>
                                 <td>{{ item.stock_quantity }}</td>
-                                <td>{{ item.lead_time_days }} days</td>
+                                <td>
+                                    {% blocktranslate trimmed count days=item.lead_time_days %}
+                                        {{ days }} day
+                                    {% plural %}
+                                        {{ days }} days
+                                    {% endblocktranslate %}
+                                </td>
                             </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             {% else %}
-                <p class="text-muted">No supplier inventory available.</p>
+                <p class="text-muted">
+                    {% translate "No supplier inventory available." %}
+                </p>
             {% endif %}
 
             {% if cost_summary %}
-                <h5>Cost summary</h5>
+                <h5>{% translate "Cost summary" %}</h5>
                 <table class="table table-sm table-bordered">
                     <tbody>
-                        <tr><th>Base price</th><td>{{ cost_summary.base_price }} {{ base_currency }}</td></tr>
-                        <tr><th>Max supplier cost</th><td>{{ cost_summary.max_supplier_cost }} {{ base_currency }}</td></tr>
-                        <tr><th>Markup percent</th><td>{{ cost_summary.markup_percent }}%</td></tr>
-                        <tr><th>Margin</th><td>{{ cost_summary.margin_amount }} {{ base_currency }}</td></tr>
+                        <tr><th>{% translate "Base price" %}</th><td>{{ cost_summary.base_price }} {{ base_currency }}</td></tr>
+                        <tr><th>{% translate "Max supplier cost" %}</th><td>{{ cost_summary.max_supplier_cost }} {{ base_currency }}</td></tr>
+                        <tr><th>{% translate "Markup percent" %}</th><td>{{ cost_summary.markup_percent }}%</td></tr>
+                        <tr><th>{% translate "Margin" %}</th><td>{{ cost_summary.margin_amount }} {{ base_currency }}</td></tr>
                     </tbody>
                 </table>
             {% endif %}
@@ -143,6 +160,8 @@
 </div>
 
 {{ currency_rates|json_script:"currency-rates" }}
+
+{% translate "Currency rate not set" as currency_rate_not_set %}
 
 <script>
 document.addEventListener("DOMContentLoaded", function() {
@@ -161,12 +180,16 @@ document.addEventListener("DOMContentLoaded", function() {
         else {
             const rate = Number(currencyRates[currency]);
             if (!rate) {
-                priceElement.textContent = "Currency rate not set";
+                priceElement.textContent = "{{ currency_rate_not_set|escapejs }}";
                 return;
             }
             convertedPrice = basePrice / rate;
         }
-        priceElement.textContent = `${convertedPrice.toFixed(2)} ${currency}`;
+        const displayedPrice = new Intl.NumberFormat(document.documentElement.lang, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        }).format(convertedPrice);
+        priceElement.textContent = `${displayedPrice} ${currency}`;
     });
 
     // Gallery click to replace main image

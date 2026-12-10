@@ -4,7 +4,7 @@ from threading import Barrier
 
 from django.core.exceptions import ValidationError
 from django.db import close_old_connections, connections
-from django.test import TransactionTestCase
+from django.test import TransactionTestCase, override_settings
 
 from shop_epower.accounts.tests.helpers import (
     create_test_manager,
@@ -55,6 +55,7 @@ class TestsOrderFundAssignmentConcurrency(TransactionTestCase):
     # Два менеджера одновременно назначают по 80 из общих 100.
     # Проходит одно назначение; второе отклоняется без частичных записей.
     # На счёте остаётся 20, долг не возникает, источник используется один раз.
+    @override_settings(LANGUAGE_CODE="en")
     def test_concurrent_assignments_cannot_spend_same_available_funds(self):
         start = Barrier(3)
 
@@ -206,6 +207,7 @@ class TestsOrderFundAssignmentConcurrency(TransactionTestCase):
     # Назначение заказу и возврат одновременно используют общий остаток.
     # Проходит только одна операция, вторая полностью отклоняется.
     # Остаток — 20; источник занят только успешной операцией на 80.
+    @override_settings(LANGUAGE_CODE="en")
     def test_assignment_and_payout_cannot_spend_same_available_funds(self):
         start = Barrier(3)
 

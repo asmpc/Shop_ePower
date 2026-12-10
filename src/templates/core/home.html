@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
-
+{% load i18n %}
 {% block title %}
-    Главная
+    {% translate "Home" %}
 {% endblock %}
 
 {% block content %}
@@ -15,7 +15,7 @@
         </h1>
 
         <p class="col-md-8 fs-4">
-            Интернет-магазин электротехнической продукции
+            {% translate "Electrical equipment online store" %}
         </p>
 
     </div>

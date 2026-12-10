@@ -1,7 +1,7 @@
 from decimal import Decimal
 from urllib.parse import quote, urlencode
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.html import escape
 
@@ -64,6 +64,7 @@ class TestsManagerOrderFundAssignmentCancelViews(TestCase):
 
     # Просмотр подтверждения отмены ничего не меняет.
     # Назначение сохраняется, поступление остаётся оплаченным.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_can_open_cancellation_form_without_changing_funds(self):
         self.client.force_login(self.manager)
 
@@ -102,6 +103,7 @@ class TestsManagerOrderFundAssignmentCancelViews(TestCase):
 
     # Для отмены назначения нужна обязательная причина.
     # Ключ операции скрыт, а изменить сумму отмены нельзя.
+    @override_settings(LANGUAGE_CODE="en")
     def test_cancellation_form_requires_comment_and_contains_operation_key(self):
         self.client.force_login(self.manager)
 
@@ -194,6 +196,7 @@ class TestsManagerOrderFundAssignmentCancelViews(TestCase):
 
     # Причина из одних пробелов не допускается.
     # Форма показывает ошибку, а деньги и история не меняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_cancellation_rejects_blank_comment(self):
         self.client.force_login(self.manager)
 
@@ -409,6 +412,7 @@ class TestsManagerOrderFundAssignmentCancelViews(TestCase):
 
     # На форме есть явная кнопка подтверждения отмены.
     # Просмотр страницы сам по себе отмену не выполняет.
+    @override_settings(LANGUAGE_CODE="en")
     def test_cancellation_form_contains_confirmation_button(self):
         self.client.force_login(self.manager)
 
@@ -427,6 +431,7 @@ class TestsManagerOrderFundAssignmentCancelViews(TestCase):
 
     # Ссылка отмены относится к выбранному назначению
     # и сохраняет фильтр и страницу исходного списка заказов.
+    @override_settings(LANGUAGE_CODE="en")
     def test_order_detail_links_to_cancellation_form_with_list_context(self):
         self.client.force_login(self.manager)
 
@@ -453,6 +458,7 @@ class TestsManagerOrderFundAssignmentCancelViews(TestCase):
 
     # Из формы можно вернуться к заказу без отмены назначения.
     # Адрес исходного списка сохраняет фильтр и страницу.
+    @override_settings(LANGUAGE_CODE="en")
     def test_cancellation_form_links_back_to_order_with_list_context(self):
         self.client.force_login(self.manager)
 
@@ -525,6 +531,7 @@ class TestsManagerOrderFundAssignmentCancelViews(TestCase):
 
     # Отменённое назначение остаётся в истории с причиной.
     # Ссылка повторной отмены для него не отображается.
+    @override_settings(LANGUAGE_CODE="en")
     def test_cancelled_assignment_has_no_cancellation_link(self):
         comment = "Assignment cancelled after checking the order."
         cancel_order_fund_assignment(
@@ -557,6 +564,16 @@ class TestsManagerOrderFundAssignmentCancelViews(TestCase):
             response,
             f'href="{self.url}?',
         )
+
+        # Русская версия сохраняет перевод метки и запрет повторной отмены.
+        self.client.cookies["django_language"] = "ru"
+        russian_response = self.client.get(detail_url)
+        self.assertContains(
+            russian_response,
+            '<span class="badge bg-secondary">Назначение отменено</span>',
+            html=True,
+        )
+        self.assertNotContains(russian_response, f'href="{self.url}?')
 
     # Новая попытка отменить уже отменённое назначение
     # показывает ошибку и не возвращает деньги повторно.

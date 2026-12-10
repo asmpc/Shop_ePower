@@ -1,7 +1,8 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
 {% block title %}
-    Profile
+    {% translate "Profile" %}
 {% endblock %}
 
 {% block content %}
@@ -15,7 +16,7 @@
             <div class="card-body">
 
                 <h2 class="mb-4">
-                    User profile
+                    {% translate "User profile" %}
                 </h2>
 
                 <table class="table">
@@ -25,7 +26,7 @@
                         <tr>
 
                             <th>
-                                Username
+                                {% translate "Username" %}
                             </th>
 
                             <td>
@@ -37,7 +38,7 @@
                         <tr>
 
                             <th>
-                                Email
+                                {% translate "Email" %}
                             </th>
 
                             <td>
@@ -49,7 +50,7 @@
                         <tr>
 
                             <th>
-                                Registration date
+                                {% translate "Registration date" %}
                             </th>
 
                             <td>
@@ -61,18 +62,18 @@
                         <tr>
 
                             <th>
-                                Staff
+                                {% translate "Staff" %}
                             </th>
 
                             <td>
 
                                 {% if request.user.is_staff %}
 
-                                    Yes
+                                    {% translate "Yes" %}
 
                                 {% else %}
 
-                                    No
+                                    {% translate "No" %}
 
                                 {% endif %}
 
@@ -85,30 +86,40 @@
                 </table>
 
                 <section class="mt-4">
-                    <h3 class="mb-3">Financial accounts</h3>
+                    <h3 class="mb-3">{% translate "Financial accounts" %}</h3>
 
                     {% for account in customer_accounts %}
                         <div class="card mb-3">
                             <div class="card-body">
                                 <h4 class="h5 mb-3">
-                                    {{ account.get_account_type_display }} account
+                                    {% if account.account_type == "personal" %}
+                                        {% translate "Personal account" %}
+                                    {% elif account.account_type == "legal" %}
+                                        {% translate "Legal account" %}
+                                    {% endif %}
                                 </h4>
 
                                 <p class="mb-2">
-                                    Available funds: {{ account.available_balance|floatformat:2 }} {{ account.currency }}
+                                    {% blocktranslate trimmed with amount=account.available_balance|floatformat:2 currency=account.currency %}
+                                        Available funds: {{ amount }} {{ currency }}
+                                    {% endblocktranslate %}
                                 </p>
 
                                 <p class="mb-2">
-                                    Assigned prepayment: {{ account.assigned_prepayment|floatformat:2 }} {{ account.currency }}
+                                    {% blocktranslate trimmed with amount=account.assigned_prepayment|floatformat:2 currency=account.currency %}
+                                        Assigned prepayment: {{ amount }} {{ currency }}
+                                    {% endblocktranslate %}
                                 </p>
 
                                 <p class="mb-0">
-                                    Outstanding debt: {{ account.debt_balance|floatformat:2 }} {{ account.currency }}
+                                    {% blocktranslate trimmed with amount=account.debt_balance|floatformat:2 currency=account.currency %}
+                                        Outstanding debt: {{ amount }} {{ currency }}
+                                    {% endblocktranslate %}
                                 </p>
                             </div>
                         </div>
                     {% empty %}
-                        <p class="text-muted">No financial accounts yet.</p>
+                        <p class="text-muted">{% translate "No financial accounts yet." %}</p>
                     {% endfor %}
                 </section>
 
@@ -117,7 +128,7 @@
                     <a href="{% url 'accounts:profile_edit' %}"
                        class="btn btn-outline-dark">
 
-                        Edit profile
+                        {% translate "Edit profile" %}
 
                     </a>
 

@@ -1,6 +1,6 @@
 from urllib.parse import urlencode
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.html import escape
 
@@ -55,6 +55,7 @@ class TestsOrderAccountNavigation(TestCase):
 
     # Заказ открывает свой юридический счёт при наличии личного.
     # Возврат сохраняет страницу истории и фильтры исходного списка.
+    @override_settings(LANGUAGE_CODE="en")
     def test_order_account_round_trip_preserves_context(self):
         response = self.client.get(self.order_url)
 
@@ -100,6 +101,7 @@ class TestsOrderAccountNavigation(TestCase):
 
     # Внешний адрес, заказ другого счёта и слишком большой ID отклоняются.
     # Карточка сохраняет обычный возврат к списку счетов.
+    @override_settings(LANGUAGE_CODE="en")
     def test_account_rejects_external_or_unrelated_order_return(self):
         other_order = create_test_order(
             user=self.user,

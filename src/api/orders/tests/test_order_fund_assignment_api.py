@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from rest_framework.test import APIClient
 
@@ -61,6 +61,7 @@ class TestsOrderFundAssignmentAPI(TestCase):
     # Менеджер назначает заказу часть уже поступивших денег.
     # До отгрузки уменьшается только доступный баланс.
     # Новое поступление, долг и отгрузка не создаются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_can_assign_funds_before_shipment(self):
         self.client.force_authenticate(user=self.manager)
 
@@ -151,6 +152,7 @@ class TestsOrderFundAssignmentAPI(TestCase):
 
     # Повтор одного запроса возвращает существующее назначение.
     # Деньги списываются один раз, источник назначения не дублируется.
+    @override_settings(LANGUAGE_CODE="en")
     def test_repeated_assignment_request_debits_account_once(self):
         self.client.force_authenticate(user=self.manager)
 
@@ -197,6 +199,7 @@ class TestsOrderFundAssignmentAPI(TestCase):
 
     # Использованный ключ нельзя применить к другой сумме.
     # Первоначальное назначение и его финансовый результат сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_assignment_rejects_same_key_with_different_amount(self):
         self.client.force_authenticate(user=self.manager)
 
@@ -244,6 +247,7 @@ class TestsOrderFundAssignmentAPI(TestCase):
     # После отгрузки администратор назначает деньги заказу
     # и погашает соответствующую часть долга.
     # Отгрузка сохраняется, новое поступление не создаётся.
+    @override_settings(LANGUAGE_CODE="en")
     def test_admin_can_assign_funds_after_shipment(self):
         self.order.status = OrderStatus.PROCESSING
         self.order.save(update_fields=["status"])
@@ -320,6 +324,7 @@ class TestsOrderFundAssignmentAPI(TestCase):
 
     # При нехватке доступных денег назначение отклоняется целиком.
     # Баланс, исходное поступление и финансовая история не меняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_assignment_rejects_insufficient_available_funds(self):
         self.order.total_price = Decimal("200.00")
         self.order.save(update_fields=["total_price"])
@@ -359,6 +364,7 @@ class TestsOrderFundAssignmentAPI(TestCase):
 
     # Достаточный баланс не разрешает назначить больше суммы заказа.
     # При отказе списание и финансовая запись полностью откатываются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_assignment_rejects_amount_above_order_total(self):
         self.order.total_price = Decimal("50.00")
         self.order.save(update_fields=["total_price"])
@@ -393,6 +399,7 @@ class TestsOrderFundAssignmentAPI(TestCase):
 
     # Нулевая сумма отклоняется сериализатором.
     # Назначение и финансовая операция не создаются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_assignment_rejects_zero_amount(self):
         self.client.force_authenticate(user=self.manager)
 

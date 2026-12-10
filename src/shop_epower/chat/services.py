@@ -1,8 +1,14 @@
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
-from .models import ChatAttachment, ChatMessage, ChatRoom, ChatRoomStatus
+from shop_epower.chat.models import (
+    ChatAttachment,
+    ChatMessage,
+    ChatRoom,
+    ChatRoomStatus,
+)
 
 
 def create_chat_room(user, order=None):
@@ -19,11 +25,11 @@ def take_chat_room(room: ChatRoom, manager):
     Если комната уже занята или закрыта — ValueError.
     """
     if room.status != ChatRoomStatus.OPEN:
-        raise ValueError("Room is already taken or closed")
+        raise ValueError(_("Room is already taken or closed"))
 
     if manager.role not in ["manager", "admin"]:
         raise PermissionError(
-            "Only managers or admins can take a chat room."
+            _("Only managers or admins can take a chat room.")
         )
 
     room.manager = manager
@@ -36,7 +42,7 @@ def close_chat_room(room: ChatRoom, manager):
     Менеджер закрывает свою комнату (IN_PROGRESS → CLOSED)
     """
     if room.manager != manager:
-        raise PermissionError("Only assigned manager can close the room")
+        raise PermissionError(_("Only assigned manager can close the room"))
     room.status = ChatRoomStatus.CLOSED
     room.closed_at = timezone.now()
     room.save(update_fields=["status", "closed_at", "updated_at"])
@@ -51,20 +57,20 @@ def send_chat_message(room, sender, text, files=None):
     В CLOSED комнату писать нельзя.
     """
     if room.status == ChatRoomStatus.CLOSED:
-        raise PermissionDenied("Cannot send message to closed room")
+        raise PermissionDenied(_("Cannot send message to closed room"))
 
     if sender.role == "client":
         if room.user != sender:
-            raise PermissionDenied("Client cannot write in this room")
+            raise PermissionDenied(_("Client cannot write in this room"))
 
     elif sender.role == "manager":
         if room.status == ChatRoomStatus.OPEN:
             if room.manager not in (None, sender):
-                raise PermissionDenied("Room is taken by another manager")
+                raise PermissionDenied(_("Room is taken by another manager"))
 
         if room.status == ChatRoomStatus.IN_PROGRESS:
             if room.manager != sender:
-                raise PermissionDenied("Only assigned manager can write in this room")
+                raise PermissionDenied(_("Only assigned manager can write in this room"))
 
     with transaction.atomic():
         message = ChatMessage.objects.create(
@@ -111,10 +117,10 @@ def close_chat_room_by_client(room, user):
     CLOSED комнату повторно закрывать нельзя.
     """
     if room.user != user:
-        raise PermissionError("Client can close only own room")
+        raise PermissionError(_("Client can close only own room"))
 
     if room.status == ChatRoomStatus.CLOSED:
-        raise ValueError("Room is already closed")
+        raise ValueError(_("Room is already closed"))
 
     room.status = ChatRoomStatus.CLOSED
     room.closed_at = timezone.now()

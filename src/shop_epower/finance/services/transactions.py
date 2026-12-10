@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils.translation import gettext
 
 from shop_epower.core.currency import get_base_currency
 from shop_epower.finance.models import (
@@ -27,10 +28,10 @@ def _apply_account_transaction(
     reversal_of=None,
 ):
     if not isinstance(operation_key, str) or not operation_key.strip():
-        raise ValidationError("Operation key is required.")
+        raise ValidationError(gettext("Operation key is required."))
 
     if actor_type not in AccountTransactionActorType.values:
-        raise ValidationError("Unsupported financial operation actor type.")
+        raise ValidationError(gettext("Unsupported financial operation actor type."))
 
     human_actor_types = (
         AccountTransactionActorType.CUSTOMER,
@@ -39,7 +40,7 @@ def _apply_account_transaction(
     )
 
     if actor_type in human_actor_types and created_by is None:
-        raise ValidationError("created_by is required for human financial operations.")
+        raise ValidationError(gettext("created_by is required for human financial operations."))
 
     locked_account = CustomerAccount.objects.select_for_update().get(
         pk=account.pk,
@@ -51,7 +52,7 @@ def _apply_account_transaction(
 
     if locked_account.currency != get_base_currency():
         raise ValidationError(
-            "Account currency does not match deployment base currency."
+            gettext("Account currency does not match deployment base currency.")
         )
 
     if existing_transaction is not None:
@@ -70,7 +71,7 @@ def _apply_account_transaction(
             return existing_transaction
 
         raise ValidationError(
-            "Operation key is already used for different transaction data."
+            gettext("Operation key is already used for different transaction data.")
         )
 
     if (
@@ -78,23 +79,23 @@ def _apply_account_transaction(
         and locked_account.debt_balance > Decimal("0.00")
     ):
         raise ValidationError(
-            "Customer account debt must be settled before payout."
+            gettext("Customer account debt must be settled before payout.")
         )
 
     if (
         locked_account.status == CustomerAccountStatus.INACTIVE
         and operation_type == AccountTransactionType.DEBT_INCREASE
     ):
-        raise ValidationError("Inactive customer account cannot receive new debt.")
+        raise ValidationError(gettext("Inactive customer account cannot receive new debt."))
 
     available_balance_after = locked_account.available_balance + available_delta
     debt_balance_after = locked_account.debt_balance + debt_delta
 
     if available_balance_after < Decimal("0.00"):
-        raise ValidationError("Resulting available balance cannot be negative.")
+        raise ValidationError(gettext("Resulting available balance cannot be negative."))
 
     if debt_balance_after < Decimal("0.00"):
-        raise ValidationError("Resulting debt balance cannot be negative.")
+        raise ValidationError(gettext("Resulting debt balance cannot be negative."))
 
     account_transaction = AccountTransaction.objects.create(
         account=locked_account,
@@ -126,16 +127,16 @@ def _apply_account_transaction(
 
 def _validate_positive_amount(amount):
     if not isinstance(amount, Decimal):
-        raise ValidationError("Amount must be a Decimal.")
+        raise ValidationError(gettext("Amount must be a Decimal."))
 
     if not amount.is_finite():
-        raise ValidationError("Amount must be finite.")
+        raise ValidationError(gettext("Amount must be finite."))
 
     if amount <= Decimal("0.00"):
-        raise ValidationError("Amount must be greater than zero.")
+        raise ValidationError(gettext("Amount must be greater than zero."))
 
     if amount != amount.quantize(Decimal("0.01")):
-        raise ValidationError("Amount must have no more than two decimal places.")
+        raise ValidationError(gettext("Amount must have no more than two decimal places."))
 
 
 def record_customer_deposit(
@@ -262,7 +263,7 @@ def record_customer_payout(
     _validate_positive_amount(amount)
 
     if not isinstance(comment, str) or not comment.strip():
-        raise ValidationError("Payout reason is required.")
+        raise ValidationError(gettext("Payout reason is required."))
 
     return _apply_account_transaction(
         account=account,
@@ -285,7 +286,7 @@ def reverse_customer_transaction(
     comment,
 ):
     if not comment or not comment.strip():
-        raise ValidationError("Reversal comment is required.")
+        raise ValidationError(gettext("Reversal comment is required."))
 
     locked_account = CustomerAccount.objects.select_for_update().get(
         pk=original_transaction.account_id,
@@ -296,11 +297,11 @@ def reverse_customer_transaction(
 
     if locked_original_transaction.currency_snapshot != locked_account.currency:
         raise ValidationError(
-            "Original transaction currency does not match account currency."
+            gettext("Original transaction currency does not match account currency.")
         )
 
     if locked_original_transaction.operation_type == AccountTransactionType.REVERSAL:
-        raise ValidationError("A reversal transaction cannot be reversed.")
+        raise ValidationError(gettext("A reversal transaction cannot be reversed."))
 
     existing_reversal = AccountTransaction.objects.filter(
         reversal_of=locked_original_transaction,
@@ -310,7 +311,7 @@ def reverse_customer_transaction(
         existing_reversal is not None
         and existing_reversal.operation_key != operation_key
     ):
-        raise ValidationError("Transaction has already been reversed.")
+        raise ValidationError(gettext("Transaction has already been reversed."))
 
     return _apply_account_transaction(
         account=locked_account,

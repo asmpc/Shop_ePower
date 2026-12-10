@@ -1,5 +1,6 @@
 from django.db.models import BigIntegerField, F, Value
 from django.db.models.functions import Coalesce
+from django.utils.translation import gettext
 
 from shop_epower.payments.models import (
     CustomerPayout,
@@ -56,7 +57,7 @@ def get_money_movements_for_staff(
             entry_id=F("pk"),
             performed_by=Coalesce(
                 F("deposit_transaction__created_by__username"),
-                Value("Unknown"),
+                Value(gettext("Unknown")),
             ),
             account_id=Coalesce(
                 F("deposit_transaction__account_id"),
@@ -65,7 +66,7 @@ def get_money_movements_for_staff(
             customer_email=Coalesce(
                 F("deposit_transaction__account__user__email"),
                 F("order__customer_email"),
-                Value("Unknown"),
+                Value(gettext("Unknown")),
             ),
             currency=F("currency_snapshot"),
         )
@@ -121,7 +122,7 @@ def get_money_movements_for_staff(
             entry_id=F("pk"),
             performed_by=Coalesce(
                 F("account_transaction__created_by__username"),
-                Value("Unknown"),
+                Value(gettext("Unknown")),
             ),
             account_id=F("account_transaction__account_id"),
             customer_email=F(

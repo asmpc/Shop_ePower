@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from rest_framework.test import APIClient
 
@@ -22,6 +22,7 @@ from shop_epower.payments.models import (
 from shop_epower.payments.services import record_manual_account_payment
 
 
+@override_settings(LANGUAGE_CODE="en")
 class TestsManagerAccountPayoutAPI(TestCase):
     def setUp(self):
         self.client = APIClient()

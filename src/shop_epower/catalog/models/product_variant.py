@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils.translation import gettext_lazy
 
 from shop_epower.core.models import BaseModel
 
@@ -15,30 +16,30 @@ class ProductVariantGroup(BaseModel):
 
     name = models.CharField(
         max_length=255,
-        verbose_name="Name",
+        verbose_name=gettext_lazy('Name'),
     )
 
     variant_type = models.CharField(
         max_length=50,
         default="color",
-        verbose_name="Variant type",
-        help_text="For example: color, size, version, material.",
+        verbose_name=gettext_lazy('Variant type'),
+        help_text=gettext_lazy('For example: color, size, version, material.'),
     )
 
     products = models.ManyToManyField(
         "catalog.Product",
         related_name="variant_groups",
-        verbose_name="Products",
+        verbose_name=gettext_lazy('Products'),
     )
 
     is_active = models.BooleanField(
         default=True,
-        verbose_name="Is active",
+        verbose_name=gettext_lazy('Is active'),
     )
 
     class Meta:
-        verbose_name = "Product variant group"
-        verbose_name_plural = "Product variant groups"
+        verbose_name = gettext_lazy('Product variant group')
+        verbose_name_plural = gettext_lazy('Product variant groups')
 
     def __str__(self):
         return f"{self.name} ({self.variant_type})"

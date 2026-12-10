@@ -1,16 +1,17 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
 
 <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
-    <h1 class="mb-0">Order Management</h1>
+    <h1 class="mb-0">{% translate "Order Management" %}</h1>
 
     {% if account_return_url %}
         <a
             href="{{ account_return_url }}"
             class="btn btn-outline-secondary"
         >
-            Back to account
+            {% translate "Back to account" %}
         </a>
     {% endif %}
 </div>
@@ -18,7 +19,7 @@
 {% if waiting_invoices_count %}
     <div class="alert alert-warning d-flex align-items-center gap-2 mb-4">
         <span class="fw-bold">
-            Invoices waiting:
+            {% translate "Invoices waiting:" %}
         </span>
 
         <span class="badge bg-warning text-dark border">
@@ -27,7 +28,7 @@
     </div>
 {% else %}
     <div class="alert alert-success mb-4">
-        No customers are currently waiting for an invoice.
+        {% translate "No customers are currently waiting for an invoice." %}
     </div>
 {% endif %}
 
@@ -47,18 +48,18 @@
             value="{{ account_return_url }}"
         >
     {% endif %}
-    <label for="status">Filter by status:</label>
+    <label for="status">{% translate "Filter by status:" %}</label>
     <select name="status" id="status" class="form-select w-auto">
-        <option value="all" {% if request.GET.status == "all" %}selected{% endif %}>All</option>
-        <option value="active" {% if not request.GET.status or request.GET.status == "active" %}selected{% endif %}>Active</option>
-        <option value="new" {% if request.GET.status == "new" %}selected{% endif %}>New</option>
-        <option value="processing" {% if request.GET.status == "processing" %}selected{% endif %}>Processing</option>
-        <option value="completed" {% if request.GET.status == "completed" %}selected{% endif %}>Completed</option>
-        <option value="cancelled" {% if request.GET.status == "cancelled" %}selected{% endif %}>Cancelled</option>
+        <option value="all" {% if request.GET.status == "all" %}selected{% endif %}>{% translate "All" %}</option>
+        <option value="active" {% if not request.GET.status or request.GET.status == "active" %}selected{% endif %}>{% translate "Active" context "status filter" %}</option>
+        <option value="new" {% if request.GET.status == "new" %}selected{% endif %}>{% translate "New" context "status filter" %}</option>
+        <option value="processing" {% if request.GET.status == "processing" %}selected{% endif %}>{% translate "Processing" context "status filter" %}</option>
+        <option value="completed" {% if request.GET.status == "completed" %}selected{% endif %}>{% translate "Completed" context "status filter" %}</option>
+        <option value="cancelled" {% if request.GET.status == "cancelled" %}selected{% endif %}>{% translate "Cancelled" context "status filter" %}</option>
     </select>
-    <button type="submit" class="btn btn-primary">Apply</button>
+    <button type="submit" class="btn btn-primary">{% translate "Apply" %}</button>
     <a href="{{ reset_url }}" class="btn btn-outline-secondary">
-        Reset
+        {% translate "Reset" %}
     </a>
 </form>
 
@@ -73,24 +74,24 @@
                         class="d-flex flex-wrap align-items-center gap-2"
                     >
                         <span class="h5 mb-0">
-                            Order #{{ order.id }}
+                            {% blocktranslate with order_id=order.id %}Order #{{ order_id }}{% endblocktranslate %}
                         </span>
 
                         {% if order.status == "new" %}
                             <span class="badge bg-success">
-                                NEW
+                                {% translate "NEW" %}
                             </span>
                         {% elif order.status == "processing" %}
                             <span class="badge bg-primary">
-                                PROCESSING
+                                {% translate "PROCESSING" %}
                             </span>
                         {% elif order.status == "completed" %}
                             <span class="badge bg-secondary">
-                                COMPLETED
+                                {% translate "COMPLETED" %}
                             </span>
                         {% elif order.status == "cancelled" %}
                             <span class="badge bg-danger">
-                                CANCELLED
+                                {% translate "CANCELLED" %}
                             </span>
                         {% endif %}
                     </div>
@@ -101,18 +102,18 @@
                 </div>
 
                 <div class="col-md-2 border-start">
-                    <div class="text-muted">Customer</div>
+                    <div class="text-muted">{% translate "Customer" %}</div>
                     <div>{{ order.customer_name }}</div>
                 </div>
 
                 <div class="col-md-2 border-start">
-                    <div class="text-muted">Total</div>
+                    <div class="text-muted">{% translate "Total" %}</div>
                     <div>{{ order.total_price }} {{ order.currency_snapshot }}</div>
                 </div>
 
                 <div class="col-md-2 border-start">
                     <div class="text-muted">
-                        Payment method
+                        {% translate "Payment method" %}
                     </div>
 
                     <div>
@@ -126,17 +127,17 @@
 
                 <div class="col-md-2 border-start">
                     <div class="text-muted">
-                        Invoice
+                        {% translate "Invoice" %}
                     </div>
 
                     <div>
                         {% if order.has_active_invoice %}
                             <span class="badge bg-success">
-                                Generated
+                                {% translate "Generated" %}
                             </span>
                         {% elif order.payment_method == "invoice" %}
                             <span class="badge bg-warning text-dark">
-                                Waiting
+                                {% translate "Waiting" %}
                             </span>
                         {% else %}
                             —
@@ -149,7 +150,7 @@
                         href="{% url 'orders:manager_order_detail' order.id %}?next={{ request.get_full_path|urlencode }}"
                         class="btn btn-outline-secondary"
                     >
-                        Open
+                                {% translate "Open" context "order action" %}
                     </a>
                 </div>
 
@@ -159,27 +160,27 @@
 
 {% empty %}
 
-    <p>No orders found.</p>
+    <p>{% translate "No orders found." %}</p>
 
 {% endfor %}
 {% if page_obj.has_other_pages %}
-    <nav aria-label="Order pages" class="mt-4">
+    <nav aria-label="{% translate 'Order pages' %}" class="mt-4">
         <div class="d-flex align-items-center justify-content-center gap-3">
             {% if page_obj.has_previous %}
                 <a class="btn btn-outline-secondary"
                    href="{% querystring page=page_obj.previous_page_number %}">
-                    Previous
+                    {% translate "Previous" %}
                 </a>
             {% endif %}
 
             <span>
-                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                {% blocktranslate with page_number=page_obj.number total_pages=page_obj.paginator.num_pages %}Page {{ page_number }} of {{ total_pages }}{% endblocktranslate %}
             </span>
 
             {% if page_obj.has_next %}
                 <a class="btn btn-outline-secondary"
                    href="{% querystring page=page_obj.next_page_number %}">
-                    Next
+                    {% translate "Next" %}
                 </a>
             {% endif %}
         </div>

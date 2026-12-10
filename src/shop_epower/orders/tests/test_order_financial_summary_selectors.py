@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from shop_epower.accounts.tests.helpers import (
     create_test_manager,
@@ -47,6 +47,7 @@ class TestsOrderFinancialSummarySelectors(TestCase):
     # Проверяем сводку частично оплаченного отгруженного заказа:
     # поступило 150, назначено 90, долг заказа — 10,
     # доступный остаток счёта — 60.
+    @override_settings(LANGUAGE_CODE="en")
     def test_summary_for_partially_paid_shipped_order(self):
         record_manual_order_payment(
             order=self.order,

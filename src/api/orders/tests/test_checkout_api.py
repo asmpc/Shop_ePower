@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 from shop_epower.accounts.tests.helpers import create_test_user
@@ -27,6 +27,7 @@ from shop_epower.suppliers.tests.helpers import (
 )
 
 
+@override_settings(LANGUAGE_CODE="en")
 class TestsCheckoutAPI(TestCase):
 
     def setUp(self):
@@ -67,6 +68,7 @@ class TestsCheckoutAPI(TestCase):
     # заказ создаётся, выбранный способ оплаты сохраняется.
     # Payment, Invoice и финансовые операции не создаются,
     # доступный баланс и долг остаются нулевыми.
+    @override_settings(LANGUAGE_CODE="en")
     def test_checkout_api_creates_order(self):
 
         self.client.force_authenticate(user=self.user)
@@ -218,6 +220,7 @@ class TestsCheckoutAPI(TestCase):
     # Проверяем, что checkout API
     # не позволяет оформить заказ
     # с неполным профилем.
+    @override_settings(LANGUAGE_CODE="en")
     def test_checkout_api_requires_complete_profile(self):
 
         self.user.first_name = ""
@@ -350,6 +353,7 @@ class TestsCheckoutAPI(TestCase):
     # оплату при получении нельзя выбрать для доставки.
     # Отклонённый запрос не создаёт заказ и финансовые записи,
     # а корзина остаётся активной.
+    @override_settings(LANGUAGE_CODE="en")
     def test_checkout_api_rejects_payment_on_receipt_with_shipping(self):
         self.client.force_authenticate(user=self.user)
 

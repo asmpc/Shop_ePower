@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django.db import models
+from django.utils.translation import gettext
 
 from shop_epower.orders.models.order import Order
 
@@ -42,7 +43,6 @@ class OrderFundAssignment(models.Model):
         ]
 
     def __str__(self):
-        return (
-            f"Fund assignment #{self.pk} "
-            f"for Order #{self.order_id}"
-        )
+        return gettext(
+            "Fund assignment #%(assignment)s for Order #%(order)s"
+        ) % {"assignment": self.pk, "order": self.order_id}

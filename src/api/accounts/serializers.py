@@ -1,6 +1,7 @@
 from django.contrib.auth import authenticate, get_user_model
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -40,7 +41,7 @@ class LogoutSerializer(serializers.Serializer):
     refresh = serializers.CharField()
 
     default_error_messages = {
-        'bad_token': 'Token is invalid or expired'
+        'bad_token': _('Token is invalid or expired')
     }
 
     def validate(self, attrs):
@@ -80,7 +81,7 @@ class CustomTokenObtainPairSerializer(
 
         if user is None:
             raise serializers.ValidationError(
-                'Invalid credentials'
+                _('Invalid credentials')
             )
 
         refresh = self.get_token(user)
@@ -126,7 +127,7 @@ class LegalProfileSerializer(serializers.ModelSerializer):
 
                 if not value:
                     raise serializers.ValidationError({
-                        field: 'This field is required for legal entity / sole proprietor.'
+                        field: _('This field is required for legal entity / sole proprietor.')
                     })
 
         return attrs

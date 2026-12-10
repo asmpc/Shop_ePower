@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.utils.translation import gettext_lazy
 
 from shop_epower.payments.models import (
     CompanySettings,
@@ -110,7 +111,7 @@ class CompanySettingsAdmin(admin.ModelAdmin):
 
     fieldsets = (
         (
-            "Company information",
+            gettext_lazy("Company information"),
             {
                 "fields": (
                     "company_name",
@@ -119,7 +120,7 @@ class CompanySettingsAdmin(admin.ModelAdmin):
             },
         ),
         (
-            "Registration information",
+            gettext_lazy("Registration information"),
             {
                 "fields": (
                     "tax_id",
@@ -129,7 +130,7 @@ class CompanySettingsAdmin(admin.ModelAdmin):
             },
         ),
         (
-            "Addresses",
+            gettext_lazy("Addresses"),
             {
                 "fields": (
                     "legal_address",
@@ -138,7 +139,7 @@ class CompanySettingsAdmin(admin.ModelAdmin):
             },
         ),
         (
-            "Bank details",
+            gettext_lazy("Bank details"),
             {
                 "fields": (
                     "bank_name",
@@ -149,7 +150,7 @@ class CompanySettingsAdmin(admin.ModelAdmin):
             },
         ),
         (
-            "Contacts",
+            gettext_lazy("Contacts"),
             {
                 "fields": (
                     "phone",

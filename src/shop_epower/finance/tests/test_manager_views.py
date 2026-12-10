@@ -2,7 +2,7 @@ from decimal import Decimal
 from urllib.parse import urlencode
 
 from django.core.paginator import Page
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.html import escape
 
@@ -25,6 +25,7 @@ from shop_epower.finance.services import (
 )
 
 
+@override_settings(LANGUAGE_CODE="en")
 class TestsManagerFinanceViews(TestCase):
     # При открытии раздела без поиска существующие счета не показываются.
     def test_account_list_starts_without_results(self):

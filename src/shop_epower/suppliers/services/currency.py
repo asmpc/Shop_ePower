@@ -1,5 +1,7 @@
 from decimal import ROUND_HALF_UP, Decimal
 
+from django.utils.translation import gettext
+
 from shop_epower.core.currency import get_base_currency
 from shop_epower.suppliers.models import CurrencyRate, SupplierProduct
 from shop_epower.suppliers.services.markup import get_markup_percent_for_product
@@ -25,7 +27,7 @@ class CurrencyService:
 
         if rate is None:
             raise ValueError(
-                f"Currency rate for {currency} is not set."
+                gettext("Currency rate for %(currency)s is not set.") % {"currency": currency}
             )
 
         return rate.rate_to_base_currency

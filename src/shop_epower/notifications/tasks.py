@@ -15,7 +15,7 @@ from shop_epower.orders.models import Order
     },
     acks_late=True,
 )
-def send_customer_order_created_email(order_id):
+def send_customer_order_created_email(order_id, language=None):
 
     order = Order.objects.get(
         pk=order_id,
@@ -23,6 +23,7 @@ def send_customer_order_created_email(order_id):
 
     send_order_created_email_to_customer(
         order,
+        language=language,
     )
 
 

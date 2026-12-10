@@ -1,13 +1,15 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
 from shop_epower.orders.models import Order
 
 
 class ChatRoomCreateForm(forms.Form):
     order = forms.ModelChoiceField(
+        label=_("Order"),
         queryset=Order.objects.none(),
         required=False,
-        empty_label="General question",
+        empty_label=_("General question"),
     )
 
     def __init__(self, *args, user=None, **kwargs):
@@ -20,6 +22,7 @@ class ChatRoomCreateForm(forms.Form):
 
 class ChatMessageForm(forms.Form):
     text = forms.CharField(
+        label=_("Text"),
         widget=forms.Textarea(
             attrs={
                 "rows": 4,
@@ -28,5 +31,6 @@ class ChatMessageForm(forms.Form):
     )
 
     files = forms.FileField(
+        label=_("Files"),
         required=False,
     )

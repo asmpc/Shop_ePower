@@ -1,7 +1,8 @@
 from decimal import Decimal
 from urllib.parse import urlencode
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
+from django.test.html import parse_html
 from django.urls import reverse
 from django.utils.html import escape
 
@@ -24,6 +25,7 @@ from shop_epower.payments.services import (
 )
 
 
+@override_settings(LANGUAGE_CODE="en")
 class TestsManagerAccountSummaryViews(TestCase):
     def setUp(self):
         self.user = create_test_user()
@@ -570,15 +572,35 @@ class TestsManagerAccountSummaryViews(TestCase):
             response,
             f'value="{operation_key}"',
         )
-        self.assertContains(
-            response,
-            (
-                '<input type="hidden" name="next" '
-                f'value="{escape(account_url)}">'
-            ),
-            count=2,
-            html=True,
+        # Проверяем возврат в каждой финансовой форме отдельно:
+        # собственное поле next переключателя языка сюда не относится.
+        forms = []
+        elements = [parse_html(response.content.decode())]
+        while elements:
+            element = elements.pop()
+            if isinstance(element, str):
+                continue
+            if element.name == "form":
+                forms.append(element)
+            elements.extend(element.children)
+
+        receipt_url = reverse(
+            "payments:manager_record_account_receipt",
+            kwargs={"pk": self.account.pk},
         )
+        for action_url in (receipt_url, payout_url):
+            with self.subTest(action_url=action_url):
+                matching_forms = [
+                    form for form in forms
+                    if dict(form.attributes).get("action") == action_url
+                ]
+                self.assertEqual(len(matching_forms), 1)
+                self.assertInHTML(
+                    '<input type="hidden" name="next" '
+                    f'value="{escape(account_url)}">',
+                    str(matching_forms[0]),
+                    count=1,
+                )
 
         self.assertFalse(self.account.transactions.exists())
 

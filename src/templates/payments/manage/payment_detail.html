@@ -1,36 +1,37 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
 
 <div class="d-flex justify-content-between align-items-start mb-3">
     <div>
-        <h1>Payment #{{ payment.id }}</h1>
+        <h1>{% translate "Payment" %} #{{ payment.id }}</h1>
 
         {% if payment.status == "paid" %}
-            <span class="badge bg-success">PAID</span>
+            <span class="badge bg-success">{% translate "PAID" %}</span>
         {% elif payment.status == "cancelled" %}
-            <span class="badge bg-secondary">CANCELLED</span>
+            <span class="badge bg-secondary">{% translate "CANCELLED" %}</span>
         {% else %}
             <span class="badge bg-secondary">
-                Historical: {{ payment.get_status_display|upper }}
+                {% translate "Historical" %}: {{ payment.get_status_display|upper }}
             </span>
         {% endif %}
     </div>
 
     <a href="{{ back_url }}" class="btn btn-outline-secondary">
-        Back
+        {% translate "Back" %}
     </a>
 </div>
 
 <div class="card mb-4">
     <div class="card-header">
-        Payment information
+        {% translate "Payment information" %}
     </div>
 
     <div class="card-body">
         {% if payment.order_id %}
             <p class="mb-1">
-                <strong>Order:</strong>
+                <strong>{% translate "Order" %}:</strong>
 
                 <a href="{% url 'orders:manager_order_detail' payment.order_id %}">
                     #{{ payment.order_id }}
@@ -39,41 +40,41 @@
         {% endif %}
 
         <p class="mb-1">
-            <strong>Customer:</strong> {{ customer_email }}
+            <strong>{% translate "Customer" %}:</strong> {{ customer_email }}
         </p>
-        <p class="mb-1"><strong>Method:</strong> {{ payment.get_method_display }}</p>
-        <p class="mb-1"><strong>Status:</strong> {{ payment.get_status_display }}</p>
-        <p class="mb-1"><strong>Provider:</strong> {{ payment.get_provider_display }}</p>
-        <p class="mb-1"><strong>Amount:</strong> {{ payment.amount }} {{ payment.currency_snapshot }}</p>
-        <p class="mb-1"><strong>Transaction ID:</strong> {{ payment.transaction_id }}</p>
-        <p class="mb-1"><strong>Provider payment ID:</strong> {{ payment.provider_payment_id|default:"-" }}</p>
+        <p class="mb-1"><strong>{% translate "Method" %}:</strong> {{ payment.get_method_display }}</p>
+        <p class="mb-1"><strong>{% translate "Status" %}:</strong> {{ payment.get_status_display }}</p>
+        <p class="mb-1"><strong>{% translate "Provider" %}:</strong> {{ payment.get_provider_display }}</p>
+        <p class="mb-1"><strong>{% translate "Amount" %}:</strong> {{ payment.amount }} {{ payment.currency_snapshot }}</p>
+        <p class="mb-1"><strong>{% translate "Transaction ID" %}:</strong> {{ payment.transaction_id }}</p>
+        <p class="mb-1"><strong>{% translate "Provider payment ID" %}:</strong> {{ payment.provider_payment_id|default:"-" }}</p>
         <p class="mb-1">
-            <strong>Registered by:</strong>
+            <strong>{% translate "Registered by" %}:</strong>
 
             {% if payment.deposit_transaction.created_by %}
                 {{ payment.deposit_transaction.created_by.username }}
             {% elif payment.deposit_transaction.actor_type == "system" %}
-                System
+                {% translate "System" %}
             {% else %}
-                Unknown
+                {% translate "Unknown" %}
             {% endif %}
         </p>
-        <p class="mb-1"><strong>Manager comment:</strong> {{ payment.manager_comment|default:"-" }}</p>
-        <p class="mb-1"><strong>Created:</strong> {{ payment.created_at }}</p>
-        <p class="mb-0"><strong>Updated:</strong> {{ payment.updated_at }}</p>
+        <p class="mb-1"><strong>{% translate "Manager comment" %}:</strong> {{ payment.manager_comment|default:"-" }}</p>
+        <p class="mb-1"><strong>{% translate "Created" %}:</strong> {{ payment.created_at }}</p>
+        <p class="mb-0"><strong>{% translate "Updated" %}:</strong> {{ payment.updated_at }}</p>
     </div>
 </div>
 
 {% if payment.status == "paid" and payment.provider == "manual" and payment.deposit_transaction_id %}
     <div class="card mb-4">
         <div class="card-header d-flex align-items-center flex-wrap gap-2">
-            <span>Payment actions</span>
+            <span>{% translate "Payment actions" %}</span>
 
             <a
                 href="{% url 'payments:manager_cancel_receipt' payment.pk %}?next={{ request.get_full_path|urlencode:'' }}"
                 class="btn btn-outline-danger btn-sm"
             >
-                Cancel receipt
+                {% translate "Cancel receipt" %}
             </a>
         </div>
     </div>
@@ -82,16 +83,16 @@
 {% if payment.order_id %}
 <div class="card mb-4">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <span>Invoice</span>
+        <span>{% translate "Invoice" %}</span>
 
         {% if invoice %}
             {% if invoice.status == "issued" %}
                 <span class="badge bg-success">
-                    ISSUED
+                    {% translate "ISSUED" %}
                 </span>
             {% elif invoice.status == "cancelled" %}
                 <span class="badge bg-danger">
-                    CANCELLED
+                    {% translate "CANCELLED" %}
                 </span>
             {% endif %}
         {% endif %}
@@ -100,50 +101,50 @@
     <div class="card-body">
         {% if invoice %}
             <p class="mb-1">
-                <strong>Invoice number:</strong>
+                <strong>{% translate "Invoice number" %}:</strong>
                 {{ invoice.invoice_number }}
             </p>
 
             <p class="mb-1">
-                <strong>Status:</strong>
+                <strong>{% translate "Status" %}:</strong>
                 {{ invoice.get_status_display }}
             </p>
 
             <p class="mb-1">
-                <strong>Amount:</strong>
+                <strong>{% translate "Amount" %}:</strong>
                 {{ invoice.amount }}
                 {{ invoice.currency_snapshot }}
             </p>
 
             <p class="mb-1">
-                <strong>Buyer:</strong>
+                <strong>{% translate "Buyer" %}:</strong>
                 {{ invoice.buyer_name }}
             </p>
 
             <p class="mb-1">
-                <strong>Buyer email:</strong>
+                <strong>{% translate "Buyer email" %}:</strong>
                 {{ invoice.buyer_email|default:"-" }}
             </p>
 
             {% if invoice.buyer_is_legal_entity %}
                 <p class="mb-1">
-                    <strong>Buyer company:</strong>
+                    <strong>{% translate "Buyer company" %}:</strong>
                     {{ invoice.buyer_company_name }}
                 </p>
 
                 <p class="mb-1">
-                    <strong>Buyer tax ID:</strong>
+                    <strong>{% translate "Buyer tax ID" %}:</strong>
                     {{ invoice.buyer_tax_id }}
                 </p>
             {% endif %}
 
             <p class="mb-1">
-                <strong>Seller:</strong>
+                <strong>{% translate "Seller" %}:</strong>
                 {{ invoice.seller_company_name }}
             </p>
 
             <p class="mb-1">
-                <strong>Created:</strong>
+                <strong>{% translate "Created" %}:</strong>
                 {{ invoice.created_at }}
             </p>
 
@@ -152,24 +153,24 @@
 
                 <div class="alert alert-secondary mb-0">
                     <p class="mb-1">
-                        <strong>Invoice has been cancelled.</strong>
+                        <strong>{% translate "Invoice has been cancelled." %}</strong>
                     </p>
 
                     <p class="mb-1">
-                        <strong>Cancellation comment:</strong>
+                        <strong>{% translate "Cancellation comment" %}:</strong>
                         {{ invoice.cancel_comment }}
                     </p>
 
                     {% if invoice.cancelled_by %}
                         <p class="mb-1">
-                            <strong>Cancelled by:</strong>
+                            <strong>{% translate "Cancelled by" %}:</strong>
                             {{ invoice.cancelled_by }}
                         </p>
                     {% endif %}
 
                     {% if invoice.cancelled_at %}
                         <p class="mb-0">
-                            <strong>Cancelled at:</strong>
+                            <strong>{% translate "Cancelled at" %}:</strong>
                             {{ invoice.cancelled_at }}
                         </p>
                     {% endif %}
@@ -179,7 +180,7 @@
                 <hr>
 
                 <h5 class="mb-3">
-                    Invoice cancellation
+                    {% translate "Invoice cancellation" %}
                 </h5>
 
                 <form
@@ -199,7 +200,7 @@
                         for="payment_detail_invoice_cancel_comment"
                         class="form-label fw-bold"
                     >
-                        Cancellation comment
+                        {% translate "Cancellation comment" %}
                     </label>
 
                     <textarea
@@ -207,7 +208,7 @@
                         name="cancel_comment"
                         rows="3"
                         class="form-control mb-3"
-                        placeholder="Explain why the invoice is being cancelled"
+                        placeholder="{% translate 'Explain why the invoice is being cancelled' %}"
                         required
                     ></textarea>
 
@@ -215,7 +216,7 @@
                         type="submit"
                         class="btn btn-outline-danger"
                     >
-                        Cancel invoice
+                        {% translate "Cancel invoice" %}
                     </button>
                 </form>
             {% endif %}
@@ -226,7 +227,7 @@
                         href="{% url 'payments:manager_invoice_pdf' invoice.id %}"
                         class="btn btn-primary"
                     >
-                        Download invoice PDF
+                        {% translate "Download invoice PDF" %}
                     </a>
                 </div>
             {% endif %}
@@ -234,11 +235,11 @@
         {% else %}
             {% if payment.method == "invoice" %}
                 <p class="mb-0">
-                    Invoice has not been generated yet.
+                    {% translate "Invoice has not been generated yet." %}
                 </p>
             {% else %}
                 <p class="mb-0">
-                    Invoice is not required for this payment method.
+                    {% translate "Invoice is not required for this payment method." %}
                 </p>
             {% endif %}
         {% endif %}
@@ -248,7 +249,7 @@
 
 <div class="card mb-4">
     <div class="card-header">
-        Payment history
+        {% translate "Payment history" %}
     </div>
 
     <div class="card-body">
@@ -256,25 +257,25 @@
             <div class="mb-3">
                 <p class="mb-1">
                     <strong>
-                        {{ history_item.old_status|upper }}
+                        {{ history_item.get_old_status_display|upper }}
                         →
-                        {{ history_item.new_status|upper }}
+                        {{ history_item.get_new_status_display|upper }}
                     </strong>
                 </p>
 
                 <p class="mb-1">
-                    <strong>Changed by:</strong>
+                    <strong>{% translate "Changed by" %}:</strong>
 
                     {% if history_item.changed_by %}
                         {{ history_item.changed_by.username }}
                     {% else %}
-                        System
+                        {% translate "System" %}
                     {% endif %}
                 </p>
 
                 {% if history_item.comment %}
                     <p class="mb-1">
-                        <strong>Comment:</strong>
+                        <strong>{% translate "Comment" %}:</strong>
                         {{ history_item.comment }}
                     </p>
                 {% endif %}
@@ -289,7 +290,7 @@
             {% endif %}
         {% empty %}
             <p class="mb-0">
-                No payment history yet.
+                {% translate "No payment history yet." %}
             </p>
         {% endfor %}
     </div>
@@ -300,7 +301,7 @@
         href="{% url 'orders:manager_order_detail' payment.order_id %}?next={{ request.get_full_path|urlencode }}"
         class="btn btn-outline-primary"
     >
-        Open order
+        {% translate "Open order" %}
     </a>
 {% endif %}
 

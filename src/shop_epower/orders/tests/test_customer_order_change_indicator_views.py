@@ -1,6 +1,6 @@
 from urllib.parse import urlencode
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.html import escape
 
@@ -48,6 +48,7 @@ class TestsCustomerOrderChangeIndicatorViews(TestCase):
 
     # У клиента два заказа; изменялся только другой.
     # Просматриваемый заказ получает признак False.
+    @override_settings(LANGUAGE_CODE="en")
     def test_other_order_changes_do_not_mark_unchanged_order(self):
         other_order = create_test_order(
             user=self.user,
@@ -73,6 +74,7 @@ class TestsCustomerOrderChangeIndicatorViews(TestCase):
 
     # Клиент видит отметку об изменении перед информацией заказа.
     # Внутренняя причина изменения в страницу не попадает.
+    @override_settings(LANGUAGE_CODE="en")
     def test_order_detail_displays_change_notice_without_private_reason(self):
         change = create_test_order_item_change(
             order=self.order,
@@ -135,6 +137,7 @@ class TestsCustomerOrderChangeIndicatorViews(TestCase):
 
     # Отметка находится рядом со статусом изменённого заказа.
     # Соседний заказ остаётся без отметки; причина скрыта.
+    @override_settings(LANGUAGE_CODE="en")
     def test_order_list_displays_badge_only_for_changed_order(self):
         unchanged_order = create_test_order(
             user=self.user,
@@ -171,6 +174,7 @@ class TestsCustomerOrderChangeIndicatorViews(TestCase):
 
     # Изменённый заказ другого клиента отсутствует в My Orders.
     # Прямое открытие его карточки возвращает 404.
+    @override_settings(LANGUAGE_CODE="en")
     def test_client_cannot_view_another_customers_changed_order(self):
         other_user = create_test_user()
         other_account = create_personal_customer_account(user=other_user)
@@ -208,6 +212,7 @@ class TestsCustomerOrderChangeIndicatorViews(TestCase):
     # Несколько изменений не дублируют заказ в списке.
     # Отметка работает на второй странице выбранного статуса.
     # Открытие заказа и возврат сохраняют фильтр и страницу.
+    @override_settings(LANGUAGE_CODE="en")
     def test_changed_order_keeps_filter_and_page_when_opened_from_list(self):
         for _ in range(20):
             create_test_order(

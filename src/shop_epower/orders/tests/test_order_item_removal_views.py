@@ -1,7 +1,7 @@
 from decimal import Decimal
 from urllib.parse import urlencode
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.html import escape
 
@@ -80,6 +80,7 @@ class TestsManagerOrderItemRemovalViews(TestCase):
     # Прямое открытие адреса удаления возвращает в заказ.
     # Параметры исходного списка сохраняются.
     # Обе строки, сумма заказа и история остаются прежними.
+    @override_settings(LANGUAGE_CODE="en")
     def test_removal_get_redirects_to_order_without_changing_data(self):
         self.client.force_login(self.manager)
 
@@ -120,6 +121,7 @@ class TestsManagerOrderItemRemovalViews(TestCase):
     # Страница заказа содержит встроенную форму удаления выбранной строки.
     # Причина обязательна, подтверждение отправляется через POST.
     # На странице присутствуют CSRF-токен и поле возврата next.
+    @override_settings(LANGUAGE_CODE="en")
     def test_removal_form_requires_reason_and_uses_post(self):
         self.client.force_login(self.manager)
 
@@ -221,6 +223,7 @@ class TestsManagerOrderItemRemovalViews(TestCase):
     # После первого удаления оставшуюся строку удалить нельзя.
     # Отказ показывается в раскрытой форме внутри заказа.
     # Причина, параметры списка и состояние заказа сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_cannot_remove_last_remaining_item(self):
         self.client.force_login(self.manager)
 
@@ -299,6 +302,7 @@ class TestsManagerOrderItemRemovalViews(TestCase):
     # Для каждой строки доступна свёрнутая форма удаления.
     # Кнопки раскрывают формы соответствующих позиций.
     # Каждая форма отправляется своему обработчику удаления.
+    @override_settings(LANGUAGE_CODE="en")
     def test_order_detail_has_collapsed_removal_forms_for_each_item(self):
         self.client.force_login(self.manager)
 
@@ -362,6 +366,7 @@ class TestsManagerOrderItemRemovalViews(TestCase):
     # При действующем Invoice кнопки удаления видны у обеих строк.
     # Каждая кнопка раскрывает пояснение под соответствующей позицией.
     # Формы удаления недоступны, счёт остаётся действующим.
+    @override_settings(LANGUAGE_CODE="en")
     def test_issued_invoice_shows_removal_actions_with_explanation(self):
         invoice = create_test_invoice(
             order=self.order,

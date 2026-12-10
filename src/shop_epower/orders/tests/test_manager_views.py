@@ -1,7 +1,7 @@
 from decimal import Decimal
 from urllib.parse import urlencode
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.html import escape
 
@@ -151,6 +151,7 @@ class TestsManagerOrderViews(TestCase):
     # Проверяем manager detail page:
     # для заказа в статусе PROCESSING
     # отображаются кнопки Complete order и Cancel order.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_detail_page_shows_cancel_button_for_processing_order(self):
         self.client.force_login(
             self.manager,
@@ -170,6 +171,7 @@ class TestsManagerOrderViews(TestCase):
     # Проверяем manager frontend workflow:
     # менеджер может отменить заказ
     # в статусе PROCESSING через frontend form.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_can_cancel_processing_order_from_frontend(self):
         self.client.force_login(
             self.manager,
@@ -208,6 +210,7 @@ class TestsManagerOrderViews(TestCase):
     # Проверяем отображение cancellation info:
     # после отмены заказа manager detail page
     # показывает причину и комментарий отмены.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_detail_page_shows_cancellation_info(self):
         self.order.status = OrderStatus.CANCELLED
         self.order.cancellation_reason = "delivery_cost"
@@ -237,6 +240,7 @@ class TestsManagerOrderViews(TestCase):
 
     # Проверяем delivery display:
     # manager order detail page показывает delivery информацию.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_order_detail_page_shows_delivery_info(self):
         self.client.force_login(
             self.manager,
@@ -354,6 +358,7 @@ class TestsManagerOrderViews(TestCase):
     # Проверяем список менеджера при нескольких платежах одного заказа:
     # заказ отображается один раз, а счётчик ожидающих счетов
     # считает заказы, а не отдельные платежи.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_order_list_counts_order_with_multiple_payments_once(self):
         create_test_payment(
             order=self.order,
@@ -380,6 +385,7 @@ class TestsManagerOrderViews(TestCase):
     # Проверяем отображение заказа с несколькими платежами:
     # список показывает способ оплаты и выпущенный счёт,
     # а заказ больше не считается ожидающим выставления счёта.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_order_list_shows_invoice_with_multiple_payments(self):
         self.payment.amount = Decimal("40.00")
         self.payment.save(update_fields=["amount"])
@@ -413,6 +419,7 @@ class TestsManagerOrderViews(TestCase):
     # Проверяем карточку заказа менеджера:
     # оба платежа одного заказа отображаются отдельно,
     # со своими идентификаторами и суммами.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_order_detail_shows_all_payments(self):
         self.payment.amount = Decimal("40.00")
         self.payment.save(update_fields=["amount"])
@@ -447,6 +454,7 @@ class TestsManagerOrderViews(TestCase):
     # Проверяем счёт в карточке заказа менеджера:
     # при двух платежах отображается счёт на полную стоимость заказа,
     # уведомление о его выпуске и ссылка на PDF.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_order_detail_shows_invoice_with_multiple_payments(self):
         self.payment.amount = Decimal("40.00")
         self.payment.save(update_fields=["amount"])
@@ -488,6 +496,7 @@ class TestsManagerOrderViews(TestCase):
 
     # После перевыпуска карточка менеджера показывает действующий Invoice.
     # Аннулированный документ сохраняется, а Payment для показа не требуется.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_order_detail_shows_current_invoice_after_reissue(self):
         account = create_personal_customer_account(
             user=self.client_user,
@@ -528,6 +537,7 @@ class TestsManagerOrderViews(TestCase):
 
     # После аннулирования Invoice заказ снова ожидает выставления счёта.
     # Сохранённый в истории документ не должен считаться действующим.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_order_list_waits_for_invoice_after_cancellation(self):
         self.order.payment_method = PaymentMethod.INVOICE
         self.order.save(update_fields=["payment_method"])
@@ -553,6 +563,7 @@ class TestsManagerOrderViews(TestCase):
 
     # Выбранный способ оплаты отображается ещё до поступления денег.
     # Заказ без Payment должен показывать By invoice и ожидание счёта.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_order_list_shows_invoice_method_without_payments(self):
         account = create_personal_customer_account(
             user=self.client_user,
@@ -582,6 +593,7 @@ class TestsManagerOrderViews(TestCase):
     # Подтверждение полной отгрузки находится в диалоге страницы заказа.
     # Кнопка открывает диалог; прежний браузерный confirm больше не используется.
     # Предупреждение о необратимости отгрузки сохраняется.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_detail_requires_shipment_confirmation(self):
         self.client.force_login(self.manager)
 
@@ -703,6 +715,7 @@ class TestsManagerOrderViews(TestCase):
 
     # Страница заказа получает денежную сводку в контексте:
     # поступило 150, назначено 90, долг — 10, доступно — 60.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_order_detail_contains_financial_summary(self):
         self._prepare_partially_paid_shipped_order()
         self.client.force_login(self.manager)
@@ -726,6 +739,7 @@ class TestsManagerOrderViews(TestCase):
 
     # Денежная сводка видна перед кнопками работы с деньгами.
     # Каждая сумма отображается со своей подписью и валютой.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_order_detail_displays_financial_summary_before_actions(self):
         self._prepare_partially_paid_shipped_order()
         self.client.force_login(self.manager)
@@ -762,6 +776,7 @@ class TestsManagerOrderViews(TestCase):
 
     # История поступлений изначально свёрнута.
     # Денежные действия остаются перед раскрываемым списком.
+    @override_settings(LANGUAGE_CODE="en")
     def test_receipt_history_is_collapsed_by_default(self):
         self.client.force_login(self.manager)
 
@@ -802,6 +817,7 @@ class TestsManagerOrderViews(TestCase):
 
     # История назначений изначально свёрнута.
     # Существующее назначение остаётся в раскрываемом списке.
+    @override_settings(LANGUAGE_CODE="en")
     def test_assignment_history_is_collapsed_by_default(self):
         self._prepare_partially_paid_shipped_order()
         assignment = self.order.fund_assignments.get()
@@ -915,6 +931,7 @@ class TestsManagerOrderViews(TestCase):
 
     # После перехода на другую страницу история поступлений раскрыта.
     # Истории назначений и Invoice самостоятельно не раскрываются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_receipt_history_stays_expanded_on_page_change(self):
         self._create_receipts(20)
         self.client.force_login(self.manager)
@@ -962,6 +979,7 @@ class TestsManagerOrderViews(TestCase):
 
     # Ссылка на платёж со второй страницы истории сохраняет
     # адрес заказа, страницы историй и исходный список заказов.
+    @override_settings(LANGUAGE_CODE="en")
     def test_receipt_history_links_to_payment_with_order_context(self):
         self._create_receipts(20)
         self.client.force_login(self.manager)
@@ -1073,6 +1091,7 @@ class TestsManagerOrderViews(TestCase):
 
     # История поступлений заказа показывает автора регистрации.
     # Просматривающий менеджер может отличаться от автора.
+    @override_settings(LANGUAGE_CODE="en")
     def test_receipt_history_shows_original_receipt_author(self):
         self._create_receipts(1)
 

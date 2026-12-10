@@ -1,4 +1,4 @@
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from shop_epower.catalog.tests.helpers import (
@@ -10,6 +10,7 @@ from shop_epower.suppliers.tests.helpers import (
 )
 
 
+@override_settings(LANGUAGE_CODE="en")
 class TestsProductListInventory(TestCase):
 
     # Проверяем, что карточка товара в каталоге

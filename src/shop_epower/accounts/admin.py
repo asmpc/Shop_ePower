@@ -1,7 +1,8 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
+from django.utils.translation import gettext_lazy as _
 
-from .models import (
+from shop_epower.accounts.models import (
     LegalProfile,
     PriceCategory,
     User,
@@ -33,7 +34,7 @@ class LegalProfileInline(admin.StackedInline):
 
     fieldsets = (
         (
-            'Юридическое лицо',
+            _('Legal entity'),
             {
                 'fields': (
                     'is_legal_entity',
@@ -84,7 +85,7 @@ class CustomUserAdmin(UserAdmin):
     fieldsets = (
 
         (
-            'Authentication',
+            _('Authentication'),
             {
                 'fields': (
                     'email',
@@ -95,7 +96,7 @@ class CustomUserAdmin(UserAdmin):
         ),
 
         (
-            'Roles & Permissions',
+            _('Roles & Permissions'),
             {
                 'fields': (
                     'role',
@@ -110,7 +111,7 @@ class CustomUserAdmin(UserAdmin):
         ),
 
         (
-            'Important dates',
+            _('Important dates'),
             {
                 'fields': (
                     'last_login',

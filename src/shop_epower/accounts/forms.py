@@ -5,6 +5,7 @@ from django.contrib.auth.forms import (
     AuthenticationForm,
     UserCreationForm,
 )
+from django.utils.translation import gettext_lazy as _
 
 from shop_epower.accounts.models import LegalProfile, User
 
@@ -12,7 +13,7 @@ from shop_epower.accounts.models import LegalProfile, User
 class LoginForm(AuthenticationForm):
 
     username = forms.EmailField(
-        label='Email'
+        label=_("Email"),
     )
 
 
@@ -29,6 +30,10 @@ class RegisterForm(UserCreationForm):
             'password2',
         )
 
+        labels = {
+            "email": _("Email"),
+        }
+
 
 
 class UserProfileForm(forms.ModelForm):
@@ -42,6 +47,11 @@ class UserProfileForm(forms.ModelForm):
             'email',
             'phone',
         )
+
+        labels = {
+            "email": _("Email"),
+            "phone": _("Phone"),
+        }
 
         widgets = {
             'username': forms.TextInput(
@@ -117,7 +127,7 @@ class LegalProfileForm(forms.ModelForm):
                 if not cleaned_data.get(field):
                     self.add_error(
                         field,
-                        'This field is required for legal entity / sole proprietor.'
+                        _('This field is required for legal entity / sole proprietor.')
                     )
 
         return cleaned_data

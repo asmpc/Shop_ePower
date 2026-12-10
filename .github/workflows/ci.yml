@@ -80,6 +80,15 @@ jobs:
       - name: Install dependencies
         run: poetry install --no-root
 
+      - name: Install gettext
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gettext
+
+      - name: Compile translations
+        working-directory: src
+        run: poetry run django-admin compilemessages -l ru
+
       - name: Run Django system checks
         run: poetry run python src/manage.py check
 

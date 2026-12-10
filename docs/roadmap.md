@@ -98,6 +98,22 @@ Django checks, and migration-state check passed at phase closure.
 
 # Current Phase
 
+## PHASE 24 --- RU/ENG Website Localization
+
+Phase closed on 2026-12-10: customer/staff sections,
+forms, messages, histories, admin labels, PDFs and emails support RU/ENG.
+Russian is the default and explicit selection persists. Customer email uses
+checkout language; staff notifications use Russian. Full regression passed:
+1239 tests in 1645.142 seconds. Ruff and migration consistency passed;
+PDFs were visually reviewed. Eight migrations change display metadata only.
+Manual acceptance is confirmed and final layout corrections are checked.
+The user rechecked and accepted the final layout. Changes are saved in the phase commit.
+[Results and commands](phase-24-ru-en-localization.md#localization-next-session) ·
+[Brief notes](localization-notes.md).
+1C remains PHASE 25 pending database access; the test pilot remains PHASE 26.
+
+# Completed PHASE 23 — Verification History
+
 ## PHASE 23 --- Order Funds & Full-Shipment Settlement
 
 Current work order (2026-12-03): [nine steps and checkpoints](phase-23-deposits-and-order-settlement.md#current-work-order).
@@ -291,18 +307,18 @@ Project-wide Ruff, `makemigrations --check --dry-run` (No changes detected)
 and `git diff --check` passed; only LF/CRLF warnings remain.
 
 PHASE 23 implementation and acceptance checks are complete; the result is
-prepared for the final checkpoint commit. The full run includes eight financial/
+committed and published as `9497e98`. The full run includes eight financial/
 invoice concurrency tests, the invoice issuance race fix and two direct
 order/account navigation tests. The main manual money workflow and its repeated
 current-database reconciliation both passed with Issues: 0.
 See [the verified phase result](phase-23-deposits-and-order-settlement.md#phase-23-final-checkpoint).
 
 By user decision on 2026-12-03, 1C work, including contract preparation, moves to
-PHASE 24 until the existing database becomes accessible. The initial scope is
+PHASE 25 until the existing database becomes accessible. The initial scope is
 **1C → Shop_ePower: in-stock products and their prices**. Configuration/release,
 price types and meaning, availability data and transport will be clarified then.
 
-Status: implementation and acceptance checks complete; final commit/publication remain.
+Status: complete and published as `9497e98`; RU/ENG localization is next.
 
 Completed first step (2026-10-13): new orders record their owner's matching
 personal or legal customer account. Checkout rejects a missing account.
@@ -569,10 +585,10 @@ Legacy-payment cleanup is implemented. Final full regression passed on 2026-12-0
 1214 tests in 1284.832 seconds, project-wide Ruff, migration consistency and
 whitespace checks. The agreed 8 concurrency scenarios, invoice issuance fix,
 direct order/account navigation, manual money workflow and reconciliation are
-included in the verified result. Final commit and publication remain.
-The 1C product/price-import contract is deferred to PHASE 24 until access is available.
+included in the verified result, committed and published as `9497e98`.
+The 1C product/price-import contract is deferred to PHASE 25 until access is available.
 Application changes/checks remain user-run; diagrams change when model links do.
-PHASE 23 implementation and acceptance checks are complete; the final checkpoint is ready to commit.
+PHASE 23 implementation and acceptance checks are complete; the final checkpoint is published.
 See the [model diagrams and settlement example](phase-23-deposits-and-order-settlement.md#order-funds-models)
 and the [English README model map](README.en.md#order-funds-models).
 Existing debt allocation cannot be reused before an order has debt. Source
@@ -589,7 +605,18 @@ See [the PHASE 23 design draft](phase-23-deposits-and-order-settlement.md).
 
 # Priority Path to the Online Test Pilot
 
-## PHASE 24 --- Minimal 1C Integration
+## PHASE 24 --- RU/ENG Website Localization
+
+Russian by default, persistent RU/ENG selection, complete customer/staff UI,
+forms, messages, statuses, confirmations and histories. Audit PDFs/emails and
+Cyrillic rendering; build catalogs in development/Docker/CI. Preserve navigation,
+financial behavior and technical identifiers. Use compact section checks and
+full regression. All 1239 tests passed on 2026-12-10; manual acceptance and final
+layout corrections are confirmed. The phase closed on 2026-12-10.
+See the [plan and acceptance criteria](phase-24-ru-en-localization.md).
+This priority replaces the previous numbering of future phases 24/25.
+
+## PHASE 25 --- Minimal 1C Integration
 
 Deferred by user decision on 2026-12-03 until the existing 1C database
 becomes accessible. Contract preparation starts this phase.
@@ -603,7 +630,7 @@ becomes accessible. Contract preparation starts this phase.
   preserve existing order-item and invoice snapshots;
 - order, shipment and money exchange is outside the initial scope.
 
-## PHASE 25 --- Controlled Online Pilot
+## PHASE 26 --- Controlled Online Pilot
 
 - deploy a clearly labelled test environment reachable over the internet;
 - allow demonstration and testing without real sales or live payments;
@@ -618,7 +645,7 @@ becomes accessible. Contract preparation starts this phase.
 The following work remains in the roadmap but is not a prerequisite for
 the test pilot. Its order and phase numbers will be decided from pilot
 feedback and real business needs. Safety requirements for the pilot itself
-remain in PHASE 25 and are not deferred.
+remain in PHASE 26 and are not deferred.
 
 ## Business Capabilities
 
@@ -647,8 +674,7 @@ remain in PHASE 25 and are not deferred.
 -   performance work and Redis caching when measurements justify it;
 -   WebSockets and real-time features;
 -   invoice revisions;
--   expanded 1C and supplier integrations beyond the minimal exchange;
--   internationalization.
+-   expanded 1C and supplier integrations beyond the minimal exchange.
 
 ------------------------------------------------------------------------
 

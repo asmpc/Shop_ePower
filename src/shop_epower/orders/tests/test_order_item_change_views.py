@@ -1,7 +1,7 @@
 from decimal import Decimal
 from urllib.parse import urlencode
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.html import escape
 
@@ -57,6 +57,7 @@ class TestsManagerOrderItemChangeViews(TestCase):
 
     # История изменений изначально свёрнута.
     # Внутри доступны сохранённое название товара, причина и автор.
+    @override_settings(LANGUAGE_CODE="en")
     def test_item_change_history_is_collapsed_by_default(self):
         self.client.force_login(self.manager)
 
@@ -103,6 +104,7 @@ class TestsManagerOrderItemChangeViews(TestCase):
     # История показывает по 20 изменений на странице.
     # Переходы сохраняют фильтр исходного списка заказов,
     # а сама история после перехода остаётся раскрытой.
+    @override_settings(LANGUAGE_CODE="en")
     def test_item_change_history_pagination_preserves_list_context(self):
         for number in range(20):
             create_test_order_item_change(
@@ -173,6 +175,7 @@ class TestsManagerOrderItemChangeViews(TestCase):
 
     # Администратор видит историю заказа.
     # Автор записи — менеджер, который выполнил изменение.
+    @override_settings(LANGUAGE_CODE="en")
     def test_admin_sees_history_with_original_author(self):
         admin = create_test_admin()
         self.client.force_login(admin)
@@ -203,6 +206,7 @@ class TestsManagerOrderItemChangeViews(TestCase):
 
     # Клиенту запрещён доступ к странице сотрудника.
     # В собственном заказе внутренняя история и причины не отображаются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_client_cannot_view_internal_item_change_history(self):
         self.client.force_login(self.user)
 

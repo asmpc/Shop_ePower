@@ -9,6 +9,7 @@ from django.db.models import Exists, OuterRef
 from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
+from django.utils.translation import gettext
 from django.views import View
 from django.views.generic import DetailView, ListView
 
@@ -80,7 +81,7 @@ class ManagerOrderListView(
         user = self.request.user
 
         if user.role not in ["manager", "admin"]:
-            raise PermissionDenied("Manager or admin access required.")
+            raise PermissionDenied(gettext("Manager or admin access required."))
 
 
         issued_invoices = Invoice.objects.filter(
@@ -460,7 +461,7 @@ class ManagerOrderDetailView(
         user = self.request.user
 
         if user.role not in ["manager", "admin"]:
-            raise PermissionDenied("Manager or admin access required.")
+            raise PermissionDenied(gettext("Manager or admin access required."))
 
         return (
             Order.objects
@@ -500,7 +501,7 @@ class ManagerOrderFundAssignmentView(
             "admin",
         ]:
             raise PermissionDenied(
-                "Manager or admin access required."
+                gettext("Manager or admin access required.")
             )
 
         return (
@@ -556,7 +557,7 @@ class ManagerOrderFundAssignmentView(
             else:
                 messages.success(
                     request,
-                    "Funds assigned to the order.",
+                    gettext("Funds assigned to the order."),
                 )
 
                 return redirect_to_manager_order_detail(
@@ -597,7 +598,7 @@ class ManagerOrderFundAssignmentCancelView(
             "admin",
         ]:
             raise PermissionDenied(
-                "Manager or admin access required."
+                gettext("Manager or admin access required.")
             )
 
         return (
@@ -654,7 +655,7 @@ class ManagerOrderFundAssignmentCancelView(
             else:
                 messages.success(
                     request,
-                    "Fund assignment cancelled.",
+                    gettext("Fund assignment cancelled."),
                 )
                 return redirect_to_manager_order_detail(
                     request=request,
@@ -674,7 +675,7 @@ class ManagerOrderStatusUpdateView(
 
         if request.user.role not in ["manager", "admin"]:
             raise PermissionDenied(
-                "Manager or admin access required."
+                gettext("Manager or admin access required.")
             )
 
         order = get_object_or_404(
@@ -705,13 +706,13 @@ class ManagerOrderStatusUpdateView(
 
             messages.success(
                 request,
-                "Order status updated successfully.",
+                gettext("Order status updated successfully."),
             )
 
         except ValidationError as error:
             messages.error(
                 request,
-                error.message,
+                " ".join(error.messages),
             )
 
         return redirect_to_manager_order_detail(
@@ -783,13 +784,13 @@ class ManagerOrderDeliveryUpdateView(
 
             messages.success(
                 request,
-                "Delivery information updated successfully.",
+                gettext("Delivery information updated successfully."),
             )
 
         except ValidationError as error:
             messages.error(
                 request,
-                error.message,
+                " ".join(error.messages),
             )
 
         return redirect_to_manager_order_detail(
@@ -806,7 +807,7 @@ class ManagerUnpaidOrderListView(LoginRequiredMixin, ListView):
     def get_queryset(self):
         if self.request.user.role not in ("manager", "admin"):
             raise PermissionDenied(
-                "Manager or admin access required."
+                gettext("Manager or admin access required.")
             )
 
         return get_unpaid_order_shipments_for_staff(
@@ -878,7 +879,7 @@ class ManagerOrderItemAddView(ManagerOrderDetailView):
 
         if action != "confirm":
             return HttpResponseBadRequest(
-                "Unsupported addition action."
+                gettext("Unsupported addition action.")
             )
 
         formset = OrderItemAdditionFormSet(
@@ -920,11 +921,12 @@ class ManagerOrderItemAddView(ManagerOrderDetailView):
                     reason=reason_form.cleaned_data["reason"],
                 )
             except ValidationError as exc:
-                reason_form.add_error(None, exc)
+                for message in exc.messages:
+                    reason_form.add_error(None, message)
             else:
                 messages.success(
                     request,
-                    "Order items added.",
+                    gettext("Order items added."),
                 )
 
                 next_url = get_safe_manager_order_return_url(
@@ -1046,12 +1048,12 @@ class ManagerOrderItemAddView(ManagerOrderDetailView):
             index = int(request.POST.get("remove_item"))
         except (TypeError, ValueError):
             return HttpResponseBadRequest(
-                "Invalid item selected."
+                gettext("Invalid item selected.")
             )
 
         if not 0 <= index < formset.total_form_count():
             return HttpResponseBadRequest(
-                "Invalid item selected."
+                gettext("Invalid item selected.")
             )
 
         formset_data = request.POST.copy()
@@ -1072,7 +1074,7 @@ class ManagerOrderItemQuantityReduceView(
     def get_queryset(self):
         if self.request.user.role not in ["manager", "admin"]:
             raise PermissionDenied(
-                "Manager or admin access required."
+                gettext("Manager or admin access required.")
             )
 
         return (
@@ -1112,11 +1114,12 @@ class ManagerOrderItemQuantityReduceView(
                     reason=form.cleaned_data["reason"],
                 )
             except ValidationError as exc:
-                form.add_error(None, exc)
+                for message in exc.messages:
+                    form.add_error(None, message)
             else:
                 messages.success(
                     request,
-                    "Order item quantity reduced.",
+                    gettext("Order item quantity reduced."),
                 )
                 return redirect_to_manager_order_detail(
                     request=request,
@@ -1150,7 +1153,7 @@ class ManagerOrderItemRemoveView(
     def get_queryset(self):
         if self.request.user.role not in ["manager", "admin"]:
             raise PermissionDenied(
-                "Manager or admin access required."
+                gettext("Manager or admin access required.")
             )
 
         return (
@@ -1189,11 +1192,12 @@ class ManagerOrderItemRemoveView(
                     reason=form.cleaned_data["reason"],
                 )
             except ValidationError as exc:
-                form.add_error(None, exc)
+                for message in exc.messages:
+                    form.add_error(None, message)
             else:
                 messages.success(
                     request,
-                    "Order item removed.",
+                    gettext("Order item removed."),
                 )
                 return redirect_to_manager_order_detail(
                     request=request,

@@ -1,7 +1,9 @@
 from decimal import Decimal
 from urllib.parse import urlencode
 
-from django.test import TestCase
+from django.conf import settings
+from django.contrib.messages import get_messages
+from django.test import Client, TestCase
 from django.urls import reverse
 
 from shop_epower.accounts.tests.helpers import (
@@ -45,7 +47,7 @@ class TestsCheckoutViews(TestCase):
             name="Checkout View Supplier",
         )
 
-        create_test_supplier_product(
+        self.supplier_product = create_test_supplier_product(
             supplier=self.supplier,
             product=self.product,
             supplier_article="SUP-CHECKOUT-VIEW-001",
@@ -94,6 +96,48 @@ class TestsCheckoutViews(TestCase):
             order.payment_method,
             PaymentMethod.INVOICE,
         )
+
+        # Один созданный заказ показывается на обоих языках.
+        success_url = reverse(
+            "orders:success",
+            kwargs={"order_id": order.pk},
+        )
+
+        for language, index in (("ru", 1), ("en", 0)):
+            with self.subTest(language=language):
+                self.client.cookies[
+                    settings.LANGUAGE_COOKIE_NAME
+                ] = language
+
+                success_response = self.client.get(success_url)
+
+                self.assertEqual(success_response.status_code, 200)
+
+                title = ("Order created", "Заказ создан")[index]
+                self.assertContains(
+                    success_response,
+                    f"<title>{title}</title>",
+                    html=True,
+                )
+                self.assertContains(
+                    success_response,
+                    f"<h1>{title}</h1>",
+                    html=True,
+                )
+
+                message = (
+                    f"Your order #{order.pk} has been created successfully.",
+                    f"Ваш заказ №{order.pk} успешно создан.",
+                )[index]
+                self.assertContains(
+                    success_response,
+                    f"<p>{message}</p>",
+                    html=True,
+                )
+                self.assertContains(
+                    success_response,
+                    ("Back to cart", "Вернуться в корзину")[index],
+                )
 
     # Проверяем оформление с выбором оплаты в офисе:
     # способ сохраняется в заказе, но деньги ещё не получены,
@@ -241,3 +285,127 @@ class TestsCheckoutViews(TestCase):
             expected_url,
             fetch_redirect_response=False,
         )
+
+    def test_checkout_rejections_are_translated(self):
+        # Каждый отказ сохраняет корзину, её цену и остатки.
+        cases = (
+            (
+                "profile",
+                "pickup",
+                PaymentMethod.ON_RECEIPT,
+                (
+                    "Complete your profile before placing an order.",
+                    "Заполните профиль перед оформлением заказа.",
+                ),
+            ),
+            (
+                "online",
+                "pickup",
+                PaymentMethod.ONLINE,
+                (
+                    "Online payment integration is currently under approval. "
+                    "At the moment you can pay by invoice or on receipt.",
+                    "Подключение онлайн-оплаты находится на согласовании. "
+                    "Сейчас вы можете оплатить по счёту или при получении.",
+                ),
+            ),
+            (
+                "payment_delivery",
+                "shipping",
+                PaymentMethod.ON_RECEIPT,
+                (
+                    "Payment on receipt is allowed only for pickup.",
+                    "Оплата при получении доступна только при самовывозе.",
+                ),
+            ),
+            (
+                "account",
+                "pickup",
+                PaymentMethod.INVOICE,
+                (
+                    "Personal customer account is required to place an order.",
+                    "Для оформления заказа необходим личный счёт клиента.",
+                ),
+            ),
+            (
+                "stock",
+                "pickup",
+                PaymentMethod.ON_RECEIPT,
+                (
+                    f"Not enough stock for product: {self.product.name}",
+                    f"Недостаточно доступного товара: {self.product.name}",
+                ),
+            ),
+        )
+
+        first_name = self.user.first_name
+        initial_stock = self.supplier_product.stock_quantity
+        cart_url = reverse("cart-detail")
+        profile_url = (
+            f"{reverse('accounts:profile_edit')}?"
+            f"{urlencode({'next': cart_url})}"
+        )
+
+        for scenario, delivery, payment, expected in cases:
+            self.user.first_name = "" if scenario == "profile" else first_name
+            self.user.save(update_fields=["first_name"])
+
+            expected_stock = initial_stock
+
+            # Счёт создаём после проверки его отсутствия:
+            # теперь оформление должно остановиться на нехватке товара.
+            if scenario == "stock":
+                create_personal_customer_account(user=self.user)
+                self.supplier_product.stock_quantity = 0
+                self.supplier_product.save(update_fields=["stock_quantity"])
+                expected_stock = 0
+
+            for language, index in (("ru", 1), ("en", 0)):
+                with self.subTest(scenario=scenario, language=language):
+                    client = Client()
+                    client.force_login(self.user)
+                    client.cookies[
+                        settings.LANGUAGE_COOKIE_NAME
+                    ] = language
+
+                    response = client.post(
+                        reverse("orders:checkout"),
+                        {
+                            "delivery_method": delivery,
+                            "payment_method": payment,
+                        },
+                    )
+
+                    target_url = (
+                        profile_url if scenario == "profile" else cart_url
+                    )
+                    self.assertRedirects(
+                        response,
+                        target_url,
+                        fetch_redirect_response=False,
+                    )
+                    self.assertEqual(
+                        [
+                            str(message)
+                            for message in get_messages(response.wsgi_request)
+                        ],
+                        [expected[index]],
+                    )
+
+                    self.assertFalse(Order.objects.exists())
+                    self.assertFalse(Payment.objects.exists())
+                    self.assertFalse(Invoice.objects.exists())
+
+                    self.cart.refresh_from_db()
+                    self.supplier_product.refresh_from_db()
+
+                    self.assertTrue(self.cart.is_active)
+                    self.assertEqual(
+                        self.supplier_product.stock_quantity,
+                        expected_stock,
+                    )
+
+                    item = self.cart.items.get()
+                    self.assertEqual(item.quantity, 1)
+                    self.assertEqual(item.price_snapshot, Decimal("100.00"))
+                    self.assertEqual(item.currency_snapshot, "BYN")

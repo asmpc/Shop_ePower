@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from shop_epower.accounts.tests.helpers import create_test_user
@@ -17,6 +17,7 @@ from shop_epower.payments.tests.helpers import (
 class TestsCustomerOrderDetailViews(TestCase):
     # Проверяем показ нескольких платежей в карточке заказа:
     # клиент видит каждый платёж со своим номером и суммой.
+    @override_settings(LANGUAGE_CODE="en")
     def test_customer_order_detail_shows_all_payments(self):
         user = create_test_user()
         account = create_personal_customer_account(user=user)
@@ -85,6 +86,7 @@ class TestsCustomerOrderDetailViews(TestCase):
     # действующим документом становится новый Invoice,
     # аннулированный остаётся в истории.
     # Наличие платежа для отображения счёта не требуется.
+    @override_settings(LANGUAGE_CODE="en")
     def test_order_detail_shows_current_invoice_after_reissue(self):
         user = create_test_user()
         account = create_personal_customer_account(user=user)

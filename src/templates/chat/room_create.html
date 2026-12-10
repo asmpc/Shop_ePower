@@ -1,14 +1,15 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
-<h1>New chat room</h1>
+<h1>{% translate "New chat room" %}</h1>
 
 <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
 
     <button type="submit">
-        Create chat
+        {% translate "Create chat" %}
     </button>
 </form>
 {% endblock %}

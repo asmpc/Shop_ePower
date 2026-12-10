@@ -1,7 +1,7 @@
 from decimal import Decimal
 from urllib.parse import urlencode
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.html import escape
 
@@ -120,6 +120,7 @@ class TestsManagerOrderItemQuantityViews(TestCase):
     # Страница заказа содержит встроенную форму выбранной позиции.
     # Для семи единиц допустимо новое количество от 1 до 6.
     # Причина обязательна, поля и CSRF-токен присутствуют на странице.
+    @override_settings(LANGUAGE_CODE="en")
     def test_quantity_form_contains_required_fields_and_limits(self):
         self.client.force_login(self.manager)
 
@@ -220,6 +221,7 @@ class TestsManagerOrderItemQuantityViews(TestCase):
     # Без причины изменение отклоняется на странице заказа.
     # Форма остаётся раскрытой с введённым количеством и ошибкой.
     # Фильтр списка и все данные заказа сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_blank_reason_preserves_form_and_does_not_change_order(self):
         self.client.force_login(self.manager)
 
@@ -284,6 +286,7 @@ class TestsManagerOrderItemQuantityViews(TestCase):
     # Действующий Invoice запрещает изменение состава заказа.
     # Ошибка сервиса отображается в форме, введённые данные сохраняются.
     # Заказ, счёт, резервы и остатки остаются прежними.
+    @override_settings(LANGUAGE_CODE="en")
     def test_issued_invoice_blocks_change_and_preserves_form_data(self):
         invoice = create_test_invoice(
             order=self.order,
@@ -466,6 +469,7 @@ class TestsManagerOrderItemQuantityViews(TestCase):
     # Недопустимое количество отклоняется проверкой формы.
     # Введённые данные и сообщение об ошибке сохраняются на странице.
     # Заказ, резервы и остатки не изменяются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_invalid_quantity_does_not_change_order(self):
         self.client.force_login(self.manager)
         reason = "Quantity change agreed with the customer."
@@ -571,6 +575,7 @@ class TestsManagerOrderItemQuantityViews(TestCase):
     # При действующем Invoice кнопка уменьшения количества остаётся видимой.
     # Она раскрывает пояснение о необходимости сначала аннулировать счёт.
     # Форма изменения количества недоступна, Invoice остаётся действующим.
+    @override_settings(LANGUAGE_CODE="en")
     def test_issued_invoice_shows_quantity_action_with_explanation(self):
         invoice = create_test_invoice(
             order=self.order,

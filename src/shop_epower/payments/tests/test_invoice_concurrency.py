@@ -4,7 +4,7 @@ from threading import Barrier
 
 from django.core.exceptions import ValidationError
 from django.db import close_old_connections, connections
-from django.test import TransactionTestCase
+from django.test import TransactionTestCase, override_settings
 
 from shop_epower.accounts.tests.helpers import create_test_user
 from shop_epower.catalog.tests.helpers import create_test_product
@@ -16,6 +16,7 @@ from shop_epower.payments.services import create_invoice_for_order
 from shop_epower.payments.tests.helpers import create_test_company_settings
 
 
+@override_settings(LANGUAGE_CODE="en")
 class TestsInvoiceConcurrency(TransactionTestCase):
     def setUp(self):
         self.user = create_test_user()

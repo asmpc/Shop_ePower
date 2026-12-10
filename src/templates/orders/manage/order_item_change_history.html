@@ -1,6 +1,7 @@
+{% load i18n %}
 <div class="card mb-4">
     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <span>Order item changes</span>
+        <span>{% translate "Order item changes" %}</span>
 
         <button
             class="btn btn-outline-secondary btn-sm{% if not request.GET.changes_page %} collapsed{% endif %}"
@@ -10,7 +11,7 @@
             aria-expanded="{% if request.GET.changes_page %}true{% else %}false{% endif %}"
             aria-controls="order-item-change-history"
         >
-            Change history
+            {% translate "Change history" %}
         </button>
     </div>
 
@@ -29,47 +30,47 @@
                     </div>
 
                     <p class="mb-1">
-                        <strong>Changed at:</strong>
+                        <strong>{% translate "Changed at:" %}</strong>
                         <time datetime="{{ change.created_at|date:'c' }}">
                             {{ change.created_at }}
                         </time>
                     </p>
 
                     <p class="mb-1">
-                        <strong>Changed by:</strong>
+                        <strong>{% translate "Changed by:" %}</strong>
                         {{ change.changed_by.username }}
                     </p>
 
                     <p class="mb-1">
-                        <strong>Quantity:</strong>
+                        <strong>{% translate "Quantity:" %}</strong>
                         {{ change.old_quantity }} → {{ change.new_quantity }}
                     </p>
 
                     <p class="mb-1">
-                        <strong>Unit price:</strong>
+                        <strong>{% translate "Unit price:" %}</strong>
                         {{ change.unit_price }} {{ change.currency_snapshot }}
                     </p>
 
                     <p class="mb-1">
-                        <strong>Order total:</strong>
+                        <strong>{% translate "Order total:" %}</strong>
                         {{ change.old_order_total }} → {{ change.new_order_total }} {{ change.currency_snapshot }}
                     </p>
 
                     <p class="mb-0">
-                        <strong>Reason:</strong>
+                        <strong>{% translate "Reason:" %}</strong>
                         {{ change.reason|linebreaksbr }}
                     </p>
                 </div>
             {% empty %}
                 <p class="mb-0">
-                    No order item changes yet.
+                    {% translate "No order item changes yet." %}
                 </p>
             {% endfor %}
         </div>
 
         {% if item_changes.has_other_pages %}
             <div class="card-footer">
-                <nav aria-label="Order item change history pagination">
+                <nav aria-label="{% translate 'Order item change history pagination' %}">
                     <ul class="pagination justify-content-center mb-0">
                         {% if item_changes.has_previous %}
                             <li class="page-item">
@@ -77,14 +78,14 @@
                                     class="page-link"
                                     href="{% url 'orders:manager_order_detail' order.pk %}{% querystring next=back_url changes_page=item_changes.previous_page_number %}#order-item-change-history"
                                 >
-                                    Previous
+                                    {% translate "Previous" %}
                                 </a>
                             </li>
                         {% endif %}
 
                         <li class="page-item disabled">
                             <span class="page-link">
-                                Page {{ item_changes.number }} of {{ item_changes.paginator.num_pages }}
+                                {% blocktranslate with page_number=item_changes.number total_pages=item_changes.paginator.num_pages %}Page {{ page_number }} of {{ total_pages }}{% endblocktranslate %}
                             </span>
                         </li>
 
@@ -94,7 +95,7 @@
                                     class="page-link"
                                     href="{% url 'orders:manager_order_detail' order.pk %}{% querystring next=back_url changes_page=item_changes.next_page_number %}#order-item-change-history"
                                 >
-                                    Next
+                                    {% translate "Next" %}
                                 </a>
                             </li>
                         {% endif %}

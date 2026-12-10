@@ -1,7 +1,10 @@
 {% extends "base.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Cart" %}{% endblock %}
 
 {% block content %}
-<h1>Cart</h1>
+<h1>{% translate "Cart" %}</h1>
 
 <form
     method="post"
@@ -11,12 +14,20 @@
     {% csrf_token %}
 
     <button type="submit" class="btn btn-warning">
-        Clear cart
+        {% translate "Clear cart" %}
     </button>
 </form>
 
-<p>Total quantity: {{ cart_total_quantity }}</p>
-<p>Total price: {{ cart_total_price }} BYN</p>
+<p>
+    {% blocktranslate trimmed with quantity=cart_total_quantity %}
+        Total quantity: {{ quantity }}
+    {% endblocktranslate %}
+</p>
+<p>
+    {% blocktranslate trimmed with total=cart_total_price %}
+        Total price: {{ total }} BYN
+    {% endblocktranslate %}
+</p>
 
 <ul>
     {% for item in cart_items %}
@@ -57,7 +68,9 @@
         —
         {{ item.price_snapshot }} {{ item.currency_snapshot }}
         —
-        total: {{ item.total_price }} {{ item.currency_snapshot }}
+        {% blocktranslate trimmed with total=item.total_price currency=item.currency_snapshot %}
+            total: {{ total }} {{ currency }}
+        {% endblocktranslate %}
 
         <form
             method="post"
@@ -66,12 +79,12 @@
         >
             {% csrf_token %}
             <button type="submit" class="btn btn-sm btn-danger">
-                Remove
+                {% translate "Remove" %}
             </button>
         </form>
     </li>
     {% empty %}
-        <li>Cart is empty</li>
+        <li>{% translate "Cart is empty" %}</li>
     {% endfor %}
 </ul>
 
@@ -79,14 +92,14 @@
 {% if cart_items %}
     <hr>
 
-    <h3>Checkout</h3>
+    <h3>{% translate "Checkout" %}</h3>
 
     <form method="post" action="{% url 'orders:checkout' %}">
         {% csrf_token %}
 
         <div class="mb-3">
             <label class="form-label">
-                Delivery method
+                {% translate "Delivery method" %}
             </label>
 
             <select
@@ -95,18 +108,18 @@
                 id="delivery-method"
             >
                 <option value="pickup">
-                    Pickup
+                    {% translate "Pickup" %}
                 </option>
 
                 <option value="shipping">
-                    Shipping
+                    {% translate "Shipping" %}
                 </option>
             </select>
         </div>
 
         <div class="mb-3">
             <label class="form-label">
-                Payment method
+                {% translate "Payment method" %}
             </label>
 
             <select
@@ -115,15 +128,15 @@
                 id="payment-method"
             >
                 <option value="on_receipt" id="payment-on-receipt">
-                    On receipt
+                    {% translate "On receipt" %}
                 </option>
 
                 <option value="invoice">
-                    By invoice
+                    {% translate "By invoice" %}
                 </option>
 
                 <option value="online">
-                    Online payment
+                    {% translate "Online payment" %}
                 </option>
             </select>
 
@@ -131,15 +144,15 @@
                 id="online-payment-warning"
                 class="alert alert-warning mt-3 d-none"
             >
-                <strong>Online payment</strong><br>
+                <strong>{% translate "Online payment" %}</strong><br>
 
-                Online payment integration is currently under approval.
+                {% translate "Online payment integration is currently under approval." %}
 
-                At the moment you can pay:
+                {% translate "At the moment you can pay:" %}
 
                 <ul class="mb-0 mt-2">
-                    <li>By invoice</li>
-                    <li>On receipt</li>
+                    <li>{% translate "By invoice" %}</li>
+                    <li>{% translate "On receipt" %}</li>
                 </ul>
             </div>
 
@@ -147,14 +160,14 @@
                 class="form-text text-muted"
                 id="payment-method-help"
             >
-                Payment on receipt is available only for pickup.
+                {% translate "Payment on receipt is available only for pickup." %}
             </div>
         </div>
 
         <div id="shipping-fields" style="display: none;">
             <div class="mb-3">
                 <label class="form-label">
-                    Delivery provider
+                    {% translate "Delivery provider" %}
                 </label>
 
                 <select
@@ -166,22 +179,22 @@
                     </option>
 
                     <option value="post">
-                        Post
+                        {% translate "Post" %}
                     </option>
 
                     <option value="transport_company">
-                        Transport company
+                        {% translate "Transport company" %}
                     </option>
 
                     <option value="other">
-                        Other
+                        {% translate "Other" %}
                     </option>
                 </select>
             </div>
 
             <div class="mb-3">
                 <label class="form-label">
-                    Delivery address
+                    {% translate "Delivery address" %}
                 </label>
 
                 <textarea
@@ -192,7 +205,7 @@
 
             <div class="mb-3">
                 <label class="form-label">
-                    Delivery comment
+                    {% translate "Delivery comment" %}
                 </label>
 
                 <textarea
@@ -204,18 +217,18 @@
 
         <div class="mb-3">
             <label class="form-label">
-                Order comment
+                {% translate "Order comment" %}
             </label>
 
             <textarea
                 name="order_comment"
                 class="form-control"
                 rows="3"
-                placeholder="Additional information for manager..."></textarea>
+                placeholder="{% translate 'Additional information for manager...' %}"></textarea>
         </div>
 
         <button type="submit" class="btn btn-primary">
-            Place Order
+            {% translate "Place Order" %}
         </button>
     </form>
 
@@ -257,6 +270,10 @@
 
         const onlinePaymentWarning =
             document.getElementById("online-payment-warning");
+
+        if (!paymentMethodSelect || !onlinePaymentWarning) {
+            return;
+        }
 
         function toggleOnlinePaymentWarning() {
 

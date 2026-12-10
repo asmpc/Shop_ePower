@@ -18,7 +18,7 @@ A Django platform being developed for wholesale and retail workflows:
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
 ![Celery](https://img.shields.io/badge/Celery-5.6-37814A?logo=celery&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/Automated_Tests-1214-success)
+![Tests](https://img.shields.io/badge/Automated_Tests-1239-success)
 [![Shop_ePower CI](https://github.com/asmpc/Shop_ePower/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/asmpc/Shop_ePower/actions/workflows/ci.yml)
 
 
@@ -26,15 +26,24 @@ A Django platform being developed for wholesale and retail workflows:
 
 ---
 
-**1214 tests passed on 2026-12-03 in 1284.832 seconds.**
+**1239 tests passed on 2026-12-10 in 1645.142 seconds.**
 Project-wide Ruff, `makemigrations --check --dry-run` (No changes detected)
 and `git diff --check` passed; only LF/CRLF warnings remain.
 
 PHASE 23 implementation and acceptance checks are complete.
-The result is prepared for the final checkpoint commit.
+The result is committed and published as `9497e98`.
 [Phase result and the next step](phase-23-deposits-and-order-settlement.md#phase-23-final-checkpoint).
 
-1C work is deferred to PHASE 24 until database access is available.
+Completed: [PHASE 24 — RU/ENG, Russian by default](phase-24-ru-en-localization.md).
+Customer/staff sections, forms, messages, histories, admin labels, PDFs and
+emails are translated. Customer email uses the checkout language; staff
+notifications use Russian. Catalogs compile in Docker/Compose/CI.
+Full regression on 2026-12-10: **1239 tests passed**. PDF visual review,
+Ruff and migration consistency passed. The user confirmed manual RU/ENG acceptance.
+The phase closed on 2026-12-10 after acceptance of the final layout.
+[Phase result](phase-24-ru-en-localization.md#phase-24-final-checkpoint) ·
+[Localization notes](localization-notes.md).
+1C work is deferred to PHASE 25 until database access is available.
 Initial scope: in-stock products and prices from 1C to Shop_ePower.
 
 ## 🚀 Project Overview
@@ -59,7 +68,7 @@ on the profile page and through the API. The staff shipped-unpaid list now
 provides per-order debt, search, pagination and retained return links.
 Cash/bank payouts are implemented on the website and through the API,
 with a combined Payments journal. Payment website routes use `/shop/payments/`.
-The priority path is PHASE 23 → minimal
+The priority path is completed PHASE 23 → RU/ENG localization → minimal
 1C integration → a controlled online test pilot without real sales or live payments.
 
 ---
@@ -1316,11 +1325,12 @@ with the schema at [`/api/schema/`](http://127.0.0.1:8000/api/schema/).
 
 Shop_ePower is developed with a strong automated-testing focus.
 
-**1214 tests passed on 2026-12-03 in 1284.832 seconds.**
+**1239 tests passed on 2026-12-10 in 1645.142 seconds.**
 Project-wide Ruff, `makemigrations --check --dry-run` (No changes detected)
 and `git diff --check` passed; only LF/CRLF warnings remain.
 
-The full run includes the closing changes: eight concurrency tests, the invoice
+The full suite covers RU/ENG behavior and PHASE 23 financial workflows.
+The PHASE 23 checkpoint covered eight concurrency tests, the invoice
 issuance race fix and two order → financial account → order navigation tests.
 Obsolete tests were removed with the retired payment workflows.
 
@@ -1519,14 +1529,14 @@ The workflow is stored in:
 
 Image publishing is already configured. Deployment automation remains later
 work; the immediate delivery target is the controlled test pilot after
-PHASE 23 settlement integration and PHASE 24 minimal 1C exchange.
+PHASE 23 settlement integration, PHASE 24 RU/ENG localization and PHASE 25 minimal 1C exchange.
 
 ---
 
 ## 📚 Documentation
 
 Technical documentation is stored in the [`docs/`](./) directory.
-The roadmap and PHASE 22/23 plans are published in both English and Russian;
+The roadmap and PHASE 22/23/24 plans are published in both English and Russian;
 see the [Russian documentation index](ru/README.md).
 
 | Document | Description |
@@ -1537,7 +1547,9 @@ see the [Russian documentation index](ru/README.md).
 | [`docs/github-actions.md`](github-actions.md) | Current CI workflow and future CI/CD plan |
 | [`docs/roadmap.md`](roadmap.md) | Master development roadmap |
 | [`docs/phase-22-customer-financial-core.md`](phase-22-customer-financial-core.md) | Financial core rules and completed PHASE 22 work |
-| [`docs/phase-23-deposits-and-order-settlement.md`](phase-23-deposits-and-order-settlement.md) | Current order funds and shipment settlement design |
+| [`docs/phase-23-deposits-and-order-settlement.md`](phase-23-deposits-and-order-settlement.md) | Completed order funds/shipment settlement and verification history |
+| [`docs/phase-24-ru-en-localization.md`](phase-24-ru-en-localization.md) | Current RU/ENG website localization plan |
+| [`docs/localization-notes.md`](localization-notes.md) | Brief implementation and catalog-maintenance notes |
 
 Documentation records both implemented behavior and planned work. The
 roadmap and current phase plan identify the remaining integration tasks.
@@ -1571,7 +1583,7 @@ roadmap and current phase plan identify the remaining integration tasks.
 - Order-based invoice issuance, staff cancellation and reissue with retained history
 - Payment-independent client invoice data/PDF access and paginated staff history
 - Removal of active failed-payment paths; historical data preserved
-- Full suite: 1214 tests in 1284.832 seconds on 2026-12-03; project-wide Ruff, migration consistency and whitespace checks passed
+- Full suite: 1239 tests in 1645.142 seconds on 2026-12-10; project-wide Ruff, migration consistency and whitespace checks passed
 - Legacy mock/Pending and manual status-change/reset actions removed; history preserved
 - Manual cash/bank payouts: LIFO sources, staff website form, API and combined receipt/payout journal
 - Atomic full shipment, independent item snapshots and prepayment application
@@ -1587,7 +1599,7 @@ roadmap and current phase plan identify the remaining integration tasks.
 
 ### PHASE 23 Result
 
-**Implementation and acceptance checks are complete; the result is ready for the final checkpoint commit.**
+**Implementation and acceptance checks are complete; the result is published as `9497e98`.**
 
 The account link, receipt-service foundation, website/API invoice block,
 and pre-shipment assignment/release services are implemented. New orders
@@ -1710,7 +1722,7 @@ The agreed 8-scenario concurrency block passed on 2026-12-03; the invoice race
 is fixed. Reconciliation and the manual end-to-end scenario passed with Issues: 0;
 direct order/account round-trip navigation is checked. Final full regression passed:
 1214 tests in 1284.832 seconds, together with all quality checks.
-See the [current resume point](phase-23-deposits-and-order-settlement.md#item-editing-next-session).
+See the [historical PHASE 23 checkpoint](phase-23-deposits-and-order-settlement.md#item-editing-next-session).
 
 Receipt confirmation, assigning funds to an order, shipment settlement and
 real payout are separate actions. Existing debt allocation cannot substitute
@@ -1719,12 +1731,15 @@ line snapshots; legacy demonstration invoice backfill is excluded.
 
 ### 🗺️ Next Milestones
 
-- PHASE 24: import in-stock products and prices from 1C; contract and connection work resume when database access is available
-- PHASE 25: an internet-accessible test pilot without real sales or live payments
+Order updated by user decision on 2026-12-03.
+
+- PHASE 24: [full RU/ENG website localization](phase-24-ru-en-localization.md), Russian by default and a persistent language choice
+- PHASE 25: import in-stock products and prices from 1C; contract and connection work resume when database access is available
+- PHASE 26: an internet-accessible test pilot without real sales or live payments
 
 Further capabilities remain in the [roadmap](roadmap.md), including
 partial shipments, external payment providers, goods-return logistics, caching,
-internationalization and WebSocket communication.
+and WebSocket communication.
 
 ---
 
@@ -1740,10 +1755,13 @@ COMPLETED
 PHASE 23 — Order funds and full-shipment settlement — verified
         │
         ▼
-PHASE 24 — Minimal 1C integration
+PHASE 24 — RU/ENG website, Russian by default
         │
         ▼
-PHASE 25 — Controlled online test pilot
+PHASE 25 — Minimal 1C integration (when access is available)
+        │
+        ▼
+PHASE 26 — Controlled online test pilot
            No real sales or live payments
         │
         ▼

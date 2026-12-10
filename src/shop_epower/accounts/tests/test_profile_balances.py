@@ -1,7 +1,9 @@
 from decimal import Decimal
 
+from django.conf import settings
 from django.test import TestCase
 from django.urls import reverse
+from django.utils.html import strip_tags
 
 from shop_epower.accounts.tests.helpers import (
     create_test_legal_profile,
@@ -74,29 +76,75 @@ class TestsProfileBalances(TestCase):
             created_by=manager,
         )
 
-        response = self.client.get(self.url)
-
-        self.assertContains(response, "Financial accounts")
-        self.assertContains(response, "Personal account")
-
         currency = self.account.currency
+        labels = (
+            ("User profile", "Профиль пользователя"),
+            ("Financial accounts", "Финансовые счета"),
+            ("Personal account", "Личный счёт"),
+            (
+                f"Available funds: 40.00 {currency}",
+                f"Свободные средства: 40,00 {currency}",
+            ),
+            (
+                f"Assigned prepayment: 60.00 {currency}",
+                f"Назначенная предоплата: 60,00 {currency}",
+            ),
+            (
+                f"Outstanding debt: 0.00 {currency}",
+                f"Долг по отгрузкам: 0,00 {currency}",
+            ),
+            ("Edit profile", "Редактировать профиль"),
+        )
+        edit_url = reverse("accounts:profile_edit")
 
-        self.assertContains(
-            response,
-            f"Available funds: 40.00 {currency}",
-        )
-        self.assertContains(
-            response,
-            f"Assigned prepayment: 60.00 {currency}",
-        )
-        self.assertContains(
-            response,
-            f"Outstanding debt: 0.00 {currency}",
-        )
+        for language, index in (("ru", 1), ("en", 0)):
+            with self.subTest(language=language):
+                self.client.cookies[
+                    settings.LANGUAGE_COOKIE_NAME
+                ] = language
+
+                response = self.client.get(self.url)
+
+                self.assertEqual(response.status_code, 200)
+                title = ("Profile", "Профиль")[index]
+                self.assertContains(
+                    response,
+                    f"<title>{title}</title>",
+                    html=True,
+                )
+
+                page_text = " ".join(
+                    strip_tags(response.content.decode()).split()
+                )
+                for pair in labels:
+                    self.assertIn(pair[index], page_text)
+
+                self.assertContains(response, self.user.username)
+                self.assertContains(response, self.user.email)
+                self.assertContains(response, f'href="{edit_url}"')
+
+                accounts = list(response.context["customer_accounts"])
+                self.assertEqual(len(accounts), 1)
+
+                account = accounts[0]
+                self.assertEqual(account.pk, self.account.pk)
+                self.assertEqual(
+                    account.available_balance,
+                    Decimal("40.00"),
+                )
+                self.assertEqual(
+                    account.assigned_prepayment,
+                    Decimal("60.00"),
+                )
+                self.assertEqual(
+                    account.debt_balance,
+                    Decimal("0.00"),
+                )
 
     # Имя пользователя в навбаре открывает профиль.
     # Из профиля доступен переход к редактированию данных.
     def test_profile_navigation_links_are_available(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
         response = self.client.get(self.url)
 
         self.assertContains(
@@ -150,6 +198,7 @@ class TestsProfileBalances(TestCase):
     # Профиль пользователя без счетов показывает понятное сообщение.
     # Открытие страницы не создаёт финансовый счёт автоматически.
     def test_profile_without_accounts_shows_empty_state(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
         user_without_account = create_test_user()
         self.client.force_login(user_without_account)
 
@@ -173,6 +222,7 @@ class TestsProfileBalances(TestCase):
     # Личный и юридический счета показаны отдельно.
     # Для каждого счёта отображаются все три финансовых показателя.
     def test_profile_displays_personal_and_legal_accounts_separately(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
         profile = create_test_legal_profile(
             user=self.user,
         )

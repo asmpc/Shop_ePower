@@ -1,3 +1,4 @@
+{% load i18n %}
 <style>
     .shipment-confirmation {
         position: fixed;
@@ -27,10 +28,10 @@
         id="shipment-confirmation-title-{{ order.pk }}"
         class="h6"
     >
-        Shipment confirmation
+        {% translate "Shipment confirmation" %}
     </h2>
 
-    <p id="shipment-confirmation-message-{{ order.pk }}">Confirm full shipment of order #{{ order.pk }}? Once confirmed, shipment cannot be cancelled and order items cannot be edited on the website.</p>
+    <p id="shipment-confirmation-message-{{ order.pk }}">{% blocktranslate with order_id=order.pk %}Confirm full shipment of order #{{ order_id }}? Once confirmed, shipment cannot be cancelled and order items cannot be edited on the website.{% endblocktranslate %}</p>
 
     <form
         method="post"
@@ -43,7 +44,7 @@
 
         <div class="d-flex flex-wrap gap-2">
             <button type="submit" class="btn btn-success btn-sm">
-                Confirm full shipment
+                {% translate "Confirm full shipment" %}
             </button>
 
             <button
@@ -52,7 +53,7 @@
                 data-shipment-confirmation-cancel
                 autofocus
             >
-                Cancel
+                {% translate "Cancel" %}
             </button>
         </div>
     </form>

@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django.core import mail
 from django.test import TestCase
+from django.utils.translation import override
 
 from shop_epower.accounts.tests.helpers import create_test_user
 from shop_epower.notifications.services import (
@@ -40,7 +41,8 @@ class TestManagerOrderNotification(TestCase):
             total_price=Decimal("321.00"),
         )
 
-        send_order_created_notification_to_managers(order)
+        with override("en"):
+            send_order_created_notification_to_managers(order)
 
         self.assertEqual(len(mail.outbox), 1)
 
@@ -50,12 +52,12 @@ class TestManagerOrderNotification(TestCase):
         self.assertIn(manager2.email, email.to)
 
         self.assertIn(
-            f"Order #{order.id}",
+            f"Создан новый заказ №{order.id}",
             email.subject,
         )
 
         self.assertIn(
-            str(order.total_price),
+            "321,00",
             email.body,
         )
 

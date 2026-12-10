@@ -1,6 +1,6 @@
 from urllib.parse import quote
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from shop_epower.accounts.tests.helpers import (
@@ -13,6 +13,7 @@ from shop_epower.orders.tests.helpers import create_test_order
 
 class TestsCustomerOrderListPagination(TestCase):
     # Клиент видит не больше 20 заказов на одной странице.
+    @override_settings(LANGUAGE_CODE="en")
     def test_customer_order_list_is_paginated(self):
         user = create_test_user()
 
@@ -29,6 +30,7 @@ class TestsCustomerOrderListPagination(TestCase):
         self.assertEqual(len(second_page.context["orders"]), 1)
 
     # Переход между страницами сохраняет фильтр по статусу.
+    @override_settings(LANGUAGE_CODE="en")
     def test_customer_order_pagination_preserves_status_filter(self):
         user = create_test_user()
 
@@ -59,6 +61,7 @@ class TestsCustomerOrderListPagination(TestCase):
 
     # Из отфильтрованного списка заказ открывается с контекстом,
     # а кнопка Back возвращает к тому же фильтру и странице.
+    @override_settings(LANGUAGE_CODE="en")
     def test_back_to_my_orders_preserves_filter_and_page(self):
         user = create_test_user()
 
@@ -90,6 +93,7 @@ class TestsCustomerOrderListPagination(TestCase):
         )
 
     # После отмены заказа сохраняются фильтр и страница списка.
+    @override_settings(LANGUAGE_CODE="en")
     def test_cancel_order_preserves_list_context(self):
         user = create_test_user()
 
@@ -128,6 +132,7 @@ class TestsCustomerOrderListPagination(TestCase):
         )
 
     # Без выбранного фильтра клиент видит только активные заказы.
+    @override_settings(LANGUAGE_CODE="en")
     def test_customer_order_list_shows_active_orders_by_default(self):
         user = create_test_user()
 
@@ -149,6 +154,7 @@ class TestsCustomerOrderListPagination(TestCase):
         )
 
     # Форма показывает тот же фильтр, который применяется к заказам.
+    @override_settings(LANGUAGE_CODE="en")
     def test_customer_order_filter_defaults_to_active(self):
         user = create_test_user()
         self.client.force_login(user)
@@ -162,6 +168,7 @@ class TestsCustomerOrderListPagination(TestCase):
         self.assertNotContains(response, '<option value="all"')
 
     # Архивные заказы доступны через явный фильтр.
+    @override_settings(LANGUAGE_CODE="en")
     def test_customer_can_filter_completed_and_cancelled_orders(self):
         user = create_test_user()
         create_test_order(user=user, status=OrderStatus.NEW)
@@ -196,6 +203,7 @@ class TestsCustomerOrderListPagination(TestCase):
         )
 
     # Архивный фильтр сохраняется при пагинации и возврате из заказа.
+    @override_settings(LANGUAGE_CODE="en")
     def test_completed_orders_preserve_filter_and_page_on_return(self):
         user = create_test_user()
 
@@ -242,6 +250,7 @@ class TestsCustomerOrderListPagination(TestCase):
 class TestsManagerOrderListPagination(TestCase):
     # Список менеджера показывает 20 заказов на первой странице
     # и оставшийся заказ — на второй.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_order_list_is_paginated(self):
         customer = create_test_user()
         manager = create_test_manager()
@@ -259,6 +268,7 @@ class TestsManagerOrderListPagination(TestCase):
         self.assertEqual(len(second_page.context["orders"]), 1)
 
     # Ссылка на следующую страницу сохраняет выбранный статус.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_order_pagination_preserves_status_filter(self):
         customer = create_test_user()
         manager = create_test_manager()
@@ -314,6 +324,7 @@ class TestsManagerOrderListPagination(TestCase):
 
     # Из второй страницы отфильтрованного списка менеджер
     # возвращается к тому же статусу и номеру страницы.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_back_link_preserves_filter_and_page(self):
         customer = create_test_user()
         manager = create_test_manager()
@@ -385,6 +396,7 @@ class TestsManagerOrderListPagination(TestCase):
 
     # Чужие заказы не попадают ни в список клиента,
     # ни в общее число страниц его списка.
+    @override_settings(LANGUAGE_CODE="en")
     def test_customer_order_list_contains_only_own_orders(self):
         customer = create_test_user()
         other_customer = create_test_user()
@@ -422,6 +434,7 @@ class TestsManagerOrderListPagination(TestCase):
         self.assertEqual(response.context["back_url"], back_url)
 
     # Без фильтра менеджер видит только заказы в работе.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_order_list_defaults_to_active_orders(self):
         customer = create_test_user()
         manager = create_test_manager()
@@ -448,6 +461,7 @@ class TestsManagerOrderListPagination(TestCase):
 
     # По умолчанию выбран рабочий список Active.
     # Вариант All доступен, но автоматически не выбирается.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_order_filter_defaults_to_active(self):
         manager = create_test_manager()
         self.client.force_login(manager)
@@ -466,6 +480,7 @@ class TestsManagerOrderListPagination(TestCase):
         )
 
     # Архивные заказы доступны по выбранному статусу.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_can_filter_completed_and_cancelled_orders(self):
         customer = create_test_user()
         manager = create_test_manager()
@@ -502,6 +517,7 @@ class TestsManagerOrderListPagination(TestCase):
         )
 
     # Без выбранного фильтра клиент видит только активные заказы.
+    @override_settings(LANGUAGE_CODE="en")
     def test_customer_order_list_shows_active_orders_by_default(self):
         user = create_test_user()
 

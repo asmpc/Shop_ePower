@@ -1,11 +1,19 @@
 from django.contrib import admin
 
-from .models import Order, OrderItem, OrderStockReservation
+from shop_epower.orders.models import Order, OrderItem, OrderStockReservation
 
 
 class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
+    fields = (
+        "product",
+        "product_name",
+        "unit_price",
+        "quantity",
+        "total_price",
+        "currency_snapshot",
+    )
     readonly_fields = (
         "product_name",
         "unit_price",
@@ -13,9 +21,15 @@ class OrderItemInline(admin.TabularInline):
         "total_price",
     )
 
+
 class OrderStockReservationInline(admin.TabularInline):
     model = OrderStockReservation
     extra = 0
+    fields = (
+        "supplier_product",
+        "quantity",
+        "created_at",
+    )
     readonly_fields = (
         "supplier_product",
         "quantity",

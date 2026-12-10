@@ -1,5 +1,6 @@
 from decimal import Decimal
 
+from django.utils.translation import gettext
 from rest_framework import serializers
 
 from shop_epower.catalog.models import Product
@@ -16,7 +17,7 @@ class CheckoutSerializer(serializers.Serializer):
     def validate_payment_method(self, value):
         if value == PaymentMethod.ONLINE:
             raise serializers.ValidationError(
-                "Online payment integration is currently unavailable."
+                gettext("Online payment integration is currently unavailable.")
             )
 
         return value

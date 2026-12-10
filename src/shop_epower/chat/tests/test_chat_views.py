@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.test import Client, TestCase
 from django.urls import reverse
 
@@ -101,6 +102,7 @@ class TestsChatView(TestCase):
     # менеджер видит свободные OPEN комнаты
     # и свои активные IN_PROGRESS комнаты.
     def test_manager_room_list_shows_available_and_active_rooms(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
         manager = create_test_manager()
         other_manager = create_test_manager()
 
@@ -747,6 +749,7 @@ class TestsChatView(TestCase):
 
     # Форма администратора показывает активный список по умолчанию.
     def test_admin_room_filter_defaults_to_active(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
         admin = create_test_user(role="admin")
         self.client.force_login(admin)
 
@@ -786,6 +789,7 @@ class TestsChatView(TestCase):
 
     # Форма клиента показывает активный список по умолчанию.
     def test_client_room_filter_defaults_to_active(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
         user = create_test_user()
         self.client.force_login(user)
 
@@ -892,6 +896,7 @@ class TestsChatView(TestCase):
 
     # Фильтр CLOSED показывает менеджеру только его архив.
     def test_manager_closed_filter_shows_only_own_rooms(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
         manager = create_test_manager()
         other_manager = create_test_manager()
 
@@ -1074,6 +1079,7 @@ class TestsChatView(TestCase):
     # Закрытый чат с непрочитанным сообщением клиента остаётся
     # в активной очереди назначенного менеджера до прочтения.
     def test_manager_sees_closed_room_with_unread_message_until_read(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
         customer = create_test_user()
         manager = create_test_manager()
         room = create_test_chat_room(

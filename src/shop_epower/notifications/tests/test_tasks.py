@@ -32,6 +32,7 @@ class TestsNotificationTasks(TestCase):
 
         send_customer_order_created_email(
             order_id=1,
+            language="en",
         )
 
         mocked_order_get.assert_called_once_with(
@@ -40,6 +41,7 @@ class TestsNotificationTasks(TestCase):
 
         mocked_send_email.assert_called_once_with(
             order,
+            language="en",
         )
 
     # Проверяем, что задача получает заказ по id

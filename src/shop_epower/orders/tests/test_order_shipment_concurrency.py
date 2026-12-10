@@ -3,7 +3,7 @@ from decimal import Decimal
 from threading import Barrier
 
 from django.db import close_old_connections, connections
-from django.test import TransactionTestCase
+from django.test import TransactionTestCase, override_settings
 
 from shop_epower.accounts.tests.helpers import (
     create_test_manager,
@@ -263,6 +263,7 @@ class TestsOrderShipmentConcurrency(TransactionTestCase):
     # Отгрузка и назначение оставшихся 40 запускаются одновременно.
     # При любом порядке применяются прежние 60 и новые 40.
     # Заказ завершён; доступные средства и долг равны нулю.
+    @override_settings(LANGUAGE_CODE="en")
     def test_concurrent_shipment_and_assignment_settle_order_once(self):
         start = Barrier(3)
 

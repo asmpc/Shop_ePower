@@ -1,7 +1,7 @@
 from decimal import Decimal
 from urllib.parse import urlencode
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from shop_epower.accounts.models import PriceCategory
@@ -99,6 +99,7 @@ class TestsManagerOrderItemAdditionViews(TestCase):
     # Встроенный блок добавления изначально свёрнут.
     # Список выбранных товаров пуст, причина общая для всего набора.
     # Просмотр сохраняет состав, сумму заказа и финансовую историю.
+    @override_settings(LANGUAGE_CODE="en")
     def test_order_detail_contains_collapsed_addition_form(self):
         self.client.force_login(self.manager)
 
@@ -174,6 +175,7 @@ class TestsManagerOrderItemAdditionViews(TestCase):
     # При действующем Invoice кнопка добавления остаётся видимой.
     # Вместо формы она раскрывает пояснение об аннулировании счёта.
     # Просмотр страницы не меняет состояние Invoice.
+    @override_settings(LANGUAGE_CODE="en")
     def test_issued_invoice_shows_addition_action_with_explanation(self):
         invoice = create_test_invoice(
             order=self.order,
@@ -222,6 +224,7 @@ class TestsManagerOrderItemAdditionViews(TestCase):
     # Поиск в форме добавления показывает подходящие активные товары.
     # После поиска панель остаётся раскрытой, запрос сохраняется.
     # Сам поиск не добавляет позиции и не создаёт финансовых операций.
+    @override_settings(LANGUAGE_CODE="en")
     def test_product_search_filters_results_and_opens_addition_form(self):
         matching_product = create_test_product(
             name="Atlas Design Switch",
@@ -270,6 +273,7 @@ class TestsManagerOrderItemAdditionViews(TestCase):
     # закупочная цена 100 + наценка 30% - скидка клиента 10% = 117.
     # Скидка менеджера не влияет на цену.
     # Предпросмотр сохраняет прежними товар, заказ, остатки и историю.
+    @override_settings(LANGUAGE_CODE="en")
     def test_product_selection_previews_current_price_for_order_customer(self):
         customer_category = PriceCategory.objects.create(
             name="Customer discount",
@@ -333,6 +337,7 @@ class TestsManagerOrderItemAdditionViews(TestCase):
 
     # В результатах поиска менеджер видит доступное количество:
     # отдельно на собственном складе и под заказ у поставщиков.
+    @override_settings(LANGUAGE_CODE="en")
     def test_product_search_displays_own_and_supplier_stock(self):
         self.client.force_login(self.manager)
 
@@ -362,6 +367,7 @@ class TestsManagerOrderItemAdditionViews(TestCase):
     # Прежняя позиция сохраняет свою цену, новые получают цену 130.
     # История содержит автора и общую причину для каждой новой строки.
     # Возврат сохраняет фильтр и страницу исходного списка заказов.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_can_add_batch_with_one_reason(self):
         self.client.force_login(self.manager)
 
@@ -423,6 +429,7 @@ class TestsManagerOrderItemAdditionViews(TestCase):
     # Нехватка товара возвращает раскрытый блок добавления.
     # Обе строки и общая причина сохраняются для исправления.
     # Заказ, остатки и история остаются без изменений.
+    @override_settings(LANGUAGE_CODE="en")
     def test_stock_error_preserves_batch_and_common_reason(self):
         self.client.force_login(self.manager)
 
@@ -482,6 +489,7 @@ class TestsManagerOrderItemAdditionViews(TestCase):
     # Менеджер добавляет товар во временный список формы.
     # Общую причину пока можно не заполнять.
     # Заказ, цена товара, остатки и история остаются прежними.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_can_stage_item_without_common_reason(self):
         self.client.force_login(self.manager)
 
@@ -553,6 +561,7 @@ class TestsManagerOrderItemAdditionViews(TestCase):
     # Новый поиск сохраняет набранные позиции и общую причину.
     # Найденные товары отображаются отдельно от выбранного набора.
     # Поиск не изменяет заказ и не создаёт историю правок.
+    @override_settings(LANGUAGE_CODE="en")
     def test_product_search_preserves_staged_items_and_common_reason(self):
         matching_product = create_test_product(
             name="Additional Socket",
@@ -625,6 +634,7 @@ class TestsManagerOrderItemAdditionViews(TestCase):
     # Выбор товара сохраняет набранные строки и общую причину.
     # В предпросмотре видны актуальная цена, склад и количество под заказ.
     # Выбор товара не изменяет сам заказ.
+    @override_settings(LANGUAGE_CODE="en")
     def test_product_selection_preserves_batch_and_displays_inventory(self):
         self.client.force_login(self.manager)
 
@@ -685,6 +695,7 @@ class TestsManagerOrderItemAdditionViews(TestCase):
     # Менеджер исключает строку из временного списка добавления.
     # Остальные строки и общая причина сохраняются.
     # Сохранённый заказ и история правок не меняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_can_remove_item_from_staged_batch(self):
         self.client.force_login(self.manager)
 
@@ -793,6 +804,7 @@ class TestsManagerOrderItemAdditionViews(TestCase):
     # При окончательном сохранении общая причина обязательна.
     # Пробелы не считаются заполненной причиной.
     # Ошибка сохраняет набранные строки без изменения заказа.
+    @override_settings(LANGUAGE_CODE="en")
     def test_confirmation_requires_common_reason(self):
         self.client.force_login(self.manager)
 

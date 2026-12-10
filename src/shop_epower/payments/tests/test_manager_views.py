@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from shop_epower.accounts.tests.helpers import (
@@ -21,6 +21,7 @@ from shop_epower.payments.tests.helpers import (
 )
 
 
+@override_settings(LANGUAGE_CODE="en")
 class TestsManagerPaymentViews(TestCase):
 
     def setUp(self):

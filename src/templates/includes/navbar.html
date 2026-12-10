@@ -1,3 +1,6 @@
+{% load i18n %}
+{% get_current_language as current_language %}
+
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
 
     <div class="container">
@@ -24,14 +27,14 @@
                 <li class="nav-item">
                     <a class="nav-link text-light fs-5"
                        href="{% url 'catalog:product_list' %}">
-                        Catalog
+                        {% translate "Catalog" %}
                     </a>
                 </li>
 
                 <li class="nav-item">
                     <a class="nav-link text-light fs-5"
                        href="{% url 'orders:list' %}">
-                        My orders
+                        {% translate "My orders" %}
                     </a>
                 </li>
                 {% if user.is_authenticated %}
@@ -39,12 +42,14 @@
                     {% if user.role == "manager" or user.role == "admin" %}
 
                     <li class="nav-item">
-                        <a class="nav-link text-warning fs-5"
+                        <a class="nav-link text-warning fs-5 d-flex align-items-center gap-2"
                            href="{% url 'orders:manager_order_list' %}">
-                            Manage orders
+                            <span style="max-width: 8rem;">
+                                {% translate "Manage orders" %}
+                            </span>
 
                             {% if navbar_new_orders_count %}
-                                <span class="badge bg-success">
+                                <span class="badge bg-success flex-shrink-0">
                                     {{ navbar_new_orders_count }}
                                 </span>
                             {% endif %}
@@ -55,7 +60,7 @@
                         <a class="nav-link fs-5"
                            style="color: #d63384;"
                            href="{% url 'orders:manager_unpaid_order_list' %}">
-                            Unpaid shipments
+                            {% translate "Unpaid shipments" %}
                         </a>
                     </li>
 
@@ -66,7 +71,7 @@
                                 id="finance-menu"
                                 data-bs-toggle="dropdown"
                                 aria-expanded="false">
-                            Finances
+                            {% translate "Finances" %}
                         </button>
 
                         <ul class="dropdown-menu dropdown-menu-dark"
@@ -75,21 +80,21 @@
                             <li>
                                 <a class="dropdown-item"
                                    href="{% url 'payments:manager_payment_list' %}">
-                                    Payments
+                                    {% translate "Payments" %}
                                 </a>
                             </li>
 
                             <li>
                                 <a class="dropdown-item"
                                    href="{% url 'finance:manager_account_list' %}">
-                                    Customer accounts
+                                    {% translate "Customer accounts" %}
                                 </a>
                             </li>
 
                             <li>
                                 <a class="dropdown-item"
                                    href="{% url 'finance:manager_transaction_list' %}">
-                                    Transaction journal
+                                    {% translate "Transaction journal" %}
                                 </a>
                             </li>
 
@@ -99,7 +104,7 @@
                     <li class="nav-item">
                         <a class="nav-link text-info fs-5"
                            href="{% url 'chat:room_list' %}">
-                            Chat rooms
+                            {% translate "Chat rooms" %}
 
                             {% if navbar_unread_chat_messages_count %}
                                 <span class="badge bg-danger rounded-pill">
@@ -124,7 +129,7 @@
                         <li class="nav-item">
                             <a class="nav-link text-info fw-bold"
                                href="{% url 'chat:room_list' %}">
-                                My chats
+                                {% translate "My chats" %}
 
                                 {% if navbar_unread_chat_messages_count %}
                                   <span class="badge bg-danger rounded-pill">
@@ -137,7 +142,7 @@
                         <li class="nav-item">
                             <a class="nav-link text-success fw-bold"
                                href="{% url 'chat:room_create' %}">
-                                Create chat
+                                {% translate "Create chat" %}
                             </a>
                         </li>
 
@@ -167,7 +172,7 @@
                             {% csrf_token %}
                             <button type="submit"
                                     class="btn btn-link nav-link border-0">
-                                Logout
+                                {% translate "Logout" %}
                             </button>
                         </form>
                     </li>
@@ -177,18 +182,49 @@
                     <li class="nav-item">
                         <a class="nav-link"
                            href="{% url 'accounts:login' %}?next={{ request.get_full_path }}">
-                            Login
+                            {% translate "Login" %}
                         </a>
                     </li>
 
                     <li class="nav-item">
                         <a class="nav-link"
                            href="{% url 'accounts:register' %}">
-                            Registration
+                            {% translate "Registration" %}
                         </a>
                     </li>
 
                 {% endif %}
+
+                <li class="nav-item d-flex align-items-center ms-lg-2 my-2 my-lg-0">
+                    <form action="{% url 'set_language' %}"
+                          method="post">
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="next"
+                               value="{{ request.get_full_path }}">
+
+                        <div class="btn-group btn-group-sm"
+                             role="group"
+                             aria-label="{% translate 'Language' %}">
+                            <button type="submit"
+                                    name="language"
+                                    value="ru"
+                                    class="btn {% if current_language == 'ru' %}btn-light{% else %}btn-outline-light{% endif %}"
+                                    aria-pressed="{% if current_language == 'ru' %}true{% else %}false{% endif %}">
+                                RU
+                            </button>
+
+                            <button type="submit"
+                                    name="language"
+                                    value="en"
+                                    class="btn {% if current_language == 'en' %}btn-light{% else %}btn-outline-light{% endif %}"
+                                    aria-pressed="{% if current_language == 'en' %}true{% else %}false{% endif %}">
+                                ENG
+                            </button>
+                        </div>
+                    </form>
+                </li>
 
             </ul>
 

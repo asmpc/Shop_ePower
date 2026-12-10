@@ -6,6 +6,7 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.http import QueryDict
 from django.urls import reverse
+from django.utils.translation import gettext
 from django.views.generic import DetailView, ListView
 
 from shop_epower.accounts.models import Role
@@ -75,9 +76,9 @@ def get_manager_account_detail_context(
         ),
         "back_url": back_url,
         "back_label": (
-            "Back to accounts"
+            gettext("Back to accounts")
             if urlsplit(back_url).path == reverse("finance:manager_account_list")
-            else "Back to order"
+            else gettext("Back to order")
         ),
         "return_url": return_url,
         "account_detail_url": parsed_return_url.path,

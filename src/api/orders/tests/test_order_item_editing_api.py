@@ -1,7 +1,7 @@
 from copy import deepcopy
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from rest_framework.test import APIClient
 
@@ -191,6 +191,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
     # Менеджер уменьшает количество через API.
     # Ответ содержит обновлённый заказ; сумма и резерв уменьшаются,
     # товар возвращается на склад, история сохраняет автора и причину.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_can_reduce_order_item_quantity(self):
         self.client.force_authenticate(user=self.manager)
 
@@ -245,6 +246,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
 
     # Администратор может уменьшить количество через API.
     # История сохраняет администратора как автора изменения.
+    @override_settings(LANGUAGE_CODE="en")
     def test_admin_can_reduce_quantity_and_is_recorded_as_author(self):
         admin = create_test_admin()
         self.client.force_authenticate(user=admin)
@@ -267,6 +269,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
 
     # Отсутствующая, пустая и пробельная причина запрещены.
     # API указывает ошибку поля reason и сохраняет исходное состояние.
+    @override_settings(LANGUAGE_CODE="en")
     def test_reduction_requires_nonblank_reason(self):
         self.client.force_authenticate(user=self.manager)
 
@@ -341,6 +344,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
     # Действующий Invoice блокирует изменение позиций через API.
     # Ответ объясняет необходимость аннулировать счёт.
     # Заказ, резервы, остатки, история и сам Invoice сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_issued_invoice_blocks_quantity_reduction(self):
         invoice = create_test_invoice(
             order=self.order,
@@ -370,6 +374,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
 
     # Записанная отгрузка запрещает правку даже при PROCESSING.
     # Отказ API сохраняет заказ, снимок отгрузки и долг клиента.
+    @override_settings(LANGUAGE_CODE="en")
     def test_recorded_shipment_blocks_reduction_even_in_processing(self):
         shipment = complete_order_shipment(
             order=self.order,
@@ -412,6 +417,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
     # Менеджер удаляет выбранную ценовую партию через API.
     # Её резерв освобождается, соседняя строка сохраняется.
     # Ответ и история отражают новый состав и сумму заказа.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_can_remove_selected_order_item(self):
         remaining_item, remaining_reservation = (
             self._add_second_price_batch()
@@ -474,6 +480,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
 
     # Последнюю строку нельзя удалить даже при нескольких единицах.
     # Отказ сохраняет позицию, резерв, остаток, сумму и историю.
+    @override_settings(LANGUAGE_CODE="en")
     def test_cannot_remove_last_order_line_even_with_multiple_units(self):
         self.client.force_authenticate(user=self.manager)
 
@@ -542,6 +549,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
     # Удаление требует непустую причину.
     # Отсутствующее поле, пустая строка и пробелы отклоняются.
     # Обе позиции, сумма, резервы, остатки и история сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_removal_requires_nonblank_reason(self):
         self._add_second_price_batch()
         self.client.force_authenticate(user=self.manager)
@@ -567,6 +575,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
 
     # Удаление разрешено только для PROCESSING.
     # В остальных статусах обе строки и исходные данные сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_removal_requires_processing_order(self):
         self._add_second_price_batch()
         self.client.force_authenticate(user=self.manager)
@@ -598,6 +607,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
 
     # Действующий Invoice запрещает удаление строки.
     # Заказ, резервы, остатки, история и сам счёт сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_issued_invoice_blocks_item_removal(self):
         self._add_second_price_batch()
         invoice = create_test_invoice(
@@ -631,6 +641,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
 
     # Записанная отгрузка блокирует удаление даже при PROCESSING.
     # Обе строки, резервы, снимки отгрузки и долг сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_recorded_shipment_blocks_removal_even_in_processing(self):
         remaining_item, remaining_reservation = (
             self._add_second_price_batch()
@@ -688,6 +699,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
     # Менеджер добавляет несколько позиций с одной общей причиной.
     # Новые строки получают актуальные цены и отдельные резервы.
     # Прежняя партия сохраняется; история записывает автора и причину.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_can_add_batch_with_one_shared_reason(self):
         payload = self._prepare_addition_batch()
         self.client.force_authenticate(user=self.manager)
@@ -767,6 +779,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
     # Администратор может добавить набор позиций через API.
     # Каждая запись истории сохраняет администратора
     # и одну общую причину из запроса.
+    @override_settings(LANGUAGE_CODE="en")
     def test_admin_can_add_batch_and_is_recorded_as_author(self):
         payload = self._prepare_addition_batch()
         admin = create_test_admin()
@@ -793,6 +806,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
 
     # Список позиций обязателен и должен содержать хотя бы одну строку.
     # Отсутствующий или пустой items отклоняется без изменения заказа.
+    @override_settings(LANGUAGE_CODE="en")
     def test_batch_addition_requires_nonempty_items(self):
         self.client.force_authenticate(user=self.manager)
 
@@ -820,6 +834,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
     # Нулевое, отрицательное и дробное количество запрещены.
     # Ошибка второй строки отклоняет весь запрос:
     # первая корректная строка также не сохраняется.
+    @override_settings(LANGUAGE_CODE="en")
     def test_invalid_quantity_in_batch_rejects_entire_request(self):
         batch = self._prepare_addition_batch()
         self.client.force_authenticate(user=self.manager)
@@ -845,6 +860,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
     # Нехватка товара во второй строке откатывает весь набор.
     # Первая обработанная строка, её резерв и история не сохраняются.
     # Заказ и остатки обоих товаров возвращаются к исходному состоянию.
+    @override_settings(LANGUAGE_CODE="en")
     def test_stock_error_in_second_item_rolls_back_entire_batch(self):
         payload = self._prepare_addition_batch()
         payload["items"][1]["quantity"] = 4
@@ -873,6 +889,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
 
     # Неактивный товар нельзя добавить в заказ.
     # Ошибка второй строки отклоняет весь набор без изменений.
+    @override_settings(LANGUAGE_CODE="en")
     def test_inactive_product_in_batch_rejects_entire_request(self):
         payload = self._prepare_addition_batch()
         self.addition_product.is_active = False
@@ -896,6 +913,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
     # Подтверждённая цена устарела после изменения цены поставщика.
     # Весь набор отклоняется, первая строка также откатывается.
     # Новая цена поставщика, сохранённая до запроса, остаётся.
+    @override_settings(LANGUAGE_CODE="en")
     def test_stale_confirmed_price_rejects_entire_batch(self):
         payload = self._prepare_addition_batch()
         self.addition_source.supplier_price = Decimal("220.00")
@@ -924,6 +942,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
     # Новые строки получают скидку владельца заказа — 10%.
     # У менеджера другая категория — 20%.
     # Прежняя партия сохраняет исходную цену 100.
+    @override_settings(LANGUAGE_CODE="en")
     def test_batch_addition_uses_order_customer_price_category(self):
         payload = self._prepare_addition_batch()
 
@@ -975,6 +994,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
     # Добавление позиций разрешено только для PROCESSING.
     # В остальных статусах весь набор отклоняется:
     # заказ, резервы, остатки и история сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_batch_addition_requires_processing_order(self):
         payload = self._prepare_addition_batch()
         self.client.force_authenticate(user=self.manager)
@@ -1004,6 +1024,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
 
     # Действующий Invoice запрещает добавление позиций.
     # Заказ, резервы, остатки, история и сумма счёта сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_issued_invoice_blocks_batch_addition(self):
         payload = self._prepare_addition_batch()
         invoice = create_test_invoice(
@@ -1034,6 +1055,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
 
     # Записанная отгрузка блокирует добавление даже при PROCESSING.
     # Заказ, остатки, резервы, снимок отгрузки и долг сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_recorded_shipment_blocks_batch_addition_even_in_processing(self):
         payload = self._prepare_addition_batch()
         shipment = complete_order_shipment(
@@ -1078,6 +1100,7 @@ class TestsManagerOrderItemEditingAPI(TestCase):
     # Общая причина набора обязательна.
     # Отсутствующая, пустая и пробельная причина отклоняются.
     # Ни одна позиция не добавляется, исходные данные сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_batch_addition_requires_one_nonblank_reason(self):
         batch = self._prepare_addition_batch()
         self.client.force_authenticate(user=self.manager)

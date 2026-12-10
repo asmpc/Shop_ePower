@@ -2,8 +2,7 @@
 
 **English | [Русский](ru/phase-23-deposits-and-order-settlement.md)**
 
-Status: implementation and acceptance checks complete on 2026-12-03;
-the result is prepared for the final checkpoint commit.
+Status: complete and published on 2026-12-03 as `9497e98`.
 
 **1214 tests passed on 2026-12-03 in 1284.832 seconds.**
 Project-wide Ruff, `makemigrations --check --dry-run` (No changes detected)
@@ -20,10 +19,13 @@ Issues: 0. No unfinished RED remains.
 See [the final checkpoint](#phase-23-final-checkpoint).
 Model diagrams are unchanged. Earlier dated sections retain the decision/test history.
 
-1C work, including contract preparation, is deferred by user decision to PHASE 24
+Next: [PHASE 24 — RU/ENG website localization](phase-24-ru-en-localization.md),
+Russian by default. Priority updated on 2026-12-03; plan saved on 2026-12-04.
+
+1C work, including contract preparation, is deferred by user decision to PHASE 25
 until access to the existing database is available. The initial scope is
 1C → Shop_ePower: in-stock products and their prices.
-PHASE 25 remains a controlled internet pilot without real sales/live payments.
+PHASE 26 remains a controlled internet pilot without real sales/live payments.
 
 Implementation history: [nine steps and checkpoints](#current-work-order).
 
@@ -466,8 +468,8 @@ refunds remain separate agreed money workflows; they do not reopen shipment.
 Build the smallest reliable link between an order, confirmed customer funds,
 full shipment, and any remaining debt. Preserve the immutable account ledger
 and atomic balance services from PHASE 22. The result must be demonstrable
-with test data before the minimal 1C integration in PHASE 24 and the
-internet-facing test pilot in PHASE 25.
+with test data before the minimal 1C integration in PHASE 25 and the
+internet-facing test pilot in PHASE 26.
 
 Do not replace the existing `Payment` and invoice workflows in one step.
 The model may allow later partial shipments, but a partial-shipment action
@@ -1695,9 +1697,9 @@ project-wide Ruff and git diff --check (LF/CRLF warnings only).
    Final full regression passed: 1214 tests in 1284.832 seconds, together with
    project-wide Ruff, migration consistency and whitespace checks. Both-language
    documentation is synchronized; final commit and publication remain.
-   By user decision, 1C contract preparation moves to PHASE 24 until access to
+   By user decision, 1C contract preparation moves to PHASE 25 until access to
    the existing database is available. The first exchange imports in-stock
-   products and prices from 1C. PHASE 25 remains a controlled internet pilot
+   products and prices from 1C. PHASE 26 remains a controlled internet pilot
    without real sales or live external payments.
 
 For new business logic or a found defect: explain → targeted test → user result →
@@ -1835,7 +1837,7 @@ Model relationships and the model diagrams are unchanged.
 ### 1C scope and deferral — user decision on 2026-12-03
 
 The existing 1C database is currently inaccessible to the user. The whole 1C
-work item, including contract preparation, is deferred to the start of PHASE 24
+work item, including contract preparation, is deferred to the start of PHASE 25
 until access is available. The agreed first scope is **1C → Shop_ePower:
 in-stock products and their prices**. Order, shipment and money exchange are
 outside this initial scope. Configuration/release, price types and meaning,
@@ -1849,7 +1851,7 @@ No integration implementation or contract draft has been created.
 ### Final verified result — 3 December 2026
 
 PHASE 23 implementation and acceptance checks are complete.
-The result is prepared for the final checkpoint commit.
+The result is committed and published as `9497e98`.
 
 - Full suite: **1214 tests passed in 1284.832 seconds** on 2026-12-03.
 - Project-wide Ruff: All checks passed.
@@ -1872,22 +1874,25 @@ green result supersedes that checkpoint. The lower count than the former
 1242-test suite reflects removal of obsolete workflow tests followed by ten
 new closing checks.
 
-Navigation is already committed as f275fd1 and legacy-payment retirement as
-63fa377. The final invoice/navigation/concurrency changes and updated documents
-are ready for review, commit and publication; no final commit ID is claimed here.
+Navigation was committed as f275fd1 and legacy-payment retirement as 63fa377.
+Final invoice/navigation/concurrency changes and documentation are committed
+and published as `9497e98`.
 
 <a id="item-editing-next-session"></a>
 
 ### Next checkpoint
 
-1. Review the staged diff, commit and publish the verified PHASE 23 result.
-2. Resume PHASE 24 only when access to the existing 1C database is available:
-   agree the contract for **1C → Shop_ePower, in-stock products and their prices**.
-   Configuration/release, price meaning/types and transport remain undecided.
+1. Start [PHASE 24 — RU/ENG localization](phase-24-ru-en-localization.md):
+   tools and test-language strategy, Russian default behavior, switching,
+   the base template and navbar.
+2. PHASE 25 imports in-stock products and prices from 1C. Contract and
+   connectivity remain deferred until database access; configuration/release,
+   price meaning/types and transport remain undecided.
+3. PHASE 26 is a controlled internet pilot without real sales or live
+   external payments.
 
-The 1C deferral is the user's explicit decision and does not leave an unfinished
-PHASE 23 implementation requirement. PHASE 25 remains a controlled internet
-pilot without real sales or live external payments.
+This decision on 2026-12-03 replaces the previous future phase order 24/25.
+PHASE 23 is closed; localization does not depend on 1C access.
 
 For existing behavior, provide a compact block of necessary tests and run it
 together. Use suitable subTest variants and shared fixtures/helpers. Targeted

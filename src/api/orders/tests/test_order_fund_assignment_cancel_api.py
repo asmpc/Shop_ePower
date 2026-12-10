@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from rest_framework.test import APIClient
 
@@ -70,6 +70,7 @@ class TestsOrderFundAssignmentCancelAPI(TestCase):
     # Деньги возвращаются в доступный баланс, а причина
     # и сотрудник сохраняются в обратной операции.
     # Исходное поступление и назначение остаются в истории.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_can_cancel_assignment_before_shipment(self):
         self.client.force_authenticate(user=self.manager)
 
@@ -133,6 +134,7 @@ class TestsOrderFundAssignmentCancelAPI(TestCase):
 
     # Причина из одних пробелов отклоняется.
     # Назначение сохраняется, деньги остаются закреплены за заказом.
+    @override_settings(LANGUAGE_CODE="en")
     def test_cancellation_rejects_blank_comment(self):
         self.client.force_authenticate(user=self.manager)
 
@@ -243,6 +245,7 @@ class TestsOrderFundAssignmentCancelAPI(TestCase):
 
     # Новая попытка отменить уже отменённое назначение запрещена.
     # Первоначальная обратная операция и её причина сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_new_cancellation_key_rejects_already_cancelled_assignment(self):
         self.client.force_authenticate(user=self.manager)
 
@@ -296,6 +299,7 @@ class TestsOrderFundAssignmentCancelAPI(TestCase):
     # После отгрузки администратор отменяет назначение.
     # Доступные средства и погашенная часть долга восстанавливаются.
     # Отгрузка, поступление и исходные записи остаются в истории.
+    @override_settings(LANGUAGE_CODE="en")
     def test_admin_can_cancel_assignment_after_shipment(self):
         self.order.status = OrderStatus.PROCESSING
         self.order.save(update_fields=["status"])
@@ -381,6 +385,7 @@ class TestsOrderFundAssignmentCancelAPI(TestCase):
 
     # Причину отмены необходимо передать явно.
     # При отсутствии поля назначение и балансы не меняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_cancellation_requires_comment(self):
         self.client.force_authenticate(user=self.manager)
 

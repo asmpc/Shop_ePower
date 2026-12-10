@@ -1,0 +1,4218 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Shop_ePower\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-10 04:54+0000\n"
+"PO-Revision-Date: 2026-12-10 07:52+0300\n"
+"Last-Translator: Shop_ePower\n"
+"Language-Team: Russian\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14) ? 2 : 3);\n"
+
+#: api/accounts/serializers.py:44
+msgid "Token is invalid or expired"
+msgstr "Токен недействителен или срок его действия истёк"
+
+#: api/accounts/serializers.py:84
+msgid "Invalid credentials"
+msgstr "Неверные учётные данные"
+
+#: api/accounts/serializers.py:130 shop_epower/accounts/forms.py:130
+msgid "This field is required for legal entity / sole proprietor."
+msgstr "Это поле обязательно для юридического лица / ИП."
+
+#: api/orders/serializers.py:20
+msgid "Online payment integration is currently unavailable."
+msgstr "Онлайн-оплата временно недоступна."
+
+#: api/orders/views.py:57
+msgid "Active cart not found"
+msgstr "Активная корзина не найдена"
+
+#: api/orders/views.py:171 shop_epower/orders/views.py:245
+msgid "Order cancelled successfully."
+msgstr "Заказ отменён."
+
+#: api/orders/views.py:181 api/orders/views.py:205 api/orders/views.py:230
+#: api/orders/views.py:278 api/orders/views.py:322 api/orders/views.py:368
+#: api/orders/views.py:414 api/orders/views.py:459
+msgid "Permission denied."
+msgstr "Доступ запрещён."
+
+#: shop_epower/accounts/admin.py:37
+#: shop_epower/accounts/models/legal_profile.py:9
+#: templates/accounts/profile_edit.html:72 templates/orders/list.html:60
+msgid "Legal entity"
+msgstr "Юридическое лицо"
+
+#: shop_epower/accounts/admin.py:88
+msgid "Authentication"
+msgstr "Аутентификация"
+
+#: shop_epower/accounts/admin.py:99
+msgid "Roles & Permissions"
+msgstr "Роли и права доступа"
+
+#: shop_epower/accounts/admin.py:114
+msgid "Important dates"
+msgstr "Важные даты"
+
+#: shop_epower/accounts/apps.py:8
+msgid "Accounts"
+msgstr "Пользователи"
+
+#: shop_epower/accounts/forms.py:16 shop_epower/accounts/forms.py:34
+#: shop_epower/accounts/forms.py:52 shop_epower/accounts/models/user.py:14
+#: shop_epower/payments/models/company_settings.py:70
+#: shop_epower/payments/services/invoice_pdf.py:184
+#: shop_epower/payments/services/invoice_pdf.py:195
+#: shop_epower/suppliers/models/supplier.py:22
+#: templates/accounts/profile.html:41 templates/accounts/profile_edit.html:55
+msgid "Email"
+msgstr "Электронная почта"
+
+#: shop_epower/accounts/forms.py:53 shop_epower/accounts/models/user.py:15
+#: shop_epower/payments/models/company_settings.py:64
+#: shop_epower/payments/services/invoice_pdf.py:180
+#: shop_epower/payments/services/invoice_pdf.py:199
+#: shop_epower/suppliers/models/supplier.py:28
+#: templates/accounts/profile_edit.html:63
+msgid "Phone"
+msgstr "Телефон"
+
+#: shop_epower/accounts/models/legal_profile.py:10
+msgid "Individual entrepreneur"
+msgstr "Индивидуальный предприниматель"
+
+#: shop_epower/accounts/models/legal_profile.py:13
+#: shop_epower/accounts/models/user.py:30 shop_epower/cart/models/cart.py:15
+#: shop_epower/chat/models/room.py:19
+#: shop_epower/finance/models/customer_account.py:23
+#: shop_epower/orders/models/order.py:42
+msgid "User"
+msgstr "Пользователь"
+
+#: shop_epower/accounts/models/legal_profile.py:14
+msgid "Represents a legal entity / sole proprietor"
+msgstr "Представляет юридическое лицо / ИП"
+
+#: shop_epower/accounts/models/legal_profile.py:15
+#: shop_epower/orders/models/order.py:153
+#: shop_epower/payments/models/company_settings.py:7
+msgid "Company name"
+msgstr "Название организации / ИП"
+
+#: shop_epower/accounts/models/legal_profile.py:16
+msgid "Tax ID (UNP / INN)"
+msgstr "УНП / ИНН"
+
+#: shop_epower/accounts/models/legal_profile.py:17
+#: shop_epower/orders/models/order.py:165
+#: shop_epower/payments/models/company_settings.py:34
+#: shop_epower/payments/services/invoice_pdf.py:156
+#: shop_epower/payments/services/invoice_pdf.py:220
+msgid "Legal address"
+msgstr "Юридический адрес"
+
+#: shop_epower/accounts/models/legal_profile.py:18
+#: shop_epower/payments/services/invoice_pdf.py:164
+#: shop_epower/payments/services/invoice_pdf.py:224
+#: templates/accounts/profile_edit.html:118
+msgid "Bank"
+msgstr "Банк"
+
+#: shop_epower/accounts/models/legal_profile.py:19
+#: shop_epower/orders/models/order.py:176
+#: shop_epower/payments/models/company_settings.py:47
+#: shop_epower/payments/services/invoice_pdf.py:168
+#: shop_epower/payments/services/invoice_pdf.py:228
+msgid "Bank account"
+msgstr "Расчётный счёт"
+
+#: shop_epower/accounts/models/legal_profile.py:20
+#: shop_epower/accounts/models/price_category.py:10
+#: shop_epower/chat/models/message.py:31 shop_epower/chat/models/room.py:55
+#: shop_epower/core/models/base.py:17
+#: shop_epower/finance/models/account_transaction.py:107
+#: shop_epower/finance/models/customer_account.py:78
+#: shop_epower/finance/models/customer_account_status_history.py:43
+#: shop_epower/orders/models/order.py:195
+#: shop_epower/orders/models/order_stock_reservation.py:27
+#: shop_epower/payments/models/company_settings.py:75
+#: shop_epower/payments/models/customer_payout.py:33
+#: shop_epower/payments/models/invoice.py:202
+#: shop_epower/payments/models/payment.py:99
+#: shop_epower/payments/models/payment_history.py:46
+#: shop_epower/suppliers/models/category_markup.py:29
+#: shop_epower/suppliers/models/markup.py:12
+#: shop_epower/suppliers/models/supplier.py:46
+#: shop_epower/suppliers/models/supplier_product.py:67
+msgid "Created at"
+msgstr "Дата создания"
+
+#: shop_epower/accounts/models/legal_profile.py:21
+#: shop_epower/accounts/models/price_category.py:11
+#: shop_epower/chat/models/room.py:60 shop_epower/core/models/base.py:22
+#: shop_epower/finance/models/customer_account.py:83
+#: shop_epower/orders/models/order.py:200
+#: shop_epower/payments/models/company_settings.py:80
+#: shop_epower/payments/models/invoice.py:207
+#: shop_epower/payments/models/payment.py:104
+#: shop_epower/suppliers/models/category_markup.py:34
+#: shop_epower/suppliers/models/currency_rate.py:32
+#: shop_epower/suppliers/models/markup.py:13
+#: shop_epower/suppliers/models/supplier.py:51
+#: shop_epower/suppliers/models/supplier_product.py:72
+msgid "Updated at"
+msgstr "Дата изменения"
+
+#: shop_epower/accounts/models/legal_profile.py:24
+#: shop_epower/finance/models/customer_account.py:36
+msgid "Legal profile"
+msgstr "Реквизиты компании"
+
+#: shop_epower/accounts/models/legal_profile.py:25
+msgid "Legal profiles"
+msgstr "Юридические профили"
+
+#: shop_epower/accounts/models/legal_profile.py:28
+#, python-format
+msgid "Legal profile for %(email)s"
+msgstr "Юридический профиль %(email)s"
+
+#: shop_epower/accounts/models/price_category.py:7
+#: shop_epower/catalog/models/brand.py:13
+#: shop_epower/catalog/models/category.py:21
+#: shop_epower/catalog/models/product.py:21
+#: shop_epower/catalog/models/product_variant.py:19
+#: shop_epower/suppliers/models/markup.py:10
+#: shop_epower/suppliers/models/supplier.py:10
+msgid "Name"
+msgstr "Название"
+
+#: shop_epower/accounts/models/price_category.py:8
+msgid "Discount percent"
+msgstr "Скидка, %"
+
+#: shop_epower/accounts/models/price_category.py:15
+#: shop_epower/accounts/models/user.py:22
+msgid "Price category"
+msgstr "Ценовая категория"
+
+#: shop_epower/accounts/models/price_category.py:16
+msgid "Price categories"
+msgstr "Ценовые категории"
+
+#: shop_epower/accounts/models/user.py:9 templates/chat/room_detail.html:92
+#: templates/chat/room_list.html:47 templates/chat/room_list.html:151
+#: templates/chat/room_list.html:256
+msgid "Client"
+msgstr "Клиент"
+
+#: shop_epower/accounts/models/user.py:10 shop_epower/chat/models/room.py:28
+#: shop_epower/finance/models/account_transaction.py:23
+msgid "Manager"
+msgstr "Менеджер"
+
+#: shop_epower/accounts/models/user.py:11
+#: shop_epower/finance/models/account_transaction.py:24
+msgid "Admin"
+msgstr "Администратор"
+
+#: shop_epower/accounts/models/user.py:24
+msgid "Role"
+msgstr "Роль"
+
+#: shop_epower/accounts/models/user.py:31
+msgid "Users"
+msgstr "Пользователи"
+
+#: shop_epower/accounts/services/legal_profile.py:31
+#: shop_epower/finance/services/customer_account.py:140
+msgid "Legal tax ID cannot be changed after financial activity."
+msgstr "УНП / ИНН нельзя изменить после проведения финансовых операций."
+
+#: shop_epower/accounts/views.py:50
+msgid "Cart updated with your account prices."
+msgstr "Корзина обновлена с учётом цен вашего аккаунта."
+
+#: shop_epower/accounts/views.py:155
+msgid "Profile updated successfully."
+msgstr "Профиль успешно обновлён."
+
+#: shop_epower/cart/apps.py:8 shop_epower/cart/models/cart.py:30
+#: shop_epower/cart/models/cart_item.py:16 templates/cart/detail.html:4
+#: templates/cart/detail.html:7
+msgid "Cart"
+msgstr "Корзина"
+
+#: shop_epower/cart/models/cart.py:21
+msgid "Session key"
+msgstr "Ключ сессии"
+
+#: shop_epower/cart/models/cart.py:26 shop_epower/catalog/models/brand.py:37
+#: shop_epower/catalog/models/category.py:40
+#: shop_epower/catalog/models/product.py:71
+#: shop_epower/catalog/models/product_variant.py:37
+#: shop_epower/suppliers/models/category_markup.py:24
+#: shop_epower/suppliers/models/supplier.py:38
+#: shop_epower/suppliers/models/supplier_product.py:62
+msgid "Is active"
+msgstr "Активен"
+
+#: shop_epower/cart/models/cart.py:31
+msgid "Carts"
+msgstr "Корзины"
+
+#: shop_epower/cart/models/cart_item.py:23
+#: shop_epower/catalog/models/product.py:76
+#: shop_epower/catalog/models/product_image.py:15
+#: shop_epower/orders/models/order_item.py:18
+#: shop_epower/payments/services/invoice_pdf.py:341
+#: shop_epower/suppliers/models/supplier_product.py:27
+msgid "Product"
+msgstr "Товар"
+
+#: shop_epower/cart/models/cart_item.py:28 shop_epower/orders/forms.py:113
+#: shop_epower/orders/models/order_item.py:35
+#: shop_epower/orders/models/order_stock_reservation.py:23
+#: shop_epower/payments/models/invoice_item.py:26
+#: shop_epower/payments/services/invoice_pdf.py:345
+msgid "Quantity"
+msgstr "Количество"
+
+#: shop_epower/cart/models/cart_item.py:35
+msgid "Price snapshot"
+msgstr "Сохранённая цена"
+
+#: shop_epower/cart/models/cart_item.py:41
+#: shop_epower/finance/models/account_transaction.py:67
+#: shop_epower/orders/models/order.py:189
+#: shop_epower/orders/models/order_item.py:45
+#: shop_epower/payments/models/invoice.py:178
+#: shop_epower/payments/models/invoice_item.py:35
+#: shop_epower/payments/models/payment.py:75
+msgid "Currency snapshot"
+msgstr "Валюта на момент создания"
+
+#: shop_epower/cart/models/cart_item.py:45
+msgid "Cart item"
+msgstr "Позиция корзины"
+
+#: shop_epower/cart/models/cart_item.py:46
+msgid "Cart items"
+msgstr "Позиции корзины"
+
+#: shop_epower/cart/services.py:33
+msgid "Quantity must be greater than zero."
+msgstr "Количество должно быть больше нуля."
+
+#: shop_epower/cart/services.py:54
+msgid "Requested quantity exceeds available stock."
+msgstr "Запрошенное количество превышает доступный остаток."
+
+#: shop_epower/cart/views.py:76
+msgid "Product added to cart."
+msgstr "Товар добавлен в корзину."
+
+#: shop_epower/cart/views.py:121
+msgid "Product removed from cart."
+msgstr "Товар удалён из корзины."
+
+#: shop_epower/cart/views.py:141
+msgid "Cart cleared."
+msgstr "Корзина очищена."
+
+#: shop_epower/catalog/admin/brand.py:42
+#: shop_epower/catalog/admin/category.py:49
+#: shop_epower/catalog/admin/product.py:50
+msgid "Main info"
+msgstr "Основная информация"
+
+#: shop_epower/catalog/admin/brand.py:51
+#: shop_epower/catalog/admin/category.py:59
+#: shop_epower/catalog/admin/product.py:63
+msgid "System info"
+msgstr "Системная информация"
+
+#: shop_epower/catalog/admin/product.py:81
+msgid "Deactivate selected products"
+msgstr "Снять выбранные товары с публикации"
+
+#: shop_epower/catalog/admin/product.py:85
+msgid "Recalculate base price for selected products"
+msgstr "Пересчитать базовые цены выбранных товаров"
+
+#: shop_epower/catalog/admin/product.py:89
+#: shop_epower/suppliers/admin/currency_rate.py:41
+#: shop_epower/suppliers/admin/supplier_product.py:72
+#, python-format
+msgid "Base prices recalculated for %(count)s products"
+msgstr "Базовые цены пересчитаны: %(count)s товаров"
+
+#: shop_epower/catalog/admin/product.py:91
+msgid "Base Price"
+msgstr "Базовая цена"
+
+#: shop_epower/catalog/admin/product.py:99
+msgid "Price in BYN (Belarusian rubles)"
+msgstr "Цена в BYN (белорусские рубли)"
+
+#: shop_epower/catalog/admin/product_variant.py:47
+msgid "Products in this variant group"
+msgstr "Товары в этой группе вариантов"
+
+#: shop_epower/catalog/admin/product_variant.py:63
+msgid "Products count"
+msgstr "Количество товаров"
+
+#: shop_epower/catalog/apps.py:8 templates/catalog/category_list.html:4
+#: templates/catalog/category_list.html:11 templates/includes/navbar.html:30
+msgid "Catalog"
+msgstr "Каталог"
+
+#: shop_epower/catalog/models/brand.py:20
+#: shop_epower/catalog/models/category.py:28
+#: shop_epower/catalog/models/product.py:28
+#: shop_epower/suppliers/models/supplier.py:17
+msgid "Slug"
+msgstr "Слаг"
+
+#: shop_epower/catalog/models/brand.py:25
+#: shop_epower/catalog/models/product.py:59
+msgid "Description"
+msgstr "Описание"
+
+#: shop_epower/catalog/models/brand.py:32
+msgid "Logo"
+msgstr "Логотип"
+
+#: shop_epower/catalog/models/brand.py:42
+#: shop_epower/catalog/models/product.py:35
+msgid "Brand"
+msgstr "Бренд"
+
+#: shop_epower/catalog/models/brand.py:43
+msgid "Brands"
+msgstr "Бренды"
+
+#: shop_epower/catalog/models/category.py:16
+msgid "Parent category"
+msgstr "Родительская категория"
+
+#: shop_epower/catalog/models/category.py:35
+#: shop_epower/catalog/models/product_image.py:20
+msgid "Image"
+msgstr "Изображение"
+
+#: shop_epower/catalog/models/category.py:45
+#: shop_epower/catalog/models/product_image.py:36
+msgid "Sort order"
+msgstr "Порядок сортировки"
+
+#: shop_epower/catalog/models/category.py:50
+#: shop_epower/catalog/models/product.py:42
+#: shop_epower/suppliers/models/category_markup.py:12
+msgid "Category"
+msgstr "Категория"
+
+#: shop_epower/catalog/models/category.py:51
+#: templates/catalog/product_list.html:95
+msgid "Categories"
+msgstr "Категории"
+
+#: shop_epower/catalog/models/product.py:13
+msgid "Piece"
+msgstr "Штука"
+
+#: shop_epower/catalog/models/product.py:14
+msgid "Set"
+msgstr "Комплект"
+
+#: shop_epower/catalog/models/product.py:15
+msgid "Meter"
+msgstr "Метр"
+
+#: shop_epower/catalog/models/product.py:16
+msgid "Roll"
+msgstr "Рулон"
+
+#: shop_epower/catalog/models/product.py:17
+msgid "Pack"
+msgstr "Упаковка"
+
+#: shop_epower/catalog/models/product.py:47
+msgid "Manufacturer article"
+msgstr "Артикул производителя"
+
+#: shop_epower/catalog/models/product.py:54
+#: templates/catalog/product_detail.html:150
+msgid "Base price"
+msgstr "Базовая цена"
+
+#: shop_epower/catalog/models/product.py:66
+msgid "Unit type"
+msgstr "Единица измерения"
+
+#: shop_epower/catalog/models/product.py:77
+#: shop_epower/catalog/models/product_variant.py:32
+#: templates/catalog/product_list.html:4 templates/catalog/product_list.html:11
+msgid "Products"
+msgstr "Товары"
+
+#: shop_epower/catalog/models/product_image.py:26
+msgid "Alt text"
+msgstr "Альтернативный текст"
+
+#: shop_epower/catalog/models/product_image.py:31
+msgid "Is primary"
+msgstr "Основное изображение"
+
+#: shop_epower/catalog/models/product_image.py:41
+msgid "Product image"
+msgstr "Изображение товара"
+
+#: shop_epower/catalog/models/product_image.py:42
+msgid "Product images"
+msgstr "Изображения товара"
+
+#: shop_epower/catalog/models/product_variant.py:25
+msgid "Variant type"
+msgstr "Тип варианта"
+
+#: shop_epower/catalog/models/product_variant.py:26
+msgid "For example: color, size, version, material."
+msgstr "Например: цвет, размер, версия, материал."
+
+#: shop_epower/catalog/models/product_variant.py:41
+msgid "Product variant group"
+msgstr "Группа вариантов товара"
+
+#: shop_epower/catalog/models/product_variant.py:42
+msgid "Product variant groups"
+msgstr "Группы вариантов товара"
+
+#: shop_epower/chat/apps.py:7
+msgid "Chat"
+msgstr "Чат"
+
+#: shop_epower/chat/forms.py:9 shop_epower/chat/models/room.py:37
+#: shop_epower/orders/models/order.py:205
+#: shop_epower/orders/models/order_item.py:11
+#: shop_epower/payments/models/invoice.py:16
+#: shop_epower/payments/models/payment.py:32 templates/chat/room_list.html:52
+#: templates/chat/room_list.html:156 templates/chat/room_list.html:261
+#: templates/payments/manage/payment_detail.html:34
+#: templates/payments/manage/payment_list.html:212
+#: templates/payments/manage/receipt_form.html:19
+msgid "Order"
+msgstr "Заказ"
+
+#: shop_epower/chat/forms.py:12 templates/chat/room_detail.html:49
+#: templates/chat/room_list.html:59 templates/chat/room_list.html:163
+#: templates/chat/room_list.html:268
+msgid "General question"
+msgstr "Общий вопрос"
+
+#: shop_epower/chat/forms.py:25 shop_epower/chat/models/message.py:22
+msgid "Text"
+msgstr "Текст"
+
+#: shop_epower/chat/forms.py:34
+msgid "Files"
+msgstr "Файлы"
+
+#: shop_epower/chat/models/attachment.py:10
+msgid "Message"
+msgstr "Сообщение"
+
+#: shop_epower/chat/models/attachment.py:15
+msgid "File"
+msgstr "Файл"
+
+#: shop_epower/chat/models/attachment.py:20
+msgid "Original name"
+msgstr "Исходное имя"
+
+#: shop_epower/chat/models/attachment.py:25
+msgid "Uploaded at"
+msgstr "Дата загрузки"
+
+#: shop_epower/chat/models/attachment.py:30
+msgid "Chat attachment"
+msgstr "Вложение чата"
+
+#: shop_epower/chat/models/attachment.py:31
+msgid "Chat attachments"
+msgstr "Вложения чата"
+
+#: shop_epower/chat/models/message.py:12
+msgid "Room"
+msgstr "Чат"
+
+#: shop_epower/chat/models/message.py:19
+msgid "Sender"
+msgstr "Отправитель"
+
+#: shop_epower/chat/models/message.py:26
+msgid "Is read"
+msgstr "Прочитано"
+
+#: shop_epower/chat/models/message.py:36
+msgid "Chat message"
+msgstr "Сообщение чата"
+
+#: shop_epower/chat/models/message.py:37
+msgid "Chat messages"
+msgstr "Сообщения чата"
+
+#: shop_epower/chat/models/message.py:40
+#, python-format
+msgid "Message #%(message_id)s in room #%(room_id)s"
+msgstr "Сообщение №%(message_id)s в чате №%(room_id)s"
+
+#: shop_epower/chat/models/room.py:9 templates/chat/room_list.html:12
+msgctxt "chat status"
+msgid "Open"
+msgstr "Открыт"
+
+#: shop_epower/chat/models/room.py:10
+msgid "In progress"
+msgstr "В работе"
+
+#: shop_epower/chat/models/room.py:11 templates/chat/room_list.html:14
+msgid "Closed"
+msgstr "Закрыт"
+
+#: shop_epower/chat/models/room.py:44
+#: shop_epower/finance/models/customer_account.py:71
+#: shop_epower/orders/models/order.py:57
+#: shop_epower/payments/models/invoice.py:37
+#: shop_epower/payments/models/payment.py:55
+#: templates/finance/manage/account_detail.html:28
+#: templates/payments/manage/payment_detail.html:46
+#: templates/payments/manage/payment_detail.html:109
+#: templates/payments/manage/payment_list.html:93
+#: templates/payments/manage/receipt_cancellation_form.html:25
+msgid "Status"
+msgstr "Статус"
+
+#: shop_epower/chat/models/room.py:50
+msgid "Closed at"
+msgstr "Дата закрытия"
+
+#: shop_epower/chat/models/room.py:65
+msgid "Chat room"
+msgstr "Чат"
+
+#: shop_epower/chat/models/room.py:66 templates/chat/room_list.html:6
+#: templates/includes/navbar.html:105
+msgid "Chat rooms"
+msgstr "Чаты"
+
+#: shop_epower/chat/models/room.py:69
+#, python-format
+msgid "Chat room #%(room_id)s — %(status)s"
+msgstr "Чат №%(room_id)s — %(status)s"
+
+#: shop_epower/chat/services.py:28
+msgid "Room is already taken or closed"
+msgstr "Чат уже взят в работу или закрыт"
+
+#: shop_epower/chat/services.py:32
+msgid "Only managers or admins can take a chat room."
+msgstr "Взять чат в работу могут только менеджеры и администраторы."
+
+#: shop_epower/chat/services.py:45
+msgid "Only assigned manager can close the room"
+msgstr "Закрыть чат может только назначенный менеджер"
+
+#: shop_epower/chat/services.py:60
+msgid "Cannot send message to closed room"
+msgstr "Нельзя отправить сообщение в закрытый чат"
+
+#: shop_epower/chat/services.py:64
+msgid "Client cannot write in this room"
+msgstr "Клиент не может писать в этом чате"
+
+#: shop_epower/chat/services.py:69
+msgid "Room is taken by another manager"
+msgstr "Чат взят в работу другим менеджером"
+
+#: shop_epower/chat/services.py:73
+msgid "Only assigned manager can write in this room"
+msgstr "Писать в этом чате может только назначенный менеджер"
+
+#: shop_epower/chat/services.py:120
+msgid "Client can close only own room"
+msgstr "Клиент может закрыть только свой чат"
+
+#: shop_epower/chat/services.py:123
+msgid "Room is already closed"
+msgstr "Чат уже закрыт"
+
+#: shop_epower/core/apps.py:7
+msgid "Core"
+msgstr "Общие настройки"
+
+#: shop_epower/finance/apps.py:7
+msgid "Finance"
+msgstr "Финансы"
+
+#: shop_epower/finance/models/account_transaction.py:11
+msgid "Deposit"
+msgstr "Поступление"
+
+#: shop_epower/finance/models/account_transaction.py:12
+msgid "Debt increase"
+msgstr "Увеличение долга"
+
+#: shop_epower/finance/models/account_transaction.py:13
+msgid "Allocation"
+msgstr "Распределение"
+
+#: shop_epower/finance/models/account_transaction.py:14
+msgid "Funds assignment"
+msgstr "Распределение средств"
+
+#: shop_epower/finance/models/account_transaction.py:15
+msgid "Funds application"
+msgstr "Зачёт средств"
+
+#: shop_epower/finance/models/account_transaction.py:16
+msgid "Refund"
+msgstr "Возврат"
+
+#: shop_epower/finance/models/account_transaction.py:17
+#: shop_epower/payments/models/customer_payout_source.py:12
+#: templates/payments/manage/payment_list.html:178
+msgid "Payout"
+msgstr "Возврат средств"
+
+#: shop_epower/finance/models/account_transaction.py:18
+msgid "Reversal"
+msgstr "Сторно"
+
+#: shop_epower/finance/models/account_transaction.py:22
+#: templates/finance/manage/account_detail.html:26
+#: templates/finance/manage/account_list.html:109
+#: templates/orders/manage/order_list.html:105
+#: templates/orders/manage/unpaid_order_list.html:71
+#: templates/payments/manage/account_payout_form.html:20
+#: templates/payments/manage/account_receipt_form.html:20
+#: templates/payments/manage/payment_detail.html:43
+#: templates/payments/manage/payment_list.html:202
+#: templates/payments/manage/receipt_cancellation_form.html:19
+#: templates/payments/manage/receipt_form.html:24
+msgid "Customer"
+msgstr "Клиент"
+
+#: shop_epower/finance/models/account_transaction.py:25
+#: templates/finance/manage/account_detail.html:113
+#: templates/finance/manage/account_detail.html:182
+#: templates/orders/manage/order_detail.html:432
+#: templates/payments/manage/payment_detail.html:57
+#: templates/payments/manage/payment_detail.html:272
+msgid "System"
+msgstr "Система"
+
+#: shop_epower/finance/models/account_transaction.py:31
+#: shop_epower/finance/models/customer_account.py:88
+#: shop_epower/finance/models/customer_account_status_history.py:14
+#: shop_epower/orders/models/order.py:49
+#: templates/orders/manage/order_detail.html:323
+msgid "Customer account"
+msgstr "Финансовый счёт"
+
+#: shop_epower/finance/models/account_transaction.py:37
+msgid "Operation type"
+msgstr "Тип операции"
+
+#: shop_epower/finance/models/account_transaction.py:43
+msgid "Available delta"
+msgstr "Изменение свободных средств"
+
+#: shop_epower/finance/models/account_transaction.py:49
+msgid "Debt delta"
+msgstr "Изменение долга"
+
+#: shop_epower/finance/models/account_transaction.py:55
+msgid "Available balance after"
+msgstr "Свободные средства после операции"
+
+#: shop_epower/finance/models/account_transaction.py:61
+msgid "Debt balance after"
+msgstr "Долг после операции"
+
+#: shop_epower/finance/models/account_transaction.py:72
+#: templates/finance/manage/transaction_list.html:10
+msgid "Operation key"
+msgstr "Ключ операции"
+
+#: shop_epower/finance/models/account_transaction.py:79
+msgid "Reversal of"
+msgstr "Сторнируемая операция"
+
+#: shop_epower/finance/models/account_transaction.py:87
+#: shop_epower/payments/models/payment_history.py:33
+#: templates/finance/manage/account_detail.html:121
+#: templates/orders/manage/order_detail.html:692
+#: templates/payments/manage/payment_detail.html:278
+msgid "Comment"
+msgstr "Комментарий"
+
+#: shop_epower/finance/models/account_transaction.py:92
+msgid "Actor type"
+msgstr "Тип исполнителя"
+
+#: shop_epower/finance/models/account_transaction.py:99
+msgid "Created by"
+msgstr "Кто создал"
+
+#: shop_epower/finance/models/account_transaction.py:112
+#: shop_epower/payments/models/customer_payout.py:15
+msgid "Account transaction"
+msgstr "Финансовая операция"
+
+#: shop_epower/finance/models/account_transaction.py:113
+msgid "Account transactions"
+msgstr "Финансовые операции"
+
+#: shop_epower/finance/models/customer_account.py:11
+#: templates/finance/manage/account_list.html:49
+msgid "Personal"
+msgstr "Физическое лицо"
+
+#: shop_epower/finance/models/customer_account.py:12
+#: templates/finance/manage/account_list.html:52
+msgid "Legal"
+msgstr "Юридическое лицо"
+
+#: shop_epower/finance/models/customer_account.py:16
+msgid "Active"
+msgstr "Активен"
+
+#: shop_epower/finance/models/customer_account.py:17
+#: templates/finance/manage/account_list.html:71
+msgid "Inactive"
+msgstr "Неактивен"
+
+#: shop_epower/finance/models/customer_account.py:29
+#: templates/finance/manage/account_list.html:40
+#: templates/finance/manage/account_list.html:114
+msgid "Account type"
+msgstr "Тип финансового счёта"
+
+#: shop_epower/finance/models/customer_account.py:44
+msgid "Legal tax ID snapshot"
+msgstr "ИНН юридического лица на момент создания"
+
+#: shop_epower/finance/models/customer_account.py:51
+#: shop_epower/suppliers/models/currency_rate.py:15
+#: shop_epower/suppliers/models/supplier_product.py:47
+#: templates/catalog/product_detail.html:116
+msgid "Currency"
+msgstr "Валюта"
+
+#: shop_epower/finance/models/customer_account.py:57
+msgid "Available balance"
+msgstr "Свободные средства"
+
+#: shop_epower/finance/models/customer_account.py:64
+msgid "Debt balance"
+msgstr "Долг по отгрузкам"
+
+#: shop_epower/finance/models/customer_account.py:89
+#: templates/finance/manage/account_list.html:6
+#: templates/includes/navbar.html:88
+msgid "Customer accounts"
+msgstr "Финансовые счета"
+
+#: shop_epower/finance/models/customer_account_status_history.py:20
+#: shop_epower/payments/models/payment_history.py:21
+msgid "Old status"
+msgstr "Прежний статус"
+
+#: shop_epower/finance/models/customer_account_status_history.py:26
+#: shop_epower/payments/models/payment_history.py:27
+msgid "New status"
+msgstr "Новый статус"
+
+#: shop_epower/finance/models/customer_account_status_history.py:31
+#: templates/finance/manage/account_detail.html:176
+msgid "Reason"
+msgstr "Причина"
+
+#: shop_epower/finance/models/customer_account_status_history.py:35
+#: shop_epower/payments/models/payment_history.py:39
+#: templates/finance/manage/account_detail.html:178
+#: templates/payments/manage/payment_detail.html:267
+msgid "Changed by"
+msgstr "Кто изменил"
+
+#: shop_epower/finance/models/customer_account_status_history.py:48
+msgid "Customer account status history"
+msgstr "История статусов финансового счёта"
+
+#: shop_epower/finance/models/customer_account_status_history.py:49
+msgid "Customer account status histories"
+msgstr "Истории статусов финансовых счетов"
+
+#: shop_epower/finance/services/customer_account.py:18
+msgid "User must be saved before creating a customer account."
+msgstr "Перед созданием финансового счёта необходимо сохранить пользователя."
+
+#: shop_epower/finance/services/customer_account.py:34
+msgid "Legal profile must be saved before creating a legal customer account."
+msgstr "Перед созданием финансового счёта юридического лица необходимо сохранить реквизиты компании."
+
+#: shop_epower/finance/services/customer_account.py:38
+msgid "Legal profile must be enabled for legal purchasing."
+msgstr "Для покупок от юридического лица необходимо включить реквизиты компании."
+
+#: shop_epower/finance/services/customer_account.py:42
+msgid "Company name is required to create a legal customer account."
+msgstr "Для создания финансового счёта юридического лица необходимо указать название компании."
+
+#: shop_epower/finance/services/customer_account.py:46
+msgid "Tax ID is required to create a legal customer account."
+msgstr "Для создания финансового счёта юридического лица необходимо указать ИНН."
+
+#: shop_epower/finance/services/customer_account.py:50
+msgid "Legal address is required to create a legal customer account."
+msgstr "Для создания финансового счёта юридического лица необходимо указать юридический адрес."
+
+#: shop_epower/finance/services/customer_account.py:55
+msgid "Bank name is required to create a legal customer account."
+msgstr "Для создания финансового счёта юридического лица необходимо указать название банка."
+
+#: shop_epower/finance/services/customer_account.py:60
+msgid "Bank account is required to create a legal customer account."
+msgstr "Для создания финансового счёта юридического лица необходимо указать расчётный счёт."
+
+#: shop_epower/finance/services/customer_account.py:85
+msgid "Customer account must be saved before changing its status."
+msgstr "Перед изменением статуса финансового счёта его необходимо сохранить."
+
+#: shop_epower/finance/services/customer_account.py:89
+msgid "Unsupported customer account status."
+msgstr "Недопустимый статус финансового счёта."
+
+#: shop_epower/finance/services/customer_account.py:92
+msgid "Status change reason is required."
+msgstr "Необходимо указать причину изменения статуса."
+
+#: shop_epower/finance/services/customer_account.py:97
+msgid "Customer account already has the requested status."
+msgstr "Финансовый счёт уже имеет указанный статус."
+
+#: shop_epower/finance/services/customer_account.py:124
+msgid "Tax ID is required to correct a legal customer account."
+msgstr "Для исправления финансового счёта юридического лица необходимо указать ИНН."
+
+#: shop_epower/finance/services/transactions.py:31
+#: shop_epower/orders/services.py:471 shop_epower/orders/services.py:677
+#: shop_epower/payments/services/payouts.py:82
+#: shop_epower/payments/services/receipts.py:44
+msgid "Operation key is required."
+msgstr "Необходимо указать ключ операции."
+
+#: shop_epower/finance/services/transactions.py:34
+msgid "Unsupported financial operation actor type."
+msgstr "Недопустимый тип исполнителя финансовой операции."
+
+#: shop_epower/finance/services/transactions.py:43
+msgid "created_by is required for human financial operations."
+msgstr "Для финансовой операции, выполненной пользователем, необходимо указать автора."
+
+#: shop_epower/finance/services/transactions.py:55
+msgid "Account currency does not match deployment base currency."
+msgstr "Валюта финансового счёта не совпадает с базовой валютой магазина."
+
+#: shop_epower/finance/services/transactions.py:74
+msgid "Operation key is already used for different transaction data."
+msgstr "Ключ операции уже использован для операции с другими данными."
+
+#: shop_epower/finance/services/transactions.py:82
+msgid "Customer account debt must be settled before payout."
+msgstr "Перед возвратом средств необходимо погасить долг по финансовому счёту."
+
+#: shop_epower/finance/services/transactions.py:89
+msgid "Inactive customer account cannot receive new debt."
+msgstr "По неактивному финансовому счёту нельзя начислять новый долг."
+
+#: shop_epower/finance/services/transactions.py:95
+msgid "Resulting available balance cannot be negative."
+msgstr "Остаток свободных средств не может быть отрицательным."
+
+#: shop_epower/finance/services/transactions.py:98
+msgid "Resulting debt balance cannot be negative."
+msgstr "Остаток долга не может быть отрицательным."
+
+#: shop_epower/finance/services/transactions.py:130
+msgid "Amount must be a Decimal."
+msgstr "Сумма должна быть десятичным числом типа Decimal."
+
+#: shop_epower/finance/services/transactions.py:133
+msgid "Amount must be finite."
+msgstr "Сумма должна быть конечным числом."
+
+#: shop_epower/finance/services/transactions.py:136
+msgid "Amount must be greater than zero."
+msgstr "Сумма должна быть больше нуля."
+
+#: shop_epower/finance/services/transactions.py:139
+msgid "Amount must have no more than two decimal places."
+msgstr "Сумма должна содержать не более двух знаков после запятой."
+
+#: shop_epower/finance/services/transactions.py:266
+msgid "Payout reason is required."
+msgstr "Необходимо указать причину возврата средств."
+
+#: shop_epower/finance/services/transactions.py:289
+msgid "Reversal comment is required."
+msgstr "Необходимо указать комментарий к сторно."
+
+#: shop_epower/finance/services/transactions.py:300
+msgid "Original transaction currency does not match account currency."
+msgstr "Валюта исходной операции не совпадает с валютой финансового счёта."
+
+#: shop_epower/finance/services/transactions.py:304
+msgid "A reversal transaction cannot be reversed."
+msgstr "Операцию сторно нельзя сторнировать."
+
+#: shop_epower/finance/services/transactions.py:314
+msgid "Transaction has already been reversed."
+msgstr "Операция уже сторнирована."
+
+#: shop_epower/finance/views_manager.py:79
+msgid "Back to accounts"
+msgstr "К финансовым счетам"
+
+#: shop_epower/finance/views_manager.py:81
+#: templates/orders/manage/fund_assignment_cancel_form.html:13
+#: templates/orders/manage/fund_assignment_form.html:13
+#: templates/payments/manage/receipt_form.html:13
+msgid "Back to order"
+msgstr "К заказу"
+
+#: shop_epower/notifications/apps.py:7
+msgid "Notifications"
+msgstr "Уведомления"
+
+#: shop_epower/notifications/services.py:16
+#, python-format
+msgid "Your Order #%(order_id)s has been created"
+msgstr "Ваш заказ №%(order_id)s создан"
+
+#: shop_epower/notifications/services.py:20
+#, python-format
+msgid ""
+"Hello %(name)s,\n"
+"\n"
+"Your order #%(order_id)s has been successfully created.\n"
+"Total: %(amount)s %(currency)s.\n"
+"Thank you for shopping with us!"
+msgstr ""
+"Здравствуйте, %(name)s!\n"
+"\n"
+"Ваш заказ №%(order_id)s успешно создан.\n"
+"Сумма: %(amount)s %(currency)s.\n"
+"Спасибо за покупку!"
+
+#: shop_epower/notifications/services.py:46
+#, python-format
+msgid "New Order #%(order_id)s Created"
+msgstr "Создан новый заказ №%(order_id)s"
+
+#: shop_epower/notifications/services.py:48
+#, python-format
+msgid "Order #%(order_id)s has been created by %(name)s (%(email)s). Total: %(amount)s %(currency)s."
+msgstr "Клиент %(name)s (%(email)s) создал заказ №%(order_id)s. Сумма: %(amount)s %(currency)s."
+
+#: shop_epower/orders/apps.py:8 shop_epower/orders/models/order.py:206
+msgid "Orders"
+msgstr "Заказы"
+
+#: shop_epower/orders/forms.py:12
+msgid "Amount to assign"
+msgstr "Сумма назначения"
+
+#: shop_epower/orders/forms.py:25 shop_epower/payments/forms.py:35
+#: shop_epower/payments/models/payment.py:94
+#: templates/payments/manage/payment_detail.html:62
+msgid "Manager comment"
+msgstr "Комментарий менеджера"
+
+#: shop_epower/orders/forms.py:42 shop_epower/orders/models/order.py:72
+#: shop_epower/payments/forms.py:52
+#: templates/orders/manage/order_detail.html:671
+msgid "Cancellation reason"
+msgstr "Причина отмены"
+
+#: shop_epower/orders/forms.py:59
+msgid "New quantity"
+msgstr "Новое количество"
+
+#: shop_epower/orders/forms.py:70
+msgid "Reason for change"
+msgstr "Причина изменения"
+
+#: shop_epower/orders/forms.py:95
+msgid "Reason for removal"
+msgstr "Причина удаления"
+
+#: shop_epower/orders/forms.py:97 shop_epower/orders/forms.py:134
+msgid "Visible to staff only."
+msgstr "Видно только сотрудникам."
+
+#: shop_epower/orders/forms.py:132
+msgid "Reason for addition"
+msgstr "Причина добавления"
+
+#: shop_epower/orders/models/order.py:10
+msgid "New"
+msgstr "Новый"
+
+#: shop_epower/orders/models/order.py:11
+msgid "Processing"
+msgstr "В обработке"
+
+#: shop_epower/orders/models/order.py:12
+#: shop_epower/payments/models/payment.py:11
+msgid "Paid"
+msgstr "Оплачено"
+
+#: shop_epower/orders/models/order.py:13
+msgid "Shipped"
+msgstr "Отгружен"
+
+#: shop_epower/orders/models/order.py:14
+msgid "Completed"
+msgstr "Завершён"
+
+#: shop_epower/orders/models/order.py:15
+#: shop_epower/payments/models/invoice.py:11
+#: shop_epower/payments/models/payment.py:12
+msgid "Cancelled"
+msgstr "Отменено"
+
+#: shop_epower/orders/models/order.py:19
+#: templates/orders/manage/order_detail.html:676
+msgid "Client refused"
+msgstr "Отказ клиента"
+
+#: shop_epower/orders/models/order.py:20
+#: templates/orders/manage/order_detail.html:679
+msgid "Supplier unavailable"
+msgstr "Товар недоступен у поставщика"
+
+#: shop_epower/orders/models/order.py:21 shop_epower/orders/models/order.py:119
+#: templates/orders/manage/order_detail.html:682
+msgid "Delivery cost"
+msgstr "Стоимость доставки"
+
+#: shop_epower/orders/models/order.py:22 shop_epower/orders/models/order.py:36
+#: templates/cart/detail.html:190 templates/orders/manage/order_detail.html:685
+#: templates/orders/manage/order_detail.html:910
+msgid "Other"
+msgstr "Другое"
+
+#: shop_epower/orders/models/order.py:26 templates/cart/detail.html:111
+#: templates/orders/manage/order_detail.html:880
+msgid "Pickup"
+msgstr "Самовывоз"
+
+#: shop_epower/orders/models/order.py:27 templates/cart/detail.html:115
+#: templates/orders/manage/order_detail.html:884
+msgid "Shipping"
+msgstr "Доставка"
+
+#: shop_epower/orders/models/order.py:31 templates/cart/detail.html:182
+#: templates/orders/manage/order_detail.html:902
+msgid "Post"
+msgstr "Почта"
+
+#: shop_epower/orders/models/order.py:34 templates/cart/detail.html:186
+#: templates/orders/manage/order_detail.html:906
+msgid "Transport company"
+msgstr "Транспортная компания"
+
+#: shop_epower/orders/models/order.py:64 templates/cart/detail.html:122
+#: templates/orders/manage/order_list.html:116
+msgid "Payment method"
+msgstr "Способ оплаты"
+
+#: shop_epower/orders/models/order.py:79
+#: shop_epower/payments/models/invoice.py:183
+#: templates/orders/manage/order_detail.html:818
+#: templates/payments/manage/payment_detail.html:160
+#: templates/payments/manage/payment_detail.html:203
+msgid "Cancellation comment"
+msgstr "Комментарий к отмене"
+
+#: shop_epower/orders/models/order.py:84 templates/cart/detail.html:102
+#: templates/orders/manage/order_detail.html:871
+msgid "Delivery method"
+msgstr "Способ доставки"
+
+#: shop_epower/orders/models/order.py:91 templates/cart/detail.html:170
+#: templates/orders/manage/order_detail.html:893
+msgid "Delivery provider"
+msgstr "Служба доставки"
+
+#: shop_epower/orders/models/order.py:98 templates/cart/detail.html:197
+#: templates/orders/manage/order_detail.html:917
+msgid "Delivery address"
+msgstr "Адрес доставки"
+
+#: shop_epower/orders/models/order.py:104 templates/cart/detail.html:208
+msgid "Delivery comment"
+msgstr "Комментарий к доставке"
+
+#: shop_epower/orders/models/order.py:109 templates/cart/detail.html:220
+#: templates/orders/detail.html:64
+msgid "Order comment"
+msgstr "Комментарий к заказу"
+
+#: shop_epower/orders/models/order.py:114
+#: templates/orders/manage/order_detail.html:967
+msgid "Manager delivery comment"
+msgstr "Комментарий менеджера к доставке"
+
+#: shop_epower/orders/models/order.py:128
+#: templates/orders/manage/order_detail.html:961
+msgid "Delivery paid by customer on receipt"
+msgstr "Доставка оплачивается покупателем при получении"
+
+#: shop_epower/orders/models/order.py:133
+msgid "Is legal entity"
+msgstr "Юридическое лицо"
+
+#: shop_epower/orders/models/order.py:138
+msgid "Customer name"
+msgstr "Имя покупателя"
+
+#: shop_epower/orders/models/order.py:143
+#: templates/orders/manage/unpaid_order_list.html:13
+#: templates/payments/manage/payment_list.html:82
+msgid "Customer email"
+msgstr "Электронная почта клиента"
+
+#: shop_epower/orders/models/order.py:147
+msgid "Customer phone"
+msgstr "Телефон покупателя"
+
+#: shop_epower/orders/models/order.py:159
+#: shop_epower/payments/models/company_settings.py:18
+#: shop_epower/payments/services/invoice_pdf.py:152
+#: shop_epower/payments/services/invoice_pdf.py:216
+msgid "Tax ID"
+msgstr "УНП / ИНН"
+
+#: shop_epower/orders/models/order.py:170
+#: shop_epower/payments/models/company_settings.py:42
+msgid "Bank name"
+msgstr "Название банка"
+
+#: shop_epower/orders/models/order.py:182
+#: shop_epower/orders/models/order_item.py:39
+#: shop_epower/payments/models/invoice_item.py:29
+msgid "Total price"
+msgstr "Общая стоимость"
+
+#: shop_epower/orders/models/order.py:210
+#, python-format
+msgid "Order #%(order)s by %(email)s"
+msgstr "Заказ №%(order)s, %(email)s"
+
+#: shop_epower/orders/models/order_fund_assignment.py:47
+#, python-format
+msgid "Fund assignment #%(assignment)s for Order #%(order)s"
+msgstr "Назначение средств №%(assignment)s на заказ №%(order)s"
+
+#: shop_epower/orders/models/order_item.py:24
+#: shop_epower/payments/models/invoice_item.py:16
+msgid "Product name"
+msgstr "Название товара"
+
+#: shop_epower/orders/models/order_item.py:29
+#: shop_epower/payments/models/invoice_item.py:21
+#: shop_epower/payments/services/invoice_pdf.py:349
+msgid "Unit price"
+msgstr "Цена за единицу"
+
+#: shop_epower/orders/models/order_item.py:51
+#: shop_epower/orders/models/order_stock_reservation.py:10
+msgid "Order item"
+msgstr "Позиция заказа"
+
+#: shop_epower/orders/models/order_item.py:52
+#: shop_epower/payments/services/invoice_pdf.py:320
+#: templates/orders/detail.html:322
+#: templates/orders/manage/order_detail.html:1016
+msgid "Order items"
+msgstr "Состав заказа"
+
+#: shop_epower/orders/models/order_item_change.py:9
+msgid "Added"
+msgstr "Добавлено"
+
+#: shop_epower/orders/models/order_item_change.py:10
+msgid "Reduced"
+msgstr "Уменьшено"
+
+#: shop_epower/orders/models/order_item_change.py:11
+msgid "Removed"
+msgstr "Удалено"
+
+#: shop_epower/orders/models/order_stock_reservation.py:17
+msgid "Supplier product"
+msgstr "Товар поставщика"
+
+#: shop_epower/orders/models/order_stock_reservation.py:32
+msgid "Order stock reservation"
+msgstr "Резерв товара заказа"
+
+#: shop_epower/orders/models/order_stock_reservation.py:33
+msgid "Order stock reservations"
+msgstr "Резервы товаров заказа"
+
+#: shop_epower/orders/selectors.py:179 shop_epower/orders/services.py:1472
+msgid "Order currency must match the current base currency."
+msgstr "Валюта заказа должна совпадать с текущей базовой валютой."
+
+#: shop_epower/orders/selectors.py:189 shop_epower/orders/services.py:1501
+msgid "No current supplier price is available for this product."
+msgstr "Для этого товара нет актуальной цены поставщика."
+
+#: shop_epower/orders/selectors.py:199 shop_epower/orders/services.py:1513
+msgid "A positive current product price is required."
+msgstr "Текущая цена товара должна быть положительной."
+
+#: shop_epower/orders/services.py:64
+msgid "User must be authenticated."
+msgstr "Для оформления заказа необходимо войти в аккаунт."
+
+#: shop_epower/orders/services.py:68 shop_epower/orders/views.py:52
+msgid "Complete your profile before placing an order."
+msgstr "Заполните профиль перед оформлением заказа."
+
+#: shop_epower/orders/services.py:72
+msgid "Cart does not belong to user."
+msgstr "Корзина не принадлежит этому пользователю."
+
+#: shop_epower/orders/services.py:79
+msgid "Cart is empty."
+msgstr "Корзина пуста."
+
+#: shop_epower/orders/services.py:103
+msgid "Legal customer account is required to place an order."
+msgstr "Для оформления заказа необходим финансовый счёт юридического лица."
+
+#: shop_epower/orders/services.py:107
+msgid "Personal customer account is required to place an order."
+msgstr "Для оформления заказа необходим личный счёт клиента."
+
+#: shop_epower/orders/services.py:209
+#, python-format
+msgid "Not enough stock for product: %(product)s"
+msgstr "Недостаточно доступного товара: %(product)s"
+
+#: shop_epower/orders/services.py:248
+msgid "Only active users can cancel orders."
+msgstr "Отменять заказы могут только активные пользователи."
+
+#: shop_epower/orders/services.py:256
+msgid "Order does not belong to user."
+msgstr "Заказ не принадлежит пользователю."
+
+#: shop_epower/orders/services.py:259
+msgid "Only new orders can be cancelled."
+msgstr "Отменить можно только новый заказ."
+
+#: shop_epower/orders/services.py:310
+msgid "Only managers and admins can update order status."
+msgstr "Изменять статус заказа могут только менеджеры и администраторы."
+
+#: shop_epower/orders/services.py:339
+msgid "Invalid order status transition."
+msgstr "Недопустимое изменение статуса заказа."
+
+#: shop_epower/orders/services.py:406
+msgid "Only manager or admin can update delivery."
+msgstr "Изменять доставку могут только менеджеры и администраторы."
+
+#: shop_epower/orders/services.py:411
+msgid "Delivery can be updated only for processing orders."
+msgstr "Изменять доставку можно только у заказов в обработке."
+
+#: shop_epower/orders/services.py:467
+msgid "Only managers and administrators can assign order funds."
+msgstr "Назначать средства на заказ могут только менеджеры и администраторы."
+
+#: shop_epower/orders/services.py:474 shop_epower/orders/services.py:680
+#: shop_epower/payments/services/payouts.py:85
+#: shop_epower/payments/services/receipts.py:47
+msgid "Operation key is too long."
+msgstr "Ключ операции слишком длинный."
+
+#: shop_epower/orders/services.py:486
+msgid "Funds cannot be assigned to an order in this status."
+msgstr "Нельзя назначить средства на заказ в этом статусе."
+
+#: shop_epower/orders/services.py:499
+msgid "Completed order must have a matching shipment."
+msgstr "У завершённого заказа должна быть соответствующая отгрузка."
+
+#: shop_epower/orders/services.py:520 shop_epower/orders/services.py:858
+#: shop_epower/payments/services/receipts.py:207
+msgid "Order must reference its owner's matching customer account."
+msgstr "Заказ должен быть связан с соответствующим финансовым счётом его владельца."
+
+#: shop_epower/orders/services.py:525 shop_epower/orders/services.py:863
+#: shop_epower/payments/services/receipts.py:211
+msgid "Order currency must match account currency."
+msgstr "Валюта заказа должна совпадать с валютой финансового счёта."
+
+#: shop_epower/orders/services.py:552
+msgid "Operation key is already used for another order."
+msgstr "Ключ операции уже использован для другого заказа."
+
+#: shop_epower/orders/services.py:568
+msgid "Assignment exceeds the remaining order amount."
+msgstr "Назначаемая сумма превышает остаток суммы заказа."
+
+#: shop_epower/orders/services.py:625
+msgid "Not enough unassigned deposit funds."
+msgstr "Недостаточно неназначенных средств поступлений."
+
+#: shop_epower/orders/services.py:674
+#: shop_epower/payments/services/invoice.py:211
+msgid "Cancellation comment is required."
+msgstr "Необходимо указать комментарий к отмене."
+
+#: shop_epower/orders/services.py:697
+msgid "Assignment cannot be cancelled in this order status."
+msgstr "Нельзя отменить назначение средств при этом статусе заказа."
+
+#: shop_epower/orders/services.py:724
+msgid "Assignment must reference a matching funds assignment transaction."
+msgstr "Назначение должно быть связано с соответствующей операцией назначения средств."
+
+#: shop_epower/orders/services.py:766
+msgid "Only managers and administrators can cancel order fund assignments."
+msgstr "Отменять назначение средств на заказ могут только менеджеры и администраторы."
+
+#: shop_epower/orders/services.py:795
+msgid "Only managers and administrators can complete order shipment."
+msgstr "Завершать отгрузку заказа могут только менеджеры и администраторы."
+
+#: shop_epower/orders/services.py:810
+msgid "Only processing orders can be shipped."
+msgstr "Отгрузить можно только заказ в обработке."
+
+#: shop_epower/orders/services.py:819
+msgid "Cannot ship an order without items."
+msgstr "Нельзя отгрузить заказ без позиций."
+
+#: shop_epower/orders/services.py:837
+msgid "Order total does not match items and delivery."
+msgstr "Сумма заказа не совпадает с суммой позиций и доставки."
+
+#: shop_epower/orders/services.py:913
+msgid "Assigned funds exceed the shipment amount."
+msgstr "Назначенные средства превышают сумму отгрузки."
+
+#: shop_epower/orders/services.py:1020
+msgid "Assignment sources do not match its amount."
+msgstr "Сумма источников назначения не совпадает с суммой назначения."
+
+#: shop_epower/orders/services.py:1096 shop_epower/orders/services.py:1274
+#: shop_epower/orders/services.py:1423
+msgid "Only managers and administrators can change order items."
+msgstr "Изменять позиции заказа могут только менеджеры и администраторы."
+
+#: shop_epower/orders/services.py:1105 shop_epower/orders/services.py:1283
+#: shop_epower/orders/services.py:1432
+msgid "Order items can be changed only for processing orders."
+msgstr "Изменять позиции можно только у заказов в обработке."
+
+#: shop_epower/orders/services.py:1110 shop_epower/orders/services.py:1288
+#: shop_epower/orders/services.py:1437
+msgid "Order items cannot be changed after shipment."
+msgstr "Нельзя изменить позиции заказа после отгрузки."
+
+#: shop_epower/orders/services.py:1117 shop_epower/orders/services.py:1295
+#: shop_epower/orders/services.py:1444
+#: templates/orders/manage/order_detail.html:1049
+#: templates/orders/manage/order_item_card.html:80
+msgid "Cancel the issued invoice before changing order items."
+msgstr "Отмените выставленный счёт перед изменением позиций заказа."
+
+#: shop_epower/orders/services.py:1125 shop_epower/orders/services.py:1300
+#: shop_epower/orders/services.py:1449
+msgid "Order item change reason is required."
+msgstr "Необходимо указать причину изменения позиций заказа."
+
+#: shop_epower/orders/services.py:1140
+msgid "New quantity must be a positive integer below the current quantity."
+msgstr "Новое количество должно быть положительным целым числом меньше текущего количества."
+
+#: shop_epower/orders/services.py:1158 shop_epower/orders/services.py:1327
+msgid "Reserved quantity does not match order item quantity."
+msgstr "Количество в резерве не совпадает с количеством в позиции заказа."
+
+#: shop_epower/orders/services.py:1310
+msgid "Cannot remove the last order item."
+msgstr "Нельзя удалить последнюю позицию заказа."
+
+#: shop_epower/orders/services.py:1458
+msgid "Quantity must be a positive integer."
+msgstr "Количество должно быть положительным целым числом."
+
+#: shop_epower/orders/services.py:1467
+msgid "Confirmed unit price must be a positive decimal amount."
+msgstr "Подтверждённая цена за единицу должна быть положительным числом."
+
+#: shop_epower/orders/services.py:1481
+msgid "Only active products can be added to an order."
+msgstr "В заказ можно добавить только активные товары."
+
+#: shop_epower/orders/services.py:1518
+msgid "Product price has changed. Confirm the current price again."
+msgstr "Цена товара изменилась. Подтвердите текущую цену повторно."
+
+#: shop_epower/orders/services.py:1596
+msgid "At least one order item is required."
+msgstr "Необходима хотя бы одна позиция заказа."
+
+#: shop_epower/orders/views.py:67
+msgid "Cart not found"
+msgstr "Корзина не найдена."
+
+#: shop_epower/orders/views.py:85
+msgid "Online payment integration is currently under approval. At the moment you can pay by invoice or on receipt."
+msgstr "Подключение онлайн-оплаты находится на согласовании. Сейчас вы можете оплатить по счёту или при получении."
+
+#: shop_epower/orders/views_manager.py:84
+#: shop_epower/orders/views_manager.py:464
+#: shop_epower/orders/views_manager.py:504
+#: shop_epower/orders/views_manager.py:601
+#: shop_epower/orders/views_manager.py:678
+#: shop_epower/orders/views_manager.py:810
+#: shop_epower/orders/views_manager.py:1077
+#: shop_epower/orders/views_manager.py:1156
+#: shop_epower/payments/views_manager.py:76
+#: shop_epower/payments/views_manager.py:196
+#: shop_epower/payments/views_manager.py:251
+#: shop_epower/payments/views_manager.py:338
+#: shop_epower/payments/views_manager.py:427
+#: shop_epower/payments/views_manager.py:510
+msgid "Manager or admin access required."
+msgstr "Требуется доступ менеджера или администратора."
+
+#: shop_epower/orders/views_manager.py:560
+msgid "Funds assigned to the order."
+msgstr "Средства назначены на заказ."
+
+#: shop_epower/orders/views_manager.py:658
+msgid "Fund assignment cancelled."
+msgstr "Назначение средств отменено."
+
+#: shop_epower/orders/views_manager.py:709
+msgid "Order status updated successfully."
+msgstr "Статус заказа обновлён."
+
+#: shop_epower/orders/views_manager.py:787
+msgid "Delivery information updated successfully."
+msgstr "Информация о доставке обновлена."
+
+#: shop_epower/orders/views_manager.py:882
+msgid "Unsupported addition action."
+msgstr "Неподдерживаемое действие добавления."
+
+#: shop_epower/orders/views_manager.py:929
+msgid "Order items added."
+msgstr "Позиции добавлены в заказ."
+
+#: shop_epower/orders/views_manager.py:1051
+#: shop_epower/orders/views_manager.py:1056
+msgid "Invalid item selected."
+msgstr "Выбрана недопустимая позиция."
+
+#: shop_epower/orders/views_manager.py:1122
+msgid "Order item quantity reduced."
+msgstr "Количество в позиции заказа уменьшено."
+
+#: shop_epower/orders/views_manager.py:1200
+msgid "Order item removed."
+msgstr "Позиция удалена из заказа."
+
+#: shop_epower/payments/admin.py:114
+msgid "Company information"
+msgstr "Сведения о компании"
+
+#: shop_epower/payments/admin.py:123
+msgid "Registration information"
+msgstr "Регистрационные сведения"
+
+#: shop_epower/payments/admin.py:133
+msgid "Addresses"
+msgstr "Адреса"
+
+#: shop_epower/payments/admin.py:142
+msgid "Bank details"
+msgstr "Банковские реквизиты"
+
+#: shop_epower/payments/admin.py:153
+msgid "Contacts"
+msgstr "Контакты"
+
+#: shop_epower/payments/apps.py:7 shop_epower/payments/models/payment.py:110
+#: templates/includes/navbar.html:81 templates/orders/detail.html:172
+#: templates/orders/manage/order_detail.html:365
+#: templates/payments/manage/payment_list.html:8
+msgid "Payments"
+msgstr "Денежные операции"
+
+#: shop_epower/payments/choices.py:6 templates/cart/detail.html:131
+#: templates/cart/detail.html:155
+msgid "On receipt"
+msgstr "При получении"
+
+#: shop_epower/payments/choices.py:7 templates/cart/detail.html:135
+#: templates/cart/detail.html:154
+msgid "By invoice"
+msgstr "По счёту на оплату"
+
+#: shop_epower/payments/choices.py:8 templates/cart/detail.html:139
+#: templates/cart/detail.html:147
+#: templates/payments/manage/payment_list.html:130
+#: templates/payments/manage/payment_list.html:227
+msgid "Online payment"
+msgstr "Онлайн-оплата"
+
+#: shop_epower/payments/forms.py:12
+msgid "Amount received"
+msgstr "Полученная сумма"
+
+#: shop_epower/payments/forms.py:25
+msgid "Receipt method"
+msgstr "Способ поступления"
+
+#: shop_epower/payments/forms.py:27
+#: templates/payments/manage/payment_list.html:221
+msgid "Office payment"
+msgstr "Оплата в офисе"
+
+#: shop_epower/payments/forms.py:28
+#: shop_epower/payments/models/customer_payout.py:9
+#: templates/payments/manage/payment_list.html:126
+#: templates/payments/manage/payment_list.html:225
+msgid "Bank transfer"
+msgstr "Банковский перевод"
+
+#: shop_epower/payments/forms.py:69
+msgid "Amount to return"
+msgstr "Сумма к возврату"
+
+#: shop_epower/payments/forms.py:83
+msgid "Payout method"
+msgstr "Способ возврата средств"
+
+#: shop_epower/payments/forms.py:91
+msgid "Payout reason"
+msgstr "Причина возврата средств"
+
+#: shop_epower/payments/models/company_settings.py:12
+msgid "Short company name"
+msgstr "Краткое название компании"
+
+#: shop_epower/payments/models/company_settings.py:23
+msgid "Tax registration reason code"
+msgstr "КПП"
+
+#: shop_epower/payments/models/company_settings.py:29
+msgid "State registration number"
+msgstr "ОГРН"
+
+#: shop_epower/payments/models/company_settings.py:37
+#: shop_epower/payments/services/invoice_pdf.py:160
+msgid "Actual address"
+msgstr "Фактический адрес"
+
+#: shop_epower/payments/models/company_settings.py:52
+#: shop_epower/payments/services/invoice_pdf.py:172
+msgid "Bank code"
+msgstr "Код банка"
+
+#: shop_epower/payments/models/company_settings.py:58
+#: shop_epower/payments/services/invoice_pdf.py:176
+msgid "Correspondent account"
+msgstr "Корреспондентский счёт"
+
+#: shop_epower/payments/models/company_settings.py:85
+#: shop_epower/payments/models/company_settings.py:86
+msgid "Company settings"
+msgstr "Настройки компании"
+
+#: shop_epower/payments/models/customer_payout.py:8
+#: templates/payments/manage/payment_list.html:223
+msgid "Cash"
+msgstr "Наличные"
+
+#: shop_epower/payments/models/customer_payout.py:21
+#: shop_epower/payments/models/customer_payout_source.py:25
+#: shop_epower/payments/models/invoice.py:172
+#: shop_epower/payments/models/payment.py:69
+#: templates/payments/manage/payment_detail.html:48
+#: templates/payments/manage/payment_detail.html:114
+#: templates/payments/manage/payment_list.html:238
+#: templates/payments/manage/receipt_cancellation_form.html:21
+msgid "Amount"
+msgstr "Сумма"
+
+#: shop_epower/payments/models/customer_payout.py:27
+#: shop_epower/payments/models/payment.py:49
+#: templates/payments/manage/payment_detail.html:45
+#: templates/payments/manage/payment_list.html:115
+#: templates/payments/manage/payment_list.html:218
+msgid "Method"
+msgstr "Способ"
+
+#: shop_epower/payments/models/customer_payout.py:38
+msgid "Customer payout"
+msgstr "Возврат средств покупателю"
+
+#: shop_epower/payments/models/customer_payout.py:39
+msgid "Customer payouts"
+msgstr "Возвраты средств покупателям"
+
+#: shop_epower/payments/models/customer_payout_source.py:19
+#: shop_epower/payments/models/payment.py:41
+msgid "Deposit transaction"
+msgstr "Операция зачисления"
+
+#: shop_epower/payments/models/customer_payout_source.py:31
+msgid "Customer payout source"
+msgstr "Источник возврата средств покупателю"
+
+#: shop_epower/payments/models/customer_payout_source.py:32
+msgid "Customer payout sources"
+msgstr "Источники возвратов средств покупателям"
+
+#: shop_epower/payments/models/invoice.py:10
+msgid "Issued"
+msgstr "Выставлен"
+
+#: shop_epower/payments/models/invoice.py:23
+#: shop_epower/payments/models/payment.py:109
+#: shop_epower/payments/models/payment_history.py:15
+#: templates/payments/manage/payment_detail.html:8
+#: templates/payments/manage/receipt_cancellation_form.html:15
+msgid "Payment"
+msgstr "Платёж"
+
+#: shop_epower/payments/models/invoice.py:31
+#: templates/payments/manage/payment_detail.html:104
+msgid "Invoice number"
+msgstr "Номер счёта на оплату"
+
+#: shop_epower/payments/models/invoice.py:46
+msgid "Seller company name"
+msgstr "Название компании продавца"
+
+#: shop_epower/payments/models/invoice.py:51
+msgid "Seller short company name"
+msgstr "Краткое название компании продавца"
+
+#: shop_epower/payments/models/invoice.py:57
+msgid "Seller tax ID"
+msgstr "ИНН продавца"
+
+#: shop_epower/payments/models/invoice.py:62
+msgid "Seller tax registration reason code"
+msgstr "КПП продавца"
+
+#: shop_epower/payments/models/invoice.py:68
+msgid "Seller state registration number"
+msgstr "ОГРН продавца"
+
+#: shop_epower/payments/models/invoice.py:73
+msgid "Seller legal address"
+msgstr "Юридический адрес продавца"
+
+#: shop_epower/payments/models/invoice.py:76
+msgid "Seller actual address"
+msgstr "Фактический адрес продавца"
+
+#: shop_epower/payments/models/invoice.py:81
+msgid "Seller bank name"
+msgstr "Название банка продавца"
+
+#: shop_epower/payments/models/invoice.py:86
+msgid "Seller bank account"
+msgstr "Расчётный счёт продавца"
+
+#: shop_epower/payments/models/invoice.py:91
+msgid "Seller bank code"
+msgstr "БИК продавца"
+
+#: shop_epower/payments/models/invoice.py:97
+msgid "Seller correspondent account"
+msgstr "Корреспондентский счёт продавца"
+
+#: shop_epower/payments/models/invoice.py:103
+msgid "Seller phone"
+msgstr "Телефон продавца"
+
+#: shop_epower/payments/models/invoice.py:109
+msgid "Seller email"
+msgstr "Электронная почта продавца"
+
+#: shop_epower/payments/models/invoice.py:116
+msgid "Buyer name"
+msgstr "Имя покупателя"
+
+#: shop_epower/payments/models/invoice.py:122
+#: templates/payments/manage/payment_detail.html:125
+msgid "Buyer email"
+msgstr "Электронная почта покупателя"
+
+#: shop_epower/payments/models/invoice.py:127
+msgid "Buyer phone"
+msgstr "Телефон покупателя"
+
+#: shop_epower/payments/models/invoice.py:133
+msgid "Buyer address"
+msgstr "Адрес покупателя"
+
+#: shop_epower/payments/models/invoice.py:138
+msgid "Buyer is legal entity"
+msgstr "Покупатель — юридическое лицо"
+
+#: shop_epower/payments/models/invoice.py:143
+msgid "Buyer company name"
+msgstr "Название компании покупателя"
+
+#: shop_epower/payments/models/invoice.py:149
+#: templates/payments/manage/payment_detail.html:136
+msgid "Buyer tax ID"
+msgstr "ИНН покупателя"
+
+#: shop_epower/payments/models/invoice.py:155
+msgid "Buyer legal address"
+msgstr "Юридический адрес покупателя"
+
+#: shop_epower/payments/models/invoice.py:160
+msgid "Buyer bank name"
+msgstr "Название банка покупателя"
+
+#: shop_epower/payments/models/invoice.py:166
+msgid "Buyer bank account"
+msgstr "Расчётный счёт покупателя"
+
+#: shop_epower/payments/models/invoice.py:188
+#: templates/payments/manage/payment_detail.html:173
+msgid "Cancelled at"
+msgstr "Дата отмены"
+
+#: shop_epower/payments/models/invoice.py:195
+#: templates/payments/manage/payment_detail.html:166
+msgid "Cancelled by"
+msgstr "Кто отменил"
+
+#: shop_epower/payments/models/invoice.py:212
+#: shop_epower/payments/models/invoice_item.py:10
+#: shop_epower/payments/services/invoice_pdf.py:743
+#: templates/orders/detail.html:205
+#: templates/orders/manage/order_detail.html:715
+#: templates/orders/manage/order_list.html:130
+#: templates/payments/manage/payment_detail.html:86
+msgid "Invoice"
+msgstr "Счёт на оплату"
+
+#: shop_epower/payments/models/invoice.py:213
+#: templates/orders/manage/order_detail.html:1070
+msgid "Invoices"
+msgstr "Счета"
+
+#: shop_epower/payments/models/invoice.py:229
+#, python-format
+msgid "Invoice %(invoice_number)s for Order #%(order_id)s"
+msgstr "Счёт на оплату %(invoice_number)s по заказу №%(order_id)s"
+
+#: shop_epower/payments/models/invoice_item.py:40
+msgid "Invoice item"
+msgstr "Позиция счёта"
+
+#: shop_epower/payments/models/invoice_item.py:41
+msgid "Invoice items"
+msgstr "Позиции счёта"
+
+#: shop_epower/payments/models/payment.py:16
+#: templates/payments/manage/payment_list.html:144
+#: templates/payments/manage/payment_list.html:234
+msgid "Manual"
+msgstr "Вручную"
+
+#: shop_epower/payments/models/payment.py:23
+msgid "Pending"
+msgstr "Ожидает оплаты"
+
+#: shop_epower/payments/models/payment.py:24
+msgid "Failed"
+msgstr "Ошибка оплаты"
+
+#: shop_epower/payments/models/payment.py:62
+#: templates/payments/manage/payment_detail.html:47
+#: templates/payments/manage/payment_list.html:137
+#: templates/payments/manage/payment_list.html:233
+msgid "Provider"
+msgstr "Провайдер"
+
+#: shop_epower/payments/models/payment.py:81
+#: templates/payments/manage/payment_detail.html:49
+msgid "Transaction ID"
+msgstr "Идентификатор транзакции"
+
+#: shop_epower/payments/models/payment.py:88
+#: templates/payments/manage/payment_detail.html:50
+msgid "Provider payment ID"
+msgstr "Идентификатор платежа у провайдера"
+
+#: shop_epower/payments/models/payment.py:133
+#: templates/payments/manage/payment_list.html:148
+#: templates/payments/manage/payment_list.html:234
+msgid "Mock provider (archive)"
+msgstr "Тестовый провайдер (архив)"
+
+#: shop_epower/payments/models/payment.py:138
+#, python-format
+msgid "Payment #%(payment_id)s for Order #%(order_id)s (%(status)s)"
+msgstr "Платёж №%(payment_id)s по заказу №%(order_id)s (%(status)s)"
+
+#: shop_epower/payments/models/payment_history.py:51
+#: templates/payments/manage/payment_detail.html:252
+msgid "Payment history"
+msgstr "История платежей"
+
+#: shop_epower/payments/models/payment_history.py:52
+msgid "Payment histories"
+msgstr "Истории платежей"
+
+#: shop_epower/payments/models/payment_history.py:63
+#, python-format
+msgid "Payment #%(payment_id)s: %(old_status)s -> %(new_status)s"
+msgstr "Платёж №%(payment_id)s: %(old_status)s → %(new_status)s"
+
+#: shop_epower/payments/selectors/money_movements.py:60
+#: shop_epower/payments/selectors/money_movements.py:69
+#: shop_epower/payments/selectors/money_movements.py:125
+#: templates/finance/manage/account_detail.html:115
+#: templates/orders/manage/order_detail.html:434
+#: templates/payments/manage/payment_detail.html:59
+#: templates/payments/manage/payment_list.html:229
+msgid "Unknown"
+msgstr "Неизвестно"
+
+#: shop_epower/payments/services/invoice.py:43
+#: shop_epower/payments/services/invoice.py:82
+#: shop_epower/payments/validators/invoice.py:51
+#: shop_epower/payments/validators/invoice.py:77
+msgid "Invoice can be created only for invoice payment method."
+msgstr "Счёт на оплату можно создать только при оплате по счёту."
+
+#: shop_epower/payments/services/invoice.py:94
+msgid "An issued invoice already exists for this order."
+msgstr "Для этого заказа уже существует выставленный счёт на оплату."
+
+#: shop_epower/payments/services/invoice.py:101
+msgid "Company settings are required to create invoice."
+msgstr "Для создания счёта на оплату необходимо заполнить настройки компании."
+
+#: shop_epower/payments/services/invoice.py:112
+msgid "Customer name is required to create invoice."
+msgstr "Для создания счёта на оплату необходимо указать имя клиента."
+
+#: shop_epower/payments/services/invoice.py:117
+msgid "Customer email is required to create invoice."
+msgstr "Для создания счёта на оплату необходимо указать электронную почту клиента."
+
+#: shop_epower/payments/services/invoice.py:122
+msgid "Customer phone is required to create invoice."
+msgstr "Для создания счёта на оплату необходимо указать телефон клиента."
+
+#: shop_epower/payments/services/invoice.py:128
+msgid "Company name is required to create invoice."
+msgstr "Для создания счёта на оплату необходимо указать название компании."
+
+#: shop_epower/payments/services/invoice.py:133
+msgid "Tax ID is required to create invoice."
+msgstr "Для создания счёта на оплату необходимо указать ИНН."
+
+#: shop_epower/payments/services/invoice.py:138
+msgid "Legal address is required to create invoice."
+msgstr "Для создания счёта на оплату необходимо указать юридический адрес."
+
+#: shop_epower/payments/services/invoice.py:206
+msgid "Invoice is already cancelled."
+msgstr "Счёт на оплату уже отменён."
+
+#: shop_epower/payments/services/invoice_pdf.py:46
+msgid "Business document"
+msgstr "Коммерческий документ"
+
+#: shop_epower/payments/services/invoice_pdf.py:53
+msgid "INVOICE"
+msgstr "СЧЁТ НА ОПЛАТУ"
+
+#: shop_epower/payments/services/invoice_pdf.py:58
+msgid "Number:"
+msgstr "Номер:"
+
+#: shop_epower/payments/services/invoice_pdf.py:65
+msgid "Date:"
+msgstr "Дата:"
+
+#: shop_epower/payments/services/invoice_pdf.py:72
+#: templates/orders/detail.html:45 templates/orders/detail.html:186
+#: templates/orders/detail.html:224
+#: templates/orders/manage/order_detail.html:402
+#: templates/orders/manage/order_detail.html:756
+msgid "Status:"
+msgstr "Статус:"
+
+#: shop_epower/payments/services/invoice_pdf.py:148
+#: shop_epower/payments/services/invoice_pdf.py:212
+msgid "Company"
+msgstr "Организация"
+
+#: shop_epower/payments/services/invoice_pdf.py:191
+msgctxt "buyer"
+msgid "Name"
+msgstr "Имя"
+
+#: shop_epower/payments/services/invoice_pdf.py:203
+msgid "Address"
+msgstr "Адрес"
+
+#: shop_epower/payments/services/invoice_pdf.py:238
+#: templates/payments/manage/payment_detail.html:142
+msgid "Seller"
+msgstr "Продавец"
+
+#: shop_epower/payments/services/invoice_pdf.py:243
+#: templates/payments/manage/payment_detail.html:120
+msgid "Buyer"
+msgstr "Покупатель"
+
+#: shop_epower/payments/services/invoice_pdf.py:353
+#: templates/orders/list.html:55 templates/orders/manage/order_list.html:110
+msgid "Total"
+msgstr "Сумма"
+
+#: shop_epower/payments/services/invoice_pdf.py:493
+msgid "TOTAL"
+msgstr "ИТОГО"
+
+#: shop_epower/payments/services/invoice_pdf.py:572
+#: templates/orders/manage/order_detail.html:241
+msgid "Cancellation information"
+msgstr "Сведения об отмене"
+
+#: shop_epower/payments/services/invoice_pdf.py:577
+#: templates/orders/detail.html:148
+#: templates/orders/manage/order_detail.html:543
+msgid "Comment:"
+msgstr "Комментарий:"
+
+#: shop_epower/payments/services/invoice_pdf.py:588
+#: templates/orders/manage/order_detail.html:789
+#: templates/orders/manage/order_detail.html:1129
+msgid "Cancelled at:"
+msgstr "Дата отмены:"
+
+#: shop_epower/payments/services/invoice_pdf.py:599
+#: templates/orders/manage/order_detail.html:554
+#: templates/orders/manage/order_detail.html:782
+#: templates/orders/manage/order_detail.html:1125
+msgid "Cancelled by:"
+msgstr "Отменил:"
+
+#: shop_epower/payments/services/invoice_pdf.py:681
+msgid "INVOICE CANCELLED"
+msgstr "СЧЁТ АННУЛИРОВАН"
+
+#: shop_epower/payments/services/invoice_pdf.py:804
+msgid "Thank you for your business."
+msgstr "Благодарим за сотрудничество."
+
+#: shop_epower/payments/services/payouts.py:75
+msgid "Only managers and administrators can record payouts."
+msgstr "Регистрировать возвраты средств могут только менеджеры и администраторы."
+
+#: shop_epower/payments/services/payouts.py:79
+msgid "Unsupported manual payout method."
+msgstr "Недопустимый способ ручного возврата средств."
+
+#: shop_epower/payments/services/payouts.py:89
+msgid "Customer account must be saved before recording payout."
+msgstr "Перед регистрацией возврата средств необходимо сохранить финансовый счёт."
+
+#: shop_epower/payments/services/payouts.py:109
+msgid "Operation key is already used for different payout data."
+msgstr "Ключ операции уже использован для возврата средств с другими данными."
+
+#: shop_epower/payments/services/payouts.py:155
+msgid "Not enough unassigned deposit funds for payout."
+msgstr "Недостаточно нераспределённых средств поступлений для возврата."
+
+#: shop_epower/payments/services/receipts.py:40
+msgid "Only managers and administrators can record payments."
+msgstr "Регистрировать платежи могут только менеджеры и администраторы."
+
+#: shop_epower/payments/services/receipts.py:50
+msgid "Unsupported manual payment method."
+msgstr "Недопустимый способ ручной оплаты."
+
+#: shop_epower/payments/services/receipts.py:93
+msgid "Customer account must be saved before recording payment."
+msgstr "Перед регистрацией платежа необходимо сохранить финансовый счёт."
+
+#: shop_epower/payments/services/receipts.py:111
+#: shop_epower/payments/services/receipts.py:150
+#: shop_epower/payments/services/receipts.py:244
+msgid "Operation key is already used for different payment data."
+msgstr "Ключ операции уже использован для платежа с другими данными."
+
+#: shop_epower/payments/services/receipts.py:118
+#: shop_epower/payments/services/receipts.py:250
+msgid "Payment deposit has already been reversed."
+msgstr "Зачисление средств по платежу уже сторнировано."
+
+#: shop_epower/payments/services/receipts.py:184
+msgid "Order must be saved before recording payment."
+msgstr "Перед регистрацией платежа необходимо сохранить заказ."
+
+#: shop_epower/payments/services/receipts.py:289
+msgid "Only managers and administrators can cancel receipts."
+msgstr "Отменять поступления могут только менеджеры и администраторы."
+
+#: shop_epower/payments/services/receipts.py:305
+msgid "Only confirmed manual receipts with a deposit can be cancelled."
+msgstr "Можно отменить только подтверждённое ручное поступление с зачислением средств."
+
+#: shop_epower/payments/services/receipts.py:312
+msgid "Payment amount does not match its deposit."
+msgstr "Сумма платежа не совпадает с суммой зачисления."
+
+#: shop_epower/payments/services/receipts.py:317
+msgid "Payment currency does not match its deposit."
+msgstr "Валюта платежа не совпадает с валютой зачисления."
+
+#: shop_epower/payments/services/receipts.py:325
+msgid "Payment order account does not match its deposit account."
+msgstr "Финансовый счёт заказа по платежу не совпадает со счётом зачисления."
+
+#: shop_epower/payments/services/receipts.py:341
+msgid "Cancelled receipt must have a reversed deposit."
+msgstr "Зачисление средств по отменённому поступлению должно быть сторнировано."
+
+#: shop_epower/payments/services/receipts.py:348
+msgid "Cancel dependent fund assignments before cancelling the receipt."
+msgstr "Перед отменой поступления отмените связанные распределения средств."
+
+#: shop_epower/payments/services/receipts.py:353
+msgid "Payment deposit has already been used for a payout."
+msgstr "Зачисленные средства по платежу уже использованы для возврата средств."
+
+#: shop_epower/payments/services/validators.py:23
+msgid "Payment on receipt is allowed only for pickup."
+msgstr "Оплата при получении доступна только при самовывозе."
+
+#: shop_epower/payments/validators/invoice.py:19
+msgid "Invoice can be generated only for an order in processing."
+msgstr "Счёт на оплату можно сформировать только для заказа в обработке."
+
+#: shop_epower/payments/validators/invoice.py:27
+msgid "Delivery provider must be selected before generating invoice."
+msgstr "Перед формированием счёта на оплату необходимо выбрать службу доставки."
+
+#: shop_epower/payments/validators/invoice.py:32
+msgid "Delivery address must be specified before generating invoice."
+msgstr "Перед формированием счёта на оплату необходимо указать адрес доставки."
+
+#: shop_epower/payments/validators/invoice.py:37
+msgid "Delivery cost must be calculated before generating invoice."
+msgstr "Перед формированием счёта на оплату необходимо рассчитать стоимость доставки."
+
+#: shop_epower/payments/validators/invoice.py:45
+#: shop_epower/payments/validators/invoice.py:73
+msgid "Invoice requires an order."
+msgstr "Для счёта на оплату необходим заказ."
+
+#: shop_epower/payments/validators/invoice.py:59
+#: shop_epower/payments/validators/invoice.py:85
+msgid "Invoice already exists for this payment."
+msgstr "Для этого платежа уже существует счёт на оплату."
+
+#: shop_epower/payments/validators/invoice.py:64
+msgid "Invoice will be available after delivery confirmation by manager."
+msgstr "Счёт на оплату будет доступен после подтверждения доставки менеджером."
+
+#: shop_epower/payments/views_manager.py:313
+msgid "Receipt cancelled. The deposit has been reversed."
+msgstr "Поступление отменено. Зачисление средств сторнировано."
+
+#: shop_epower/payments/views_manager.py:390
+msgid "Receipt registered. Funds have not been assigned to the order."
+msgstr "Поступление зарегистрировано. Средства ещё не распределены на заказ."
+
+#: shop_epower/payments/views_manager.py:479
+msgid "Receipt registered. Funds are available for assignment."
+msgstr "Поступление зарегистрировано. Средства доступны для распределения."
+
+#: shop_epower/payments/views_manager.py:562
+msgid "Payout registered. Available funds have been reduced."
+msgstr "Возврат средств зарегистрирован. Свободные средства уменьшены."
+
+#: shop_epower/payments/views_manager.py:612
+msgid "Invoice created."
+msgstr "Счёт на оплату создан."
+
+#: shop_epower/payments/views_manager.py:659
+msgid "Invoice cancelled."
+msgstr "Счёт на оплату отменён."
+
+#: shop_epower/pdf/utils.py:101
+msgid "Generated automatically by Shop ePower"
+msgstr "Сформировано автоматически системой Shop ePower"
+
+#: shop_epower/pdf/utils.py:107
+#, python-format
+msgid "Page %(number)s"
+msgstr "Страница %(number)s"
+
+#: shop_epower/suppliers/admin/category_markup.py:62
+#, python-format
+msgid "Base prices recalculated for %(count)s products in category '%(category)s'."
+msgstr "Базовые цены пересчитаны для %(count)s товаров в категории «%(category)s»."
+
+#: shop_epower/suppliers/admin/category_markup.py:75
+#, python-format
+msgid "Category markup deleted. Base prices recalculated for %(count)s products using global markup."
+msgstr "Наценка категории удалена. Для %(count)s товаров применена общая наценка."
+
+#: shop_epower/suppliers/admin/category_markup.py:79
+msgid "Recalculate base prices for selected category markups"
+msgstr "Пересчитать базовые цены по выбранным наценкам категорий"
+
+#: shop_epower/suppliers/admin/category_markup.py:90
+#, python-format
+msgid "Base prices recalculated for %(count)s products."
+msgstr "Базовые цены пересчитаны: %(count)s товаров."
+
+#: shop_epower/suppliers/admin/currency_rate.py:34
+msgid "Base currency"
+msgstr "Базовая валюта"
+
+#: shop_epower/suppliers/admin/currency_rate.py:36
+msgid "Recalculate base price for all products using current currency rates"
+msgstr "Пересчитать базовые цены всех товаров по текущим курсам валют"
+
+#: shop_epower/suppliers/admin/currency_rate.py:46
+#: shop_epower/suppliers/models/currency_rate.py:23
+msgid "Enter the rate as: 1 unit of the selected currency = X units of the base currency. For example: 1 RUB = 0.038700 BYN."
+msgstr "Введите курс так: 1 единица выбранной валюты = X единиц базовой валюты. Например: 1 RUB = 0.038700 BYN."
+
+#: shop_epower/suppliers/admin/supplier_product.py:57
+#, python-format
+msgid "No exchange rate is configured for %(currency)s. Add a currency rate first."
+msgstr "Для валюты %(currency)s не задан курс. Сначала добавьте курс валюты."
+
+#: shop_epower/suppliers/admin/supplier_product.py:67
+msgid "Recalculate base price for selected SupplierProducts"
+msgstr "Пересчитать базовые цены выбранных товаров поставщиков"
+
+#: shop_epower/suppliers/apps.py:7 shop_epower/suppliers/models/supplier.py:57
+msgid "Suppliers"
+msgstr "Поставщики"
+
+#: shop_epower/suppliers/models/category_markup.py:18
+msgid "Markup percent for this category."
+msgstr "Наценка в процентах для этой категории."
+
+#: shop_epower/suppliers/models/category_markup.py:19
+#: shop_epower/suppliers/models/markup.py:11
+#: templates/catalog/product_detail.html:152
+msgid "Markup percent"
+msgstr "Наценка в процентах"
+
+#: shop_epower/suppliers/models/category_markup.py:38
+msgid "Category Markup"
+msgstr "Наценка категории"
+
+#: shop_epower/suppliers/models/category_markup.py:39
+msgid "Category Markups"
+msgstr "Наценки категорий"
+
+#: shop_epower/suppliers/models/currency_rate.py:27
+msgid "Rate to base currency"
+msgstr "Курс к базовой валюте"
+
+#: shop_epower/suppliers/models/currency_rate.py:36
+msgid "Currency Rate"
+msgstr "Курс валюты"
+
+#: shop_epower/suppliers/models/currency_rate.py:37
+msgid "Currency Rates"
+msgstr "Курсы валют"
+
+#: shop_epower/suppliers/models/markup.py:16
+msgid "Global markup"
+msgstr "Общая наценка"
+
+#: shop_epower/suppliers/models/markup.py:17
+msgid "Global markups"
+msgstr "Общие наценки"
+
+#: shop_epower/suppliers/models/supplier.py:33
+msgid "Website"
+msgstr "Сайт"
+
+#: shop_epower/suppliers/models/supplier.py:42
+msgid "Own warehouse"
+msgstr "Собственный склад"
+
+#: shop_epower/suppliers/models/supplier.py:56
+#: shop_epower/suppliers/models/supplier_product.py:20
+#: templates/catalog/product_detail.html:113
+msgid "Supplier"
+msgstr "Поставщик"
+
+#: shop_epower/suppliers/models/supplier_product.py:32
+msgid "Supplier article"
+msgstr "Артикул поставщика"
+
+#: shop_epower/suppliers/models/supplier_product.py:40
+#: templates/catalog/product_detail.html:115
+msgid "Supplier price"
+msgstr "Цена поставщика"
+
+#: shop_epower/suppliers/models/supplier_product.py:52
+msgid "Stock quantity"
+msgstr "Остаток"
+
+#: shop_epower/suppliers/models/supplier_product.py:57
+msgid "Lead time in days"
+msgstr "Срок поставки в днях"
+
+#: shop_epower/suppliers/models/supplier_product.py:82
+msgid "Supplier Product"
+msgstr "Товар поставщика"
+
+#: shop_epower/suppliers/models/supplier_product.py:83
+msgid "Supplier Products"
+msgstr "Товары поставщиков"
+
+#: shop_epower/suppliers/models/supplier_product.py:87
+#, python-format
+msgid "%(product)s from %(supplier)s (%(currency)s)"
+msgstr "%(product)s от %(supplier)s (%(currency)s)"
+
+#: shop_epower/suppliers/services/currency.py:30
+#, python-format
+msgid "Currency rate for %(currency)s is not set."
+msgstr "Не задан курс валюты %(currency)s."
+
+#: templates/accounts/login.html:6 templates/accounts/login.html:20
+#: templates/accounts/login.html:40
+#: templates/accounts/password_reset_complete.html:23
+#: templates/includes/navbar.html:183
+msgid "Login"
+msgstr "Войти"
+
+#: templates/accounts/login.html:45
+msgid "Forgot your password?"
+msgstr "Забыли пароль?"
+
+#: templates/accounts/login.html:51
+msgid "Don't have an account?"
+msgstr "Ещё нет аккаунта?"
+
+#: templates/accounts/login.html:55
+msgid "Register"
+msgstr "Зарегистрироваться"
+
+#: templates/accounts/password_reset.html:6
+#: templates/accounts/password_reset.html:13
+#: templates/accounts/password_reset_confirm.html:9
+#: templates/accounts/password_reset_confirm.html:34
+msgid "Password reset"
+msgstr "Сброс пароля"
+
+#: templates/accounts/password_reset.html:25
+msgid "Send reset link"
+msgstr "Отправить ссылку"
+
+#: templates/accounts/password_reset_complete.html:6
+#: templates/accounts/password_reset_complete.html:13
+msgid "Password changed"
+msgstr "Пароль изменён"
+
+#: templates/accounts/password_reset_complete.html:16
+msgid "Your password has been successfully updated."
+msgstr "Ваш пароль успешно изменён."
+
+#: templates/accounts/password_reset_confirm.html:7
+#: templates/accounts/password_reset_confirm.html:19
+msgid "Set new password"
+msgstr "Новый пароль"
+
+#: templates/accounts/password_reset_confirm.html:28
+msgid "Change password"
+msgstr "Изменить пароль"
+
+#: templates/accounts/password_reset_confirm.html:37
+msgid "The password reset link is invalid or has expired."
+msgstr "Ссылка для сброса пароля недействительна или устарела."
+
+#: templates/accounts/password_reset_confirm.html:42
+msgid "Request a new reset link"
+msgstr "Запросить новую ссылку"
+
+#: templates/accounts/password_reset_done.html:6
+#: templates/accounts/password_reset_done.html:13
+msgid "Email sent"
+msgstr "Письмо отправлено"
+
+#: templates/accounts/password_reset_done.html:16
+msgid "Check your email for the password reset link."
+msgstr "Проверьте почту: мы отправили ссылку для сброса пароля."
+
+#: templates/accounts/password_reset_email.html:2
+msgid "To reset your password, follow this link:"
+msgstr "Чтобы сбросить пароль, перейдите по ссылке:"
+
+#: templates/accounts/password_reset_email.html:6
+msgid "If you did not request a password reset, you can ignore this email."
+msgstr "Если вы не запрашивали сброс пароля, это письмо можно проигнорировать."
+
+#: templates/accounts/profile.html:5
+msgid "Profile"
+msgstr "Профиль"
+
+#: templates/accounts/profile.html:19 templates/accounts/profile_edit.html:8
+msgid "User profile"
+msgstr "Профиль пользователя"
+
+#: templates/accounts/profile.html:29 templates/accounts/profile_edit.html:29
+msgid "Username"
+msgstr "Имя пользователя"
+
+#: templates/accounts/profile.html:53
+msgid "Registration date"
+msgstr "Дата регистрации"
+
+#: templates/accounts/profile.html:65
+msgid "Staff"
+msgstr "Сотрудник"
+
+#: templates/accounts/profile.html:72 templates/orders/list.html:63
+msgid "Yes"
+msgstr "Да"
+
+#: templates/accounts/profile.html:76 templates/orders/list.html:65
+msgid "No"
+msgstr "Нет"
+
+#: templates/accounts/profile.html:89
+msgid "Financial accounts"
+msgstr "Финансовые счета"
+
+#: templates/accounts/profile.html:96
+msgid "Personal account"
+msgstr "Личный счёт"
+
+#: templates/accounts/profile.html:98
+msgid "Legal account"
+msgstr "Счёт юридического лица"
+
+#: templates/accounts/profile.html:103
+#, python-format
+msgid "Available funds: %(amount)s %(currency)s"
+msgstr "Свободные средства: %(amount)s %(currency)s"
+
+#: templates/accounts/profile.html:109
+#, python-format
+msgid "Assigned prepayment: %(amount)s %(currency)s"
+msgstr "Назначенная предоплата: %(amount)s %(currency)s"
+
+#: templates/accounts/profile.html:115
+#, python-format
+msgid "Outstanding debt: %(amount)s %(currency)s"
+msgstr "Долг по отгрузкам: %(amount)s %(currency)s"
+
+#: templates/accounts/profile.html:122
+msgid "No financial accounts yet."
+msgstr "Финансовых счетов пока нет."
+
+#: templates/accounts/profile.html:131
+msgid "Edit profile"
+msgstr "Редактировать профиль"
+
+#: templates/accounts/profile_edit.html:26
+msgid "Basic information"
+msgstr "Основные сведения"
+
+#: templates/accounts/profile_edit.html:38
+msgid "First name"
+msgstr "Имя"
+
+#: templates/accounts/profile_edit.html:46
+msgid "Last name"
+msgstr "Фамилия"
+
+#: templates/accounts/profile_edit.html:80
+msgid "I represent a legal entity / an individual entrepreneur"
+msgstr "Я представляю юридическое лицо / ИП"
+
+#: templates/accounts/profile_edit.html:88
+msgid "Legal Entity / Individual Entrepreneur Name"
+msgstr "Название организации / ИП"
+
+#: templates/accounts/profile_edit.html:98
+msgid "UNP / INN"
+msgstr "УНП / ИНН"
+
+#: templates/accounts/profile_edit.html:108
+msgid "Registered address"
+msgstr "Юридический адрес"
+
+#: templates/accounts/profile_edit.html:128
+msgid "Business account"
+msgstr "Расчётный счёт"
+
+#: templates/accounts/profile_edit.html:140
+msgid "Save"
+msgstr "Сохранить"
+
+#: templates/accounts/register.html:6 templates/accounts/register.html:20
+#: templates/includes/navbar.html:190
+msgid "Registration"
+msgstr "Регистрация"
+
+#: templates/accounts/register.html:32
+msgid "Sign up"
+msgstr "Зарегистрироваться"
+
+#: templates/cart/detail.html:17
+msgid "Clear cart"
+msgstr "Очистить корзину"
+
+#: templates/cart/detail.html:22
+#, python-format
+msgid "Total quantity: %(quantity)s"
+msgstr "Общее количество: %(quantity)s"
+
+#: templates/cart/detail.html:27
+#, python-format
+msgid "Total price: %(total)s BYN"
+msgstr "Общая стоимость: %(total)s BYN"
+
+#: templates/cart/detail.html:71
+#, python-format
+msgid "total: %(total)s %(currency)s"
+msgstr "итого: %(total)s %(currency)s"
+
+#: templates/cart/detail.html:82
+msgid "Remove"
+msgstr "Удалить"
+
+#: templates/cart/detail.html:87
+msgid "Cart is empty"
+msgstr "Корзина пуста"
+
+#: templates/cart/detail.html:95
+msgid "Checkout"
+msgstr "Оформление заказа"
+
+#: templates/cart/detail.html:149
+msgid "Online payment integration is currently under approval."
+msgstr "Подключение онлайн-оплаты находится на согласовании."
+
+#: templates/cart/detail.html:151
+msgid "At the moment you can pay:"
+msgstr "Сейчас вы можете оплатить:"
+
+#: templates/cart/detail.html:163
+msgid "Payment on receipt is available only for pickup."
+msgstr "Оплата при получении доступна только при самовывозе."
+
+#: templates/cart/detail.html:227
+msgid "Additional information for manager..."
+msgstr "Дополнительная информация для менеджера..."
+
+#: templates/cart/detail.html:231
+msgid "Place Order"
+msgstr "Оформить заказ"
+
+#: templates/catalog/category_list.html:67
+msgid "View products"
+msgstr "Смотреть товары"
+
+#: templates/catalog/category_list.html:79
+msgid "No categories found."
+msgstr "Категории не найдены."
+
+#: templates/catalog/includes/pagination.html:5
+msgid "Products pagination"
+msgstr "Навигация по страницам каталога"
+
+#: templates/catalog/includes/pagination.html:14
+#: templates/chat/room_list.html:100 templates/chat/room_list.html:204
+#: templates/chat/room_list.html:308
+#: templates/finance/manage/account_detail.html:138
+#: templates/finance/manage/account_detail.html:201
+#: templates/finance/manage/account_list.html:155
+#: templates/finance/manage/transaction_list.html:72
+#: templates/orders/list.html:98 templates/orders/manage/order_detail.html:458
+#: templates/orders/manage/order_detail.html:580
+#: templates/orders/manage/order_detail.html:1150
+#: templates/orders/manage/order_item_change_history.html:81
+#: templates/orders/manage/order_item_product_search.html:85
+#: templates/orders/manage/order_list.html:172
+#: templates/orders/manage/unpaid_order_list.html:124
+#: templates/payments/manage/payment_list.html:296
+msgid "Previous"
+msgstr "Предыдущая"
+
+#: templates/catalog/includes/pagination.html:42
+#: templates/chat/room_list.html:115 templates/chat/room_list.html:219
+#: templates/chat/room_list.html:323
+#: templates/finance/manage/account_detail.html:155
+#: templates/finance/manage/account_detail.html:218
+#: templates/finance/manage/account_list.html:170
+#: templates/finance/manage/transaction_list.html:87
+#: templates/orders/list.html:113 templates/orders/manage/order_detail.html:475
+#: templates/orders/manage/order_detail.html:597
+#: templates/orders/manage/order_detail.html:1167
+#: templates/orders/manage/order_item_change_history.html:98
+#: templates/orders/manage/order_item_product_search.html:102
+#: templates/orders/manage/order_list.html:183
+#: templates/orders/manage/unpaid_order_list.html:135
+#: templates/payments/manage/payment_list.html:307
+msgid "Next"
+msgstr "Следующая"
+
+#: templates/catalog/includes/product_card.html:62
+#: templates/catalog/product_detail.html:74
+msgid "Add to cart"
+msgstr "В корзину"
+
+#: templates/catalog/includes/product_card.html:70
+msgid "View"
+msgstr "Подробнее"
+
+#: templates/catalog/includes/product_inventory.html:9
+#, python-format
+msgid "In stock: %(quantity)s"
+msgstr "В наличии: %(quantity)s"
+
+#: templates/catalog/includes/product_inventory.html:17
+#, python-format
+msgid "Available to order: %(quantity)s"
+msgstr "Под заказ: %(quantity)s"
+
+#: templates/catalog/includes/product_inventory.html:23
+#, python-format
+msgid "from %(days)s day"
+msgid_plural "from %(days)s days"
+msgstr[0] "от %(days)s дня"
+msgstr[1] "от %(days)s дней"
+msgstr[2] "от %(days)s дней"
+msgstr[3] "от %(days)s дней"
+
+#: templates/catalog/includes/product_inventory.html:35
+msgid "Out of stock"
+msgstr "Нет в наличии"
+
+#: templates/catalog/product_detail.html:44
+#, python-format
+msgid "Back to %(category)s"
+msgstr "К категории %(category)s"
+
+#: templates/catalog/product_detail.html:77
+msgid "Brand:"
+msgstr "Бренд:"
+
+#: templates/catalog/product_detail.html:78
+msgid "Category:"
+msgstr "Категория:"
+
+#: templates/catalog/product_detail.html:85
+msgid "Variants"
+msgstr "Варианты товара"
+
+#: templates/catalog/product_detail.html:109
+msgid "Supplier inventory"
+msgstr "Остатки поставщиков"
+
+#: templates/catalog/product_detail.html:114
+msgid "Article"
+msgstr "Артикул"
+
+#: templates/catalog/product_detail.html:117
+msgid "Stock"
+msgstr "Остаток"
+
+#: templates/catalog/product_detail.html:118
+msgid "Lead time"
+msgstr "Срок поставки"
+
+#: templates/catalog/product_detail.html:130
+#, python-format
+msgid "%(days)s day"
+msgid_plural "%(days)s days"
+msgstr[0] "%(days)s день"
+msgstr[1] "%(days)s дня"
+msgstr[2] "%(days)s дней"
+msgstr[3] "%(days)s дня"
+
+#: templates/catalog/product_detail.html:142
+msgid "No supplier inventory available."
+msgstr "Нет данных об остатках поставщиков."
+
+#: templates/catalog/product_detail.html:147
+msgid "Cost summary"
+msgstr "Сводка себестоимости"
+
+#: templates/catalog/product_detail.html:151
+msgid "Max supplier cost"
+msgstr "Максимальная закупочная стоимость"
+
+#: templates/catalog/product_detail.html:153
+msgid "Margin"
+msgstr "Маржа"
+
+#: templates/catalog/product_detail.html:164
+#: templates/catalog/product_list.html:224
+msgid "Currency rate not set"
+msgstr "Курс валюты не задан"
+
+#: templates/catalog/product_list.html:22
+msgid "Search products..."
+msgstr "Поиск товаров..."
+
+#: templates/catalog/product_list.html:30
+msgid "All brands"
+msgstr "Все бренды"
+
+#: templates/catalog/product_list.html:45
+msgid "Default"
+msgstr "По умолчанию"
+
+#: templates/catalog/product_list.html:47
+msgid "Name A-Z"
+msgstr "Название: А–Я"
+
+#: templates/catalog/product_list.html:50
+msgid "Name Z-A"
+msgstr "Название: Я–А"
+
+#: templates/catalog/product_list.html:53
+msgid "Newest"
+msgstr "Сначала новые"
+
+#: templates/catalog/product_list.html:60 templates/chat/room_list.html:16
+#: templates/orders/list.html:19 templates/orders/manage/order_list.html:60
+msgid "Apply"
+msgstr "Применить"
+
+#: templates/catalog/product_list.html:67
+msgid "Reset filters"
+msgstr "Сбросить фильтры"
+
+#: templates/catalog/product_list.html:101 templates/chat/room_list.html:17
+#: templates/finance/manage/account_list.html:83
+#: templates/finance/manage/transaction_list.html:23
+#: templates/orders/list.html:22 templates/orders/manage/order_list.html:62
+#: templates/orders/manage/unpaid_order_list.html:46
+#: templates/payments/manage/payment_list.html:163
+msgid "Reset"
+msgstr "Сбросить"
+
+#: templates/catalog/product_list.html:179
+msgid "Products per page:"
+msgstr "Товаров на странице:"
+
+#: templates/catalog/product_list.html:194
+#, python-format
+msgid "Page %(current)s of %(total)s"
+msgstr "Страница %(current)s из %(total)s"
+
+#: templates/catalog/product_list.html:208
+msgid "No products found."
+msgstr "Товары не найдены."
+
+#: templates/chat/room_create.html:5
+msgid "New chat room"
+msgstr "Новый чат"
+
+#: templates/chat/room_create.html:12 templates/includes/navbar.html:143
+msgid "Create chat"
+msgstr "Создать чат"
+
+#: templates/chat/room_detail.html:5
+msgid "Are you sure you want to close this chat?"
+msgstr "Вы уверены, что хотите закрыть этот чат?"
+
+#: templates/chat/room_detail.html:9 templates/orders/detail.html:85
+#: templates/orders/manage/order_detail.html:188
+#, python-format
+msgid "Chat room #%(room_id)s"
+msgstr "Чат #%(room_id)s"
+
+#: templates/chat/room_detail.html:12 templates/chat/room_list.html:42
+#: templates/chat/room_list.html:247 templates/orders/detail.html:95
+#: templates/orders/manage/order_detail.html:198
+msgid "OPEN"
+msgstr "ОТКРЫТ"
+
+#: templates/chat/room_detail.html:14 templates/chat/room_list.html:145
+#: templates/chat/room_list.html:249 templates/orders/detail.html:97
+#: templates/orders/manage/order_detail.html:200
+msgid "IN PROGRESS"
+msgstr "В РАБОТЕ"
+
+#: templates/chat/room_detail.html:16 templates/chat/room_list.html:143
+#: templates/chat/room_list.html:251 templates/orders/detail.html:99
+#: templates/orders/manage/order_detail.html:202
+msgid "CLOSED"
+msgstr "ЗАКРЫТ"
+
+#: templates/chat/room_detail.html:21
+msgid "Back to chats"
+msgstr "Назад к чатам"
+
+#: templates/chat/room_detail.html:27
+msgid "Chat information"
+msgstr "Информация о чате"
+
+#: templates/chat/room_detail.html:32
+#: templates/orders/manage/order_detail.html:207
+msgid "Client:"
+msgstr "Клиент:"
+
+#: templates/chat/room_detail.html:36
+#: templates/orders/manage/fund_assignment_cancel_form.html:24
+msgid "Order:"
+msgstr "Заказ:"
+
+#: templates/chat/room_detail.html:55 templates/chat/room_detail.html:59
+#: templates/orders/manage/order_detail.html:212
+msgid "Manager:"
+msgstr "Менеджер:"
+
+#: templates/chat/room_detail.html:59
+msgid "not assigned"
+msgstr "не назначен"
+
+#: templates/chat/room_detail.html:74
+msgid "Take room"
+msgstr "Взять в работу"
+
+#: templates/chat/room_detail.html:81
+msgid "Messages"
+msgstr "Сообщения"
+
+#: templates/chat/room_detail.html:118
+msgid "Manager/Admin"
+msgstr "Менеджер/Администратор"
+
+#: templates/chat/room_detail.html:141
+msgid "No messages yet."
+msgstr "Сообщений пока нет."
+
+#: templates/chat/room_detail.html:157 templates/chat/room_detail.html:192
+msgid "Close chat"
+msgstr "Закрыть чат"
+
+#: templates/chat/room_detail.html:164 templates/chat/room_detail.html:199
+msgid "Send message"
+msgstr "Отправить сообщение"
+
+#: templates/chat/room_detail.html:176 templates/chat/room_detail.html:211
+msgid "Send"
+msgstr "Отправить"
+
+#: templates/chat/room_detail.html:222
+msgid "This chat room is closed."
+msgstr "Этот чат закрыт."
+
+#: templates/chat/room_list.html:9 templates/orders/list.html:11
+#: templates/orders/manage/order_list.html:51
+msgid "Filter by status:"
+msgstr "Фильтр по статусу:"
+
+#: templates/chat/room_list.html:11
+#: templates/finance/manage/account_list.html:68 templates/orders/list.html:13
+#: templates/orders/manage/order_list.html:54
+msgctxt "status filter"
+msgid "Active"
+msgstr "Активные"
+
+#: templates/chat/room_list.html:13
+msgid "In Progress"
+msgstr "В работе"
+
+#: templates/chat/room_list.html:22
+msgid "Available rooms"
+msgstr "Свободные чаты"
+
+#: templates/chat/room_list.html:32 templates/chat/room_list.html:133
+#: templates/chat/room_list.html:237
+#, python-format
+msgid "Room #%(room_id)s"
+msgstr "Чат №%(room_id)s"
+
+#: templates/chat/room_list.html:65 templates/chat/room_list.html:169
+#: templates/chat/room_list.html:274
+msgid "Last message"
+msgstr "Последнее сообщение"
+
+#: templates/chat/room_list.html:71 templates/chat/room_list.html:175
+#: templates/chat/room_list.html:280
+msgid "No messages yet"
+msgstr "Сообщений пока нет"
+
+#: templates/chat/room_list.html:79 templates/chat/room_list.html:183
+#: templates/chat/room_list.html:288 templates/orders/list.html:78
+msgid "Open"
+msgstr "Открыть"
+
+#: templates/chat/room_list.html:89
+msgid "No available rooms."
+msgstr "Свободных чатов нет."
+
+#: templates/chat/room_list.html:94
+msgid "Available chat room pages"
+msgstr "Страницы свободных чатов"
+
+#: templates/chat/room_list.html:107 templates/chat/room_list.html:211
+#: templates/chat/room_list.html:315
+#: templates/finance/manage/account_detail.html:145
+#: templates/finance/manage/account_detail.html:208
+#: templates/finance/manage/account_list.html:162
+#: templates/finance/manage/transaction_list.html:79
+#: templates/orders/list.html:105
+#: templates/payments/manage/payment_list.html:301
+#, python-format
+msgid "Page %(number)s of %(total)s"
+msgstr "Страница %(number)s из %(total)s"
+
+#: templates/chat/room_list.html:123
+msgid "My active rooms"
+msgstr "Мои активные чаты"
+
+#: templates/chat/room_list.html:193
+msgid "No active rooms."
+msgstr "Активных чатов нет."
+
+#: templates/chat/room_list.html:198
+msgid "Active chat room pages"
+msgstr "Страницы активных чатов"
+
+#: templates/chat/room_list.html:298
+msgid "No chat rooms."
+msgstr "Чатов пока нет."
+
+#: templates/chat/room_list.html:302
+msgid "Chat room pages"
+msgstr "Страницы чатов"
+
+#: templates/core/home.html:4
+msgid "Home"
+msgstr "Главная"
+
+#: templates/core/home.html:18
+msgid "Electrical equipment online store"
+msgstr "Интернет-магазин электротехнической продукции"
+
+#: templates/finance/manage/account_detail.html:6
+#: templates/finance/manage/account_list.html:95
+#: templates/finance/manage/transaction_list.html:35
+#: templates/payments/manage/account_payout_form.html:16
+#: templates/payments/manage/account_receipt_form.html:16
+#: templates/payments/manage/payment_list.html:207
+msgid "Account"
+msgstr "Финансовый счёт"
+
+#: templates/finance/manage/account_detail.html:15
+#: templates/orders/manage/order_detail.html:140
+msgid "Customer information"
+msgstr "Сведения о клиенте"
+
+#: templates/finance/manage/account_detail.html:21
+msgid "Customer orders"
+msgstr "Заказы клиента"
+
+#: templates/finance/manage/account_detail.html:27
+#: templates/payments/manage/account_payout_form.html:21
+#: templates/payments/manage/account_receipt_form.html:21
+msgid "Type"
+msgstr "Тип"
+
+#: templates/finance/manage/account_detail.html:33
+#: templates/orders/manage/order_detail.html:316
+msgid "Financial summary"
+msgstr "Финансовая сводка"
+
+#: templates/finance/manage/account_detail.html:38
+#: templates/payments/manage/account_payout_form.html:24
+#: templates/payments/manage/account_receipt_form.html:23
+msgid "Available funds"
+msgstr "Свободные средства"
+
+#: templates/finance/manage/account_detail.html:46
+msgid "Assigned prepayment"
+msgstr "Назначенная предоплата"
+
+#: templates/finance/manage/account_detail.html:54
+#: templates/payments/manage/account_payout_form.html:32
+#: templates/payments/manage/account_receipt_form.html:27
+msgid "Shipped debt"
+msgstr "Долг по отгрузкам"
+
+#: templates/finance/manage/account_detail.html:68
+msgid "Transactions"
+msgstr "Операции"
+
+#: templates/finance/manage/account_detail.html:78
+msgid "Transaction history"
+msgstr "История операций"
+
+#: templates/finance/manage/account_detail.html:90
+#: templates/finance/manage/transaction_list.html:32
+msgid "Key"
+msgstr "Ключ"
+
+#: templates/finance/manage/account_detail.html:95
+#: templates/finance/manage/transaction_list.html:42
+msgid "Available change"
+msgstr "Изменение свободных средств"
+
+#: templates/finance/manage/account_detail.html:98
+#: templates/finance/manage/transaction_list.html:45
+msgid "Debt change"
+msgstr "Изменение долга"
+
+#: templates/finance/manage/account_detail.html:101
+#: templates/finance/manage/transaction_list.html:48
+msgid "Available after"
+msgstr "Свободные средства после операции"
+
+#: templates/finance/manage/account_detail.html:104
+#: templates/finance/manage/transaction_list.html:51
+msgid "Debt after"
+msgstr "Долг после операции"
+
+#: templates/finance/manage/account_detail.html:109
+#: templates/payments/manage/payment_list.html:197
+msgid "Performed by"
+msgstr "Кто выполнил"
+
+#: templates/finance/manage/account_detail.html:126
+msgid "No transactions yet."
+msgstr "Операций пока нет."
+
+#: templates/finance/manage/account_detail.html:130
+msgid "Transaction history pages"
+msgstr "Страницы истории операций"
+
+#: templates/finance/manage/account_detail.html:167
+msgid "Account status history"
+msgstr "История статусов финансового счёта"
+
+#: templates/finance/manage/account_detail.html:187
+msgid "No status changes yet."
+msgstr "Статус ещё не изменялся."
+
+#: templates/finance/manage/account_detail.html:193
+msgid "Account status history pages"
+msgstr "Страницы истории статусов финансового счёта"
+
+#: templates/finance/manage/account_list.html:11
+msgid "Email, phone, or tax ID"
+msgstr "Электронная почта, телефон или ИНН"
+
+#: templates/finance/manage/account_list.html:19
+msgid "Enter email, phone, or tax ID"
+msgstr "Введите электронную почту, телефон или ИНН"
+
+#: templates/finance/manage/account_list.html:25
+msgid "Account number"
+msgstr "Номер финансового счёта"
+
+#: templates/finance/manage/account_list.html:34
+#: templates/orders/manage/unpaid_order_list.html:36
+#: templates/payments/manage/payment_list.html:66
+msgid "e.g. 42"
+msgstr "Например, 42"
+
+#: templates/finance/manage/account_list.html:47
+msgid "All types"
+msgstr "Все типы"
+
+#: templates/finance/manage/account_list.html:59
+msgid "Account status"
+msgstr "Статус финансового счёта"
+
+#: templates/finance/manage/account_list.html:66
+#: templates/payments/manage/payment_list.html:97
+msgid "All statuses"
+msgstr "Все статусы"
+
+#: templates/finance/manage/account_list.html:77
+#: templates/finance/manage/transaction_list.html:19
+#: templates/orders/manage/order_item_product_search.html:35
+#: templates/orders/manage/unpaid_order_list.html:42
+msgid "Search"
+msgstr "Поиск"
+
+#: templates/finance/manage/account_list.html:98
+#: templates/orders/manage/order_detail.html:515
+msgid "ACTIVE"
+msgstr "АКТИВЕН"
+
+#: templates/finance/manage/account_list.html:100
+msgid "INACTIVE"
+msgstr "НЕАКТИВЕН"
+
+#: templates/finance/manage/account_list.html:119
+msgid "Available"
+msgstr "Свободные средства"
+
+#: templates/finance/manage/account_list.html:124
+msgid "Debt"
+msgstr "Долг"
+
+#: templates/finance/manage/account_list.html:131
+msgctxt "money action"
+msgid "Open"
+msgstr "Открыть"
+
+#: templates/finance/manage/account_list.html:140
+msgid "No accounts found."
+msgstr "Финансовые счета не найдены."
+
+#: templates/finance/manage/account_list.html:143
+msgid "Enter a search term or choose a filter to find an account."
+msgstr "Введите поисковый запрос или выберите фильтр для поиска финансового счёта."
+
+#: templates/finance/manage/account_list.html:148
+msgid "Account search pages"
+msgstr "Страницы поиска финансовых счетов"
+
+#: templates/finance/manage/payment_actions.html:4
+#: templates/orders/manage/payment_actions.html:5
+#: templates/payments/manage/payment_detail.html:71
+msgid "Payment actions"
+msgstr "Действия с платежами"
+
+#: templates/finance/manage/payment_actions.html:14
+#: templates/orders/manage/payment_actions.html:17
+msgid "Register receipt..."
+msgstr "Зарегистрировать поступление..."
+
+#: templates/finance/manage/payment_actions.html:25
+msgid "Return funds..."
+msgstr "Вернуть средства..."
+
+#: templates/finance/manage/payment_actions.html:32
+msgid "Cancel receipt..."
+msgstr "Отменить поступление..."
+
+#: templates/finance/manage/payment_actions.html:39
+#: templates/payments/manage/account_receipt_form.html:34
+msgid "Record only money already received. Registering a receipt increases available funds. Funds are assigned to orders separately."
+msgstr "Указывайте только уже полученные деньги. Регистрация поступления увеличивает свободные средства. Средства распределяются на заказы отдельно."
+
+#: templates/finance/manage/payment_actions.html:58
+#: templates/orders/manage/payment_actions.html:55
+#: templates/payments/manage/account_receipt_form.html:48
+#: templates/payments/manage/receipt_form.html:54
+msgid "Confirm receipt"
+msgstr "Подтвердить поступление"
+
+#: templates/finance/manage/payment_actions.html:68
+#: templates/finance/manage/payment_actions.html:106
+#: templates/orders/manage/order_item_addition_form.html:141
+#: templates/orders/manage/order_item_card.html:111
+#: templates/orders/manage/order_item_card.html:146
+#: templates/orders/manage/payment_actions.html:65
+#: templates/orders/manage/payment_actions.html:102
+#: templates/orders/manage/shipment_confirmation.html:56
+msgid "Cancel"
+msgstr "Отмена"
+
+#: templates/finance/manage/payment_actions.html:77
+#: templates/payments/manage/account_payout_form.html:40
+msgid "Confirm only money actually returned to the customer. A payout reduces available funds. Any shipped debt must be settled first."
+msgstr "Подтверждайте только фактически возвращённые клиенту деньги. Возврат средств уменьшает свободные средства. Сначала необходимо погасить долг по отгрузкам."
+
+#: templates/finance/manage/payment_actions.html:96
+#: templates/payments/manage/account_payout_form.html:54
+msgid "Confirm payout"
+msgstr "Подтвердить возврат средств"
+
+#: templates/finance/manage/transaction_list.html:5
+msgid "Financial transactions"
+msgstr "Финансовые операции"
+
+#: templates/finance/manage/transaction_list.html:59
+msgid "No transactions found."
+msgstr "Операции не найдены."
+
+#: templates/finance/manage/transaction_list.html:61
+msgid "Enter an operation key to search the journal."
+msgstr "Введите ключ операции для поиска в журнале."
+
+#: templates/finance/manage/transaction_list.html:66
+msgid "Transaction pages"
+msgstr "Страницы операций"
+
+#: templates/includes/navbar.html:37 templates/orders/success.html:17
+msgid "My orders"
+msgstr "Мои заказы"
+
+#: templates/includes/navbar.html:47
+msgid "Manage orders"
+msgstr "Управление заказами"
+
+#: templates/includes/navbar.html:61
+msgid "Unpaid shipments"
+msgstr "Неоплаченные отгрузки"
+
+#: templates/includes/navbar.html:72
+msgid "Finances"
+msgstr "Финансы"
+
+#: templates/includes/navbar.html:95
+msgid "Transaction journal"
+msgstr "Журнал транзакций"
+
+#: templates/includes/navbar.html:130
+msgid "My chats"
+msgstr "Мои чаты"
+
+#: templates/includes/navbar.html:173
+msgid "Logout"
+msgstr "Выйти"
+
+#: templates/includes/navbar.html:207
+msgid "Language"
+msgstr "Язык"
+
+#: templates/orders/detail.html:8 templates/orders/list.html:34
+#: templates/orders/manage/fund_assignment_form.html:19
+#: templates/orders/manage/order_detail.html:8
+#: templates/orders/manage/order_list.html:77
+#: templates/orders/manage/unpaid_order_list.html:59
+#, python-format
+msgid "Order #%(order_id)s"
+msgstr "Заказ #%(order_id)s"
+
+#: templates/orders/detail.html:11 templates/orders/list.html:38
+#: templates/orders/manage/order_detail.html:11
+#: templates/orders/manage/order_list.html:82
+msgid "NEW"
+msgstr "НОВЫЙ"
+
+#: templates/orders/detail.html:13 templates/orders/list.html:40
+#: templates/orders/manage/order_detail.html:13
+#: templates/orders/manage/order_list.html:86
+msgid "PROCESSING"
+msgstr "В ОБРАБОТКЕ"
+
+#: templates/orders/detail.html:15 templates/orders/list.html:42
+#: templates/orders/manage/order_detail.html:15
+#: templates/orders/manage/order_list.html:90
+msgid "COMPLETED"
+msgstr "ЗАВЕРШЁН"
+
+#: templates/orders/detail.html:17 templates/orders/detail.html:211
+#: templates/orders/list.html:44 templates/orders/manage/order_detail.html:17
+#: templates/orders/manage/order_detail.html:743
+#: templates/orders/manage/order_list.html:94
+#: templates/payments/manage/payment_detail.html:13
+#: templates/payments/manage/payment_detail.html:95
+#: templates/payments/manage/payment_list.html:188
+msgid "CANCELLED"
+msgstr "ОТМЕНЕНО"
+
+#: templates/orders/detail.html:22
+msgid "Back to my orders"
+msgstr "Назад к моим заказам"
+
+#: templates/orders/detail.html:29 templates/orders/list.html:49
+msgid "Order updated"
+msgstr "Заказ обновлён"
+
+#: templates/orders/detail.html:33
+msgid "The items and total shown below reflect the current order."
+msgstr "Ниже показаны актуальные товары и сумма заказа."
+
+#: templates/orders/detail.html:40
+msgid "Order information"
+msgstr "Информация о заказе"
+
+#: templates/orders/detail.html:50 templates/orders/detail.html:344
+#: templates/orders/manage/order_detail.html:157
+#: templates/orders/manage/order_item_card.html:71
+msgid "Total:"
+msgstr "Итого:"
+
+#: templates/orders/detail.html:55 templates/orders/detail.html:234
+#: templates/orders/manage/order_detail.html:538
+#: templates/orders/manage/order_detail.html:1112
+msgid "Created:"
+msgstr "Создано:"
+
+#: templates/orders/detail.html:77
+#: templates/orders/manage/order_detail.html:179
+msgid "Related chats"
+msgstr "Связанные чаты"
+
+#: templates/orders/detail.html:105
+#: templates/orders/manage/order_detail.html:218
+msgid "Last message:"
+msgstr "Последнее сообщение:"
+
+#: templates/orders/detail.html:113
+#: templates/orders/manage/order_detail.html:232
+msgid "No chats for this order yet."
+msgstr "Для этого заказа пока нет чатов."
+
+#: templates/orders/detail.html:119
+msgid "Create chat about this order"
+msgstr "Создать чат по этому заказу"
+
+#: templates/orders/detail.html:126
+#: templates/orders/manage/order_detail.html:262
+msgid "Delivery information"
+msgstr "Данные доставки"
+
+#: templates/orders/detail.html:131 templates/orders/detail.html:181
+#: templates/orders/manage/order_detail.html:267
+#: templates/orders/manage/order_detail.html:397
+msgid "Method:"
+msgstr "Способ:"
+
+#: templates/orders/detail.html:137
+#: templates/orders/manage/order_detail.html:273
+msgctxt "delivery"
+msgid "Provider:"
+msgstr "Служба доставки:"
+
+#: templates/orders/detail.html:142
+#: templates/orders/manage/order_detail.html:278
+msgid "Address:"
+msgstr "Адрес:"
+
+#: templates/orders/detail.html:156
+#: templates/orders/manage/order_detail.html:299
+msgid "Delivery cost:"
+msgstr "Стоимость доставки:"
+
+#: templates/orders/detail.html:163
+#: templates/orders/manage/order_detail.html:306
+msgid "Delivery payment:"
+msgstr "Оплата доставки:"
+
+#: templates/orders/detail.html:164
+#: templates/orders/manage/order_detail.html:307
+msgid "Paid by customer on receipt"
+msgstr "Оплачивается покупателем при получении"
+
+#: templates/orders/detail.html:178
+#: templates/orders/manage/order_detail.html:385
+#, python-format
+msgid "Payment #%(payment_id)s"
+msgstr "Платёж #%(payment_id)s"
+
+#: templates/orders/detail.html:191 templates/orders/detail.html:229
+#: templates/orders/manage/fund_assignment_cancel_form.html:34
+#: templates/orders/manage/order_detail.html:412
+#: templates/orders/manage/order_detail.html:528
+#: templates/orders/manage/order_detail.html:761
+#: templates/orders/manage/order_detail.html:1116
+msgid "Amount:"
+msgstr "Сумма:"
+
+#: templates/orders/detail.html:197
+msgid "Payment information is not available."
+msgstr "Информация об оплате недоступна."
+
+#: templates/orders/detail.html:209
+#: templates/orders/manage/order_detail.html:741
+#: templates/payments/manage/payment_detail.html:91
+msgid "ISSUED"
+msgstr "ВЫСТАВЛЕН"
+
+#: templates/orders/detail.html:219
+#: templates/orders/manage/order_detail.html:40
+#: templates/orders/manage/order_detail.html:751
+msgid "Invoice number:"
+msgstr "Номер счёта:"
+
+#: templates/orders/detail.html:241
+msgid "Download cancelled invoice PDF"
+msgstr "Скачать отменённый счёт в PDF"
+
+#: templates/orders/detail.html:243
+#: templates/payments/manage/payment_detail.html:230
+msgid "Download invoice PDF"
+msgstr "Скачать счёт на оплату в PDF"
+
+#: templates/orders/detail.html:250
+msgid "This invoice has been cancelled."
+msgstr "Этот счёт отменён."
+
+#: templates/orders/detail.html:255
+#: templates/orders/manage/order_detail.html:68
+#: templates/orders/manage/order_detail.html:1121
+#: templates/orders/manage/order_item_change_history.html:60
+msgid "Reason:"
+msgstr "Причина:"
+
+#: templates/orders/detail.html:265
+msgid "Invoice is being prepared"
+msgstr "Счёт готовится"
+
+#: templates/orders/detail.html:269
+msgid "Your order has been received and is being reviewed by a manager."
+msgstr "Ваш заказ получен и проверяется менеджером."
+
+#: templates/orders/detail.html:273
+msgid "The invoice will appear here automatically as soon as it is generated."
+msgstr "Счёт появится здесь автоматически после его формирования."
+
+#: templates/orders/detail.html:279
+#: templates/orders/manage/order_detail.html:846
+msgid "No invoice has been issued for this order."
+msgstr "Счёт для этого заказа не выставлен."
+
+#: templates/orders/detail.html:288
+msgid "Legal details"
+msgstr "Юридические реквизиты"
+
+#: templates/orders/detail.html:293
+#: templates/orders/manage/order_detail.html:992
+msgid "Company:"
+msgstr "Организация:"
+
+#: templates/orders/detail.html:298
+#: templates/orders/manage/order_detail.html:996
+msgid "Tax ID:"
+msgstr "УНП / ИНН:"
+
+#: templates/orders/detail.html:303
+#: templates/orders/manage/order_detail.html:1000
+msgid "Legal address:"
+msgstr "Юридический адрес:"
+
+#: templates/orders/detail.html:308
+#: templates/orders/manage/order_detail.html:1004
+msgid "Bank:"
+msgstr "Банк:"
+
+#: templates/orders/detail.html:313
+#: templates/orders/manage/order_detail.html:1008
+msgid "Bank account:"
+msgstr "Расчётный счёт:"
+
+#: templates/orders/detail.html:334
+#: templates/orders/manage/order_item_change_history.html:50
+msgid "Unit price:"
+msgstr "Цена за единицу:"
+
+#: templates/orders/detail.html:339
+#: templates/orders/manage/order_item_card.html:66
+#: templates/orders/manage/order_item_change_history.html:45
+msgid "Quantity:"
+msgstr "Количество:"
+
+#: templates/orders/detail.html:351
+#: templates/orders/manage/order_detail.html:1060
+msgid "No order items."
+msgstr "Нет позиций заказа."
+
+#: templates/orders/detail.html:365
+#: templates/orders/manage/order_detail.html:705
+msgid "Cancel order"
+msgstr "Отменить заказ"
+
+#: templates/orders/list.html:7
+msgid "My Orders"
+msgstr "Мои заказы"
+
+#: templates/orders/list.html:14 templates/orders/manage/order_list.html:55
+msgctxt "status filter"
+msgid "New"
+msgstr "Новые"
+
+#: templates/orders/list.html:15 templates/orders/manage/order_list.html:56
+msgctxt "status filter"
+msgid "Processing"
+msgstr "В обработке"
+
+#: templates/orders/list.html:16 templates/orders/manage/order_list.html:57
+msgctxt "status filter"
+msgid "Completed"
+msgstr "Завершённые"
+
+#: templates/orders/list.html:17 templates/orders/manage/order_list.html:58
+#: templates/payments/manage/payment_list.html:108
+msgctxt "status filter"
+msgid "Cancelled"
+msgstr "Отменённые"
+
+#: templates/orders/list.html:71
+#: templates/payments/manage/payment_detail.html:63
+#: templates/payments/manage/payment_detail.html:147
+msgid "Created"
+msgstr "Создано"
+
+#: templates/orders/list.html:88
+msgid "You have no orders yet."
+msgstr "У вас пока нет заказов."
+
+#: templates/orders/list.html:92 templates/orders/manage/order_list.html:167
+msgid "Order pages"
+msgstr "Страницы заказов"
+
+#: templates/orders/manage/fund_assignment_cancel_form.html:7
+msgid "Cancel fund assignment"
+msgstr "Отменить назначение средств"
+
+#: templates/orders/manage/fund_assignment_cancel_form.html:19
+#: templates/orders/manage/order_detail.html:508
+#, python-format
+msgid "Assignment #%(assignment_id)s"
+msgstr "Назначение #%(assignment_id)s"
+
+#: templates/orders/manage/fund_assignment_cancel_form.html:29
+#: templates/orders/manage/fund_assignment_form.html:24
+msgid "Customer:"
+msgstr "Покупатель:"
+
+#: templates/orders/manage/fund_assignment_cancel_form.html:41
+msgid "Cancelling this assignment returns its funds to the available balance. For a shipped order, the corresponding debt is restored. The receipt and shipment remain unchanged. This does not refund money to the customer."
+msgstr "При отмене назначения средства возвращаются в доступный остаток. Для отгруженного заказа восстанавливается соответствующий долг. Поступление и отгрузка остаются без изменений. Деньги покупателю не возвращаются."
+
+#: templates/orders/manage/fund_assignment_cancel_form.html:46
+#: templates/payments/manage/receipt_cancellation_form.html:35
+msgid "Cancellation details"
+msgstr "Сведения об отмене"
+
+#: templates/orders/manage/fund_assignment_cancel_form.html:59
+#: templates/orders/manage/order_detail.html:521
+msgid "Cancel assignment"
+msgstr "Отменить назначение"
+
+#: templates/orders/manage/fund_assignment_form.html:7
+msgid "Assign funds to order"
+msgstr "Назначить средства на заказ"
+
+#: templates/orders/manage/fund_assignment_form.html:29
+#: templates/orders/manage/order_item_change_history.html:55
+msgid "Order total:"
+msgstr "Итого по заказу:"
+
+#: templates/orders/manage/fund_assignment_form.html:34
+msgid "Available balance:"
+msgstr "Доступный остаток:"
+
+#: templates/orders/manage/fund_assignment_form.html:42
+msgid "Assign money already available on the customer's account. This action does not register a new receipt."
+msgstr "Назначьте средства, уже доступные на счёте покупателя. Это действие не регистрирует новое поступление."
+
+#: templates/orders/manage/fund_assignment_form.html:47
+msgid "Assignment details"
+msgstr "Данные назначения"
+
+#: templates/orders/manage/fund_assignment_form.html:61
+#: templates/orders/manage/payment_actions.html:92
+msgid "Assign funds"
+msgstr "Назначить средства"
+
+#: templates/orders/manage/order_detail.html:22
+#: templates/payments/manage/payment_detail.html:22
+msgid "Back"
+msgstr "Назад"
+
+#: templates/orders/manage/order_detail.html:32
+msgid "Invoice generated"
+msgstr "Счёт сформирован"
+
+#: templates/orders/manage/order_detail.html:36
+msgid "The invoice is ready for the customer."
+msgstr "Счёт для покупателя готов."
+
+#: templates/orders/manage/order_detail.html:49
+#: templates/orders/manage/order_detail.html:737
+#: templates/orders/manage/order_detail.html:1107
+msgid "Download PDF"
+msgstr "Скачать PDF"
+
+#: templates/orders/manage/order_detail.html:59
+msgid "Invoice cancelled"
+msgstr "Счёт отменён"
+
+#: templates/orders/manage/order_detail.html:63
+msgid "The customer no longer has an active invoice."
+msgstr "У покупателя больше нет действующего счёта."
+
+#: templates/orders/manage/order_detail.html:78
+msgid "Download cancelled PDF"
+msgstr "Скачать отменённый счёт в PDF"
+
+#: templates/orders/manage/order_detail.html:87
+msgid "Customer is waiting for an invoice"
+msgstr "Покупатель ожидает счёт"
+
+#: templates/orders/manage/order_detail.html:92
+msgid "Take the order into processing before generating the invoice."
+msgstr "Возьмите заказ в обработку перед формированием счёта."
+
+#: templates/orders/manage/order_detail.html:97
+msgid "Select the delivery provider before generating the invoice."
+msgstr "Выберите службу доставки перед формированием счёта."
+
+#: templates/orders/manage/order_detail.html:102
+msgid "Specify the delivery address before generating the invoice."
+msgstr "Укажите адрес доставки перед формированием счёта."
+
+#: templates/orders/manage/order_detail.html:107
+msgid "Calculate and confirm the delivery cost before generating the invoice."
+msgstr "Рассчитайте и подтвердите стоимость доставки перед формированием счёта."
+
+#: templates/orders/manage/order_detail.html:112
+msgid "The order is ready for invoice generation."
+msgstr "Заказ готов к формированию счёта."
+
+#: templates/orders/manage/order_detail.html:131
+msgid "Generate invoice"
+msgstr "Сформировать счёт"
+
+#: templates/orders/manage/order_detail.html:145
+msgid "Name:"
+msgstr "Имя:"
+
+#: templates/orders/manage/order_detail.html:149
+msgid "Email:"
+msgstr "Электронная почта:"
+
+#: templates/orders/manage/order_detail.html:153
+msgid "Phone:"
+msgstr "Телефон:"
+
+#: templates/orders/manage/order_detail.html:166
+msgid "Customer notes"
+msgstr "Примечания покупателя"
+
+#: templates/orders/manage/order_detail.html:246
+#: templates/orders/manage/order_detail.html:549
+msgid "Cancellation reason:"
+msgstr "Причина отмены:"
+
+#: templates/orders/manage/order_detail.html:252
+#: templates/orders/manage/order_detail.html:775
+msgid "Cancellation comment:"
+msgstr "Комментарий к отмене:"
+
+#: templates/orders/manage/order_detail.html:284
+msgid "Customer comment:"
+msgstr "Комментарий покупателя:"
+
+#: templates/orders/manage/order_detail.html:292
+msgid "Manager delivery comment:"
+msgstr "Комментарий менеджера к доставке:"
+
+#: templates/orders/manage/order_detail.html:332
+msgid "Received for this order:"
+msgstr "Получено по этому заказу:"
+
+#: templates/orders/manage/order_detail.html:338
+msgid "Assigned to this order:"
+msgstr "Назначено на этот заказ:"
+
+#: templates/orders/manage/order_detail.html:344
+msgid "Order debt:"
+msgstr "Долг по заказу:"
+
+#: templates/orders/manage/order_detail.html:350
+#: templates/orders/manage/unpaid_order_list.html:85
+msgid "Available to assign:"
+msgstr "Доступно для назначения:"
+
+#: templates/orders/manage/order_detail.html:353
+#: templates/orders/manage/unpaid_order_list.html:82
+msgid "Customer account balance"
+msgstr "Остаток на счёте покупателя"
+
+#: templates/orders/manage/order_detail.html:375
+msgid "Receipt history"
+msgstr "История поступлений"
+
+#: templates/orders/manage/order_detail.html:392
+#: templates/payments/manage/payment_list.html:251
+msgid "Open payment"
+msgstr "Открыть платёж"
+
+#: templates/orders/manage/order_detail.html:407
+msgctxt "payment"
+msgid "Provider:"
+msgstr "Провайдер:"
+
+#: templates/orders/manage/order_detail.html:417
+msgid "Transaction ID:"
+msgstr "Идентификатор транзакции:"
+
+#: templates/orders/manage/order_detail.html:422
+msgid "Provider payment ID:"
+msgstr "Идентификатор платежа у провайдера:"
+
+#: templates/orders/manage/order_detail.html:427
+msgid "Registered by:"
+msgstr "Зарегистрировал:"
+
+#: templates/orders/manage/order_detail.html:439
+msgid "Manager comment:"
+msgstr "Комментарий менеджера:"
+
+#: templates/orders/manage/order_detail.html:444
+msgid "No payment information."
+msgstr "Нет данных о платежах."
+
+#: templates/orders/manage/order_detail.html:450
+msgid "Receipt history pagination"
+msgstr "Страницы истории поступлений"
+
+#: templates/orders/manage/order_detail.html:465
+#: templates/orders/manage/order_detail.html:587
+#: templates/orders/manage/order_detail.html:1157
+#: templates/orders/manage/order_item_change_history.html:88
+#: templates/orders/manage/order_item_product_search.html:90
+#: templates/orders/manage/order_list.html:177
+#: templates/orders/manage/unpaid_order_list.html:129
+#, python-format
+msgid "Page %(page_number)s of %(total_pages)s"
+msgstr "Страница %(page_number)s из %(total_pages)s"
+
+#: templates/orders/manage/order_detail.html:488
+msgid "Fund assignments"
+msgstr "Назначения средств"
+
+#: templates/orders/manage/order_detail.html:498
+msgid "Assignment history"
+msgstr "История назначений"
+
+#: templates/orders/manage/order_detail.html:512
+msgctxt "fund assignment status"
+msgid "CANCELLED"
+msgstr "Назначение отменено"
+
+#: templates/orders/manage/order_detail.html:533
+msgid "Assigned by:"
+msgstr "Назначил:"
+
+#: templates/orders/manage/order_detail.html:559
+msgid "Cancelled:"
+msgstr "Отменено:"
+
+#: templates/orders/manage/order_detail.html:566
+msgid "No fund assignments."
+msgstr "Нет назначений средств."
+
+#: templates/orders/manage/order_detail.html:572
+msgid "Fund assignment history pagination"
+msgstr "Страницы истории назначений средств"
+
+#: templates/orders/manage/order_detail.html:626
+msgid "Move to processing"
+msgstr "Взять в обработку"
+
+#: templates/orders/manage/order_detail.html:633
+msgid "Order actions"
+msgstr "Действия с заказом"
+
+#: templates/orders/manage/order_detail.html:642
+msgid "Complete order"
+msgstr "Завершить заказ"
+
+#: templates/orders/manage/order_detail.html:653
+msgid "Cancel order..."
+msgstr "Отменить заказ..."
+
+#: templates/orders/manage/order_detail.html:728
+msgid "Cancel invoice..."
+msgstr "Отменить счёт..."
+
+#: templates/orders/manage/order_detail.html:770
+#: templates/payments/manage/payment_detail.html:156
+msgid "Invoice has been cancelled."
+msgstr "Счёт на оплату отменён."
+
+#: templates/orders/manage/order_detail.html:799
+#: templates/payments/manage/payment_detail.html:183
+msgid "Invoice cancellation"
+msgstr "Отмена счёта на оплату"
+
+#: templates/orders/manage/order_detail.html:826
+#: templates/payments/manage/payment_detail.html:211
+msgid "Explain why the invoice is being cancelled"
+msgstr "Укажите причину отмены счёта на оплату"
+
+#: templates/orders/manage/order_detail.html:834
+#: templates/payments/manage/payment_detail.html:219
+msgid "Cancel invoice"
+msgstr "Отменить счёт на оплату"
+
+#: templates/orders/manage/order_detail.html:842
+msgid "The customer is waiting for an invoice."
+msgstr "Покупатель ожидает счёт."
+
+#: templates/orders/manage/order_detail.html:855
+#: templates/orders/manage/order_detail.html:977
+msgid "Update delivery"
+msgstr "Обновить доставку"
+
+#: templates/orders/manage/order_detail.html:898
+msgid "Not selected"
+msgstr "Не выбрано"
+
+#: templates/orders/manage/order_detail.html:929
+msgid "Customer delivery comment"
+msgstr "Комментарий покупателя к доставке"
+
+#: templates/orders/manage/order_detail.html:941
+#, python-format
+msgid "Delivery cost (%(currency)s)"
+msgstr "Стоимость доставки (%(currency)s)"
+
+#: templates/orders/manage/order_detail.html:987
+msgid "Legal entity information"
+msgstr "Данные юридического лица"
+
+#: templates/orders/manage/order_detail.html:1027
+#: templates/orders/manage/order_detail.html:1038
+msgid "Add item..."
+msgstr "Добавить позицию..."
+
+#: templates/orders/manage/order_detail.html:1080
+msgid "Invoice history"
+msgstr "История счетов"
+
+#: templates/orders/manage/order_detail.html:1135
+msgid "No invoices yet."
+msgstr "Счетов пока нет."
+
+#: templates/orders/manage/order_detail.html:1142
+msgid "Invoice history pages"
+msgstr "Страницы истории счетов"
+
+#: templates/orders/manage/order_item_addition_form.html:13
+msgid "Selected product:"
+msgstr "Выбранный товар:"
+
+#: templates/orders/manage/order_item_addition_form.html:17
+msgid "Current unit price:"
+msgstr "Текущая цена за единицу:"
+
+#: templates/orders/manage/order_item_addition_form.html:30
+msgid "Select a product and confirm its current price before adding it."
+msgstr "Выберите товар и подтвердите его текущую цену перед добавлением."
+
+#: templates/orders/manage/order_item_addition_form.html:52
+msgid "Add to list"
+msgstr "Добавить в список"
+
+#: templates/orders/manage/order_item_addition_form.html:56
+msgid "Selected items"
+msgstr "Выбранные позиции"
+
+#: templates/orders/manage/order_item_addition_form.html:74
+#, python-format
+msgid "Product #%(product_id)s"
+msgstr "Товар #%(product_id)s"
+
+#: templates/orders/manage/order_item_addition_form.html:79
+msgid "Confirmed unit price:"
+msgstr "Подтверждённая цена за единицу:"
+
+#: templates/orders/manage/order_item_addition_form.html:107
+msgid "Remove from list"
+msgstr "Удалить из списка"
+
+#: templates/orders/manage/order_item_addition_form.html:115
+msgid "No items selected yet."
+msgstr "Позиции пока не выбраны."
+
+#: templates/orders/manage/order_item_addition_form.html:131
+msgid "Add items"
+msgstr "Добавить позиции"
+
+#: templates/orders/manage/order_item_card.html:19
+#: templates/orders/manage/order_item_card.html:30
+msgid "Reduce quantity..."
+msgstr "Уменьшить количество..."
+
+#: templates/orders/manage/order_item_card.html:43
+#: templates/orders/manage/order_item_card.html:54
+msgid "Remove item..."
+msgstr "Удалить позицию..."
+
+#: templates/orders/manage/order_item_card.html:61
+msgid "Price:"
+msgstr "Цена:"
+
+#: templates/orders/manage/order_item_card.html:101
+msgid "Save quantity"
+msgstr "Сохранить количество"
+
+#: templates/orders/manage/order_item_card.html:130
+msgid "Remove this entire item from the order?"
+msgstr "Удалить эту позицию из заказа целиком?"
+
+#: templates/orders/manage/order_item_card.html:136
+msgid "Remove item"
+msgstr "Удалить позицию"
+
+#: templates/orders/manage/order_item_change_history.html:4
+msgid "Order item changes"
+msgstr "Изменения позиций заказа"
+
+#: templates/orders/manage/order_item_change_history.html:14
+msgid "Change history"
+msgstr "История изменений"
+
+#: templates/orders/manage/order_item_change_history.html:33
+msgid "Changed at:"
+msgstr "Дата изменения:"
+
+#: templates/orders/manage/order_item_change_history.html:40
+msgid "Changed by:"
+msgstr "Изменил:"
+
+#: templates/orders/manage/order_item_change_history.html:66
+msgid "No order item changes yet."
+msgstr "Изменений позиций заказа пока нет."
+
+#: templates/orders/manage/order_item_change_history.html:73
+msgid "Order item change history pagination"
+msgstr "Страницы истории изменений позиций заказа"
+
+#: templates/orders/manage/order_item_product_search.html:14
+msgid "Find a product"
+msgstr "Найти товар"
+
+#: templates/orders/manage/order_item_product_search.html:22
+msgid "Name, manufacturer article, or brand"
+msgstr "Название, артикул производителя или бренд"
+
+#: templates/orders/manage/order_item_product_search.html:61
+msgid "Select"
+msgstr "Выбрать"
+
+#: templates/orders/manage/order_item_product_search.html:66
+msgid "No active products found."
+msgstr "Активные товары не найдены."
+
+#: templates/orders/manage/order_item_product_search.html:74
+msgid "Product search pages"
+msgstr "Страницы поиска товаров"
+
+#: templates/orders/manage/order_list.html:7
+msgid "Order Management"
+msgstr "Управление заказами"
+
+#: templates/orders/manage/order_list.html:14
+#: templates/payments/manage/account_payout_form.html:10
+#: templates/payments/manage/account_receipt_form.html:10
+#: templates/payments/manage/payment_list.html:19
+msgid "Back to account"
+msgstr "К финансовому счёту"
+
+#: templates/orders/manage/order_list.html:22
+msgid "Invoices waiting:"
+msgstr "Ожидают счёт:"
+
+#: templates/orders/manage/order_list.html:31
+msgid "No customers are currently waiting for an invoice."
+msgstr "Сейчас никто из покупателей не ожидает счёт."
+
+#: templates/orders/manage/order_list.html:53
+msgid "All"
+msgstr "Все"
+
+#: templates/orders/manage/order_list.html:136
+msgid "Generated"
+msgstr "Сформирован"
+
+#: templates/orders/manage/order_list.html:140
+msgid "Waiting"
+msgstr "Ожидается"
+
+#: templates/orders/manage/order_list.html:153
+msgctxt "order action"
+msgid "Open"
+msgstr "Открыть"
+
+#: templates/orders/manage/order_list.html:163
+msgid "No orders found."
+msgstr "Заказы не найдены."
+
+#: templates/orders/manage/payment_actions.html:30
+msgid "Assign funds..."
+msgstr "Назначить средства..."
+
+#: templates/orders/manage/payment_actions.html:40
+msgid "Record only money already received. Funds must be assigned to the order separately."
+msgstr "Регистрируйте только уже полученные средства. Средства необходимо назначить на заказ отдельно."
+
+#: templates/orders/manage/payment_actions.html:77
+msgid "Use funds already available on the customer's account."
+msgstr "Используйте средства, уже доступные на счёте покупателя."
+
+#: templates/orders/manage/shipment_confirmation.html:31
+msgid "Shipment confirmation"
+msgstr "Подтверждение отгрузки"
+
+#: templates/orders/manage/shipment_confirmation.html:34
+#, python-format
+msgid "Confirm full shipment of order #%(order_id)s? Once confirmed, shipment cannot be cancelled and order items cannot be edited on the website."
+msgstr "Подтвердить полную отгрузку заказа #%(order_id)s? После подтверждения отменить отгрузку и изменить позиции заказа на сайте будет невозможно."
+
+#: templates/orders/manage/shipment_confirmation.html:47
+msgid "Confirm full shipment"
+msgstr "Подтвердить полную отгрузку"
+
+#: templates/orders/manage/unpaid_order_list.html:4
+#: templates/orders/manage/unpaid_order_list.html:8
+msgid "Unpaid shipped orders"
+msgstr "Неоплаченные отгруженные заказы"
+
+#: templates/orders/manage/unpaid_order_list.html:21
+msgid "Enter part of customer email"
+msgstr "Введите часть электронной почты покупателя"
+
+#: templates/orders/manage/unpaid_order_list.html:27
+msgid "Order number"
+msgstr "Номер заказа"
+
+#: templates/orders/manage/unpaid_order_list.html:63
+#, python-format
+msgid "Shipment #%(shipment_id)s"
+msgstr "Отгрузка #%(shipment_id)s"
+
+#: templates/orders/manage/unpaid_order_list.html:92
+msgid "Shipped total:"
+msgstr "Сумма отгрузки:"
+
+#: templates/orders/manage/unpaid_order_list.html:98
+msgid "Applied funds:"
+msgstr "Зачтено средств:"
+
+#: templates/orders/manage/unpaid_order_list.html:104
+msgid "Remaining debt:"
+msgstr "Остаток долга:"
+
+#: templates/orders/manage/unpaid_order_list.html:113
+msgid "No unpaid shipped orders."
+msgstr "Нет неоплаченных отгруженных заказов."
+
+#: templates/orders/manage/unpaid_order_list.html:118
+msgid "Unpaid order pages"
+msgstr "Страницы неоплаченных заказов"
+
+#: templates/orders/success.html:4 templates/orders/success.html:8
+msgid "Order created"
+msgstr "Заказ создан"
+
+#: templates/orders/success.html:11
+#, python-format
+msgid "Your order #%(order_id)s has been created successfully."
+msgstr "Ваш заказ №%(order_id)s успешно создан."
+
+#: templates/orders/success.html:21
+msgid "Back to cart"
+msgstr "Вернуться в корзину"
+
+#: templates/payments/manage/account_payout_form.html:7
+msgid "Register payout"
+msgstr "Зарегистрировать возврат средств"
+
+#: templates/payments/manage/account_payout_form.html:44
+msgid "Payout details"
+msgstr "Сведения о возврате средств"
+
+#: templates/payments/manage/account_receipt_form.html:7
+#: templates/payments/manage/receipt_form.html:7
+msgid "Register receipt"
+msgstr "Зарегистрировать поступление"
+
+#: templates/payments/manage/account_receipt_form.html:38
+#: templates/payments/manage/receipt_form.html:40
+msgid "Receipt details"
+msgstr "Сведения о поступлении"
+
+#: templates/payments/manage/payment_detail.html:11
+#: templates/payments/manage/payment_list.html:184
+msgid "PAID"
+msgstr "ОПЛАЧЕНО"
+
+#: templates/payments/manage/payment_detail.html:16
+msgid "Historical"
+msgstr "Архивный статус"
+
+#: templates/payments/manage/payment_detail.html:28
+msgid "Payment information"
+msgstr "Сведения о платеже"
+
+#: templates/payments/manage/payment_detail.html:52
+msgid "Registered by"
+msgstr "Кто зарегистрировал"
+
+#: templates/payments/manage/payment_detail.html:64
+msgid "Updated"
+msgstr "Обновлено"
+
+#: templates/payments/manage/payment_detail.html:77
+#: templates/payments/manage/receipt_cancellation_form.html:6
+msgid "Cancel receipt"
+msgstr "Отменить поступление"
+
+#: templates/payments/manage/payment_detail.html:131
+msgid "Buyer company"
+msgstr "Компания покупателя"
+
+#: templates/payments/manage/payment_detail.html:238
+msgid "Invoice has not been generated yet."
+msgstr "Счёт на оплату ещё не сформирован."
+
+#: templates/payments/manage/payment_detail.html:242
+msgid "Invoice is not required for this payment method."
+msgstr "Для этого способа оплаты счёт на оплату не требуется."
+
+#: templates/payments/manage/payment_detail.html:293
+msgid "No payment history yet."
+msgstr "История платежей пока пуста."
+
+#: templates/payments/manage/payment_detail.html:304
+#: templates/payments/manage/payment_list.html:259
+msgid "Open order"
+msgstr "Открыть заказ"
+
+#: templates/payments/manage/payment_list.html:10
+msgid "Manager payment overview"
+msgstr "Обзор платежей для менеджера"
+
+#: templates/payments/manage/payment_list.html:26
+msgid "Filters"
+msgstr "Фильтры"
+
+#: templates/payments/manage/payment_list.html:32
+msgid "Enter an account ID, order ID, transaction ID, customer email, or choose a filter to find payments."
+msgstr "Введите номер финансового счёта, номер заказа, идентификатор транзакции, электронную почту клиента или выберите фильтр для поиска платежей."
+
+#: templates/payments/manage/payment_list.html:44
+msgid "Account ID"
+msgstr "Номер финансового счёта"
+
+#: templates/payments/manage/payment_list.html:57
+msgid "Order ID"
+msgstr "Номер заказа"
+
+#: templates/payments/manage/payment_list.html:71
+msgid "Transaction ID / Payout key"
+msgstr "Идентификатор транзакции / ключ возврата средств"
+
+#: templates/payments/manage/payment_list.html:100
+msgid "Returned"
+msgstr "Возвращено"
+
+#: templates/payments/manage/payment_list.html:104
+msgctxt "status filter"
+msgid "Paid"
+msgstr "Оплаченные"
+
+#: templates/payments/manage/payment_list.html:119
+msgid "All methods"
+msgstr "Все способы"
+
+#: templates/payments/manage/payment_list.html:122
+msgid "Office cash"
+msgstr "Наличные в офисе"
+
+#: templates/payments/manage/payment_list.html:141
+msgid "All providers"
+msgstr "Все провайдеры"
+
+#: templates/payments/manage/payment_list.html:156
+msgid "Apply filters"
+msgstr "Применить фильтры"
+
+#: templates/payments/manage/payment_list.html:180
+msgid "Receipt"
+msgstr "Поступление"
+
+#: templates/payments/manage/payment_list.html:186
+msgid "RETURNED"
+msgstr "ВОЗВРАЩЕНО"
+
+#: templates/payments/manage/payment_list.html:264
+msgid "Reference"
+msgstr "Основание"
+
+#: templates/payments/manage/payment_list.html:277
+msgid "No payments found."
+msgstr "Платежи не найдены."
+
+#: templates/payments/manage/payment_list.html:281
+msgid "Enter a search value or choose at least one filter before searching."
+msgstr "Введите поисковый запрос или выберите хотя бы один фильтр перед поиском."
+
+#: templates/payments/manage/payment_list.html:285
+msgid "Payment history is hidden until you search or choose a filter."
+msgstr "История платежей появится после поиска или выбора фильтра."
+
+#: templates/payments/manage/payment_list.html:291
+msgid "Payment pages"
+msgstr "Страницы платежей"
+
+#: templates/payments/manage/receipt_cancellation_form.html:9
+msgid "Back to payment"
+msgstr "К платежу"
+
+#: templates/payments/manage/receipt_cancellation_form.html:31
+msgid "This corrects an incorrectly registered receipt. It does not record a cash or bank refund. Cancel dependent fund assignments first."
+msgstr "Это исправление ошибочно зарегистрированного поступления. Оно не регистрирует возврат наличными или банковским переводом. Сначала отмените связанные распределения средств."
+
+#: templates/payments/manage/receipt_cancellation_form.html:45
+msgid "Confirm cancellation"
+msgstr "Подтвердить отмену"
+
+#: templates/payments/manage/receipt_form.html:28
+msgid "Order total"
+msgstr "Сумма заказа"
+
+#: templates/payments/manage/receipt_form.html:35
+msgid "Record only money already received. Registering a receipt does not assign funds to the order."
+msgstr "Указывайте только уже полученные деньги. Регистрация поступления не распределяет средства на заказ."

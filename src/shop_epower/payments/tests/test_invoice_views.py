@@ -1,7 +1,7 @@
 from decimal import Decimal
 from urllib.parse import urlencode
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.html import escape
 
@@ -577,6 +577,7 @@ class TestsInvoiceViews(TestCase):
     # а вторая — один самый старый Invoice.
     # При переходе история Invoice остаётся раскрытой,
     # остальные истории самостоятельно не раскрываются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_invoice_history_is_paginated(self):
         invoices = []
 
@@ -649,6 +650,7 @@ class TestsInvoiceViews(TestCase):
 
     # После перевыпуска история показывает старый Invoice,
     # причину аннулирования и ссылку на его PDF.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_order_detail_shows_cancelled_invoice_history(self):
         old_invoice = create_invoice_for_order(
             order=self.order,
@@ -734,6 +736,7 @@ class TestsInvoiceViews(TestCase):
 
     # История Invoice изначально свёрнута.
     # Документы остаются доступны в раскрываемом списке.
+    @override_settings(LANGUAGE_CODE="en")
     def test_invoice_history_is_collapsed_by_default(self):
         invoice = create_invoice_for_order(
             order=self.order,

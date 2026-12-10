@@ -2,7 +2,7 @@ from decimal import Decimal
 from unittest.mock import patch
 
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from shop_epower.accounts.tests.helpers import (
     create_test_admin,
@@ -29,6 +29,7 @@ from shop_epower.payments.models import (
 from shop_epower.payments.services import record_manual_order_payment
 
 
+@override_settings(LANGUAGE_CODE="en")
 class TestsPaymentReceiptServices(TestCase):
     def setUp(self):
         self.user = create_test_user()

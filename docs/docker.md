@@ -571,3 +571,32 @@ This document is intended as the daily operational guide for the Shop_ePower
 development environment.
 
 </div>
+
+## RU/ENG: сборка переводов
+
+Исходный словарь `src/locale/ru/LC_MESSAGES/django.po` хранится в Git.
+Файл `.mo` собирается автоматически: при сборке Docker-образа и перед
+запуском web в Compose. Повторная сборка при запуске нужна из-за
+`./src:/app/src`, который перекрывает содержимое образа.
+Worker и beat ожидают готовности web, чтобы запускаться после сборки словаря.
+
+При изменении отмеченных для перевода фраз выполняйте из корня проекта:
+
+```powershell
+docker compose exec web python manage.py makemessages -l ru --no-wrap --ignore=tests
+```
+
+Заполните новые переводы в `.po`, затем:
+
+```powershell
+docker compose exec web python manage.py compilemessages -l ru
+docker compose restart web
+```
+
+Компиляция в образе использует `django-admin` и не требует секретов или БД.
+Скомпилированный файл из общей папки доступен и Windows-тестам Poetry.
+`.mo` исключён из Git и контекста Docker; `.po` включается в коммит.
+
+План и подтверждённые результаты:
+[RU](ru/phase-24-ru-en-localization.md),
+[ENG](phase-24-ru-en-localization.md).

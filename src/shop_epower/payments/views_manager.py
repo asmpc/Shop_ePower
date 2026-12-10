@@ -8,6 +8,7 @@ from django.http import (
     HttpResponseForbidden,
 )
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext
 from django.views import View
 from django.views.generic import DetailView, ListView
 
@@ -72,7 +73,7 @@ class ManagerPaymentListView(
         user = self.request.user
 
         if user.role not in ["manager", "admin"]:
-            raise PermissionDenied("Manager or admin access required.")
+            raise PermissionDenied(gettext("Manager or admin access required."))
 
         status = self.request.GET.get("status", "").strip()
         method = self.request.GET.get("method", "").strip()
@@ -192,7 +193,7 @@ class ManagerPaymentDetailView(
             "manager",
             "admin",
         ]:
-            raise PermissionDenied("Manager or admin access required.")
+            raise PermissionDenied(gettext("Manager or admin access required."))
 
         return (
             Payment.objects
@@ -247,7 +248,7 @@ class ManagerCancelReceiptView(LoginRequiredMixin, DetailView):
 
     def get_queryset(self):
         if self.request.user.role not in ["manager", "admin"]:
-            raise PermissionDenied("Manager or admin access required.")
+            raise PermissionDenied(gettext("Manager or admin access required."))
 
         return (
             super()
@@ -309,7 +310,7 @@ class ManagerCancelReceiptView(LoginRequiredMixin, DetailView):
             else:
                 messages.success(
                     request,
-                    "Receipt cancelled. The deposit has been reversed.",
+                    gettext("Receipt cancelled. The deposit has been reversed."),
                 )
 
                 return redirect(self.get_return_url())
@@ -334,7 +335,7 @@ class ManagerRecordReceiptView(
             "admin",
         ]:
             raise PermissionDenied(
-                "Manager or admin access required."
+                gettext("Manager or admin access required.")
             )
 
         return super().get_queryset()
@@ -386,8 +387,7 @@ class ManagerRecordReceiptView(
             else:
                 messages.success(
                     request,
-                    "Receipt registered. Funds have not been assigned "
-                    "to the order.",
+                    gettext("Receipt registered. Funds have not been assigned to the order."),
                 )
 
                 return redirect_to_manager_order_detail(
@@ -424,7 +424,7 @@ class ManagerRecordAccountReceiptView(
     def get_queryset(self):
         if self.request.user.role not in ["manager", "admin"]:
             raise PermissionDenied(
-                "Manager or admin access required."
+                gettext("Manager or admin access required.")
             )
 
         return super().get_queryset().select_related("user")
@@ -476,7 +476,7 @@ class ManagerRecordAccountReceiptView(
             else:
                 messages.success(
                     request,
-                    "Receipt registered. Funds are available for assignment.",
+                    gettext("Receipt registered. Funds are available for assignment."),
                 )
 
                 return redirect(self.get_return_url())
@@ -507,7 +507,7 @@ class ManagerRecordAccountPayoutView(
     def get_queryset(self):
         if self.request.user.role not in ["manager", "admin"]:
             raise PermissionDenied(
-                "Manager or admin access required."
+                gettext("Manager or admin access required.")
             )
 
         return super().get_queryset().select_related("user")
@@ -559,7 +559,7 @@ class ManagerRecordAccountPayoutView(
             else:
                 messages.success(
                     request,
-                    "Payout registered. Available funds have been reduced.",
+                    gettext("Payout registered. Available funds have been reduced."),
                 )
 
                 return redirect(self.get_return_url())
@@ -609,7 +609,7 @@ class ManagerGenerateInvoiceView(
 
             messages.success(
                 request,
-                "Invoice created.",
+                gettext("Invoice created."),
             )
 
         except ValidationError as error:
@@ -656,7 +656,7 @@ class ManagerCancelInvoiceView(
 
             messages.success(
                 request,
-                "Invoice cancelled.",
+                gettext("Invoice cancelled."),
             )
 
         except ValidationError as error:
