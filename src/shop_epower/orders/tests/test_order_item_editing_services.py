@@ -2,7 +2,7 @@ from decimal import Decimal
 from unittest.mock import patch
 
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from shop_epower.accounts.models import PriceCategory
 from shop_epower.accounts.tests.helpers import (
@@ -29,7 +29,10 @@ from shop_epower.orders.services import (
     reduce_order_item_quantity,
     remove_order_item,
 )
-from shop_epower.orders.tests.helpers import create_test_order
+from shop_epower.orders.tests.helpers import (
+    create_test_order,
+    create_test_order_item,
+)
 from shop_epower.payments.models import (
     InvoiceStatus,
     PaymentMethod,
@@ -45,76 +48,84 @@ from shop_epower.suppliers.tests.helpers import (
 
 
 class TestsOrderItemEditingServices(TestCase):
-    def setUp(self):
-        self.user = create_test_user()
-        self.manager = create_test_manager()
-        self.account = create_personal_customer_account(
-            user=self.user,
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user()
+        cls.manager = create_test_manager()
+        cls.account = create_personal_customer_account(
+            user=cls.user,
         )
 
-        self.order = create_test_order(
-            user=self.user,
-            customer_account=self.account,
+        cls.order = create_test_order(
+            user=cls.user,
+            customer_account=cls.account,
             status=OrderStatus.PROCESSING,
             total_price=Decimal("700.00"),
         )
 
-        self.product = create_test_product(
+        cls.product = create_test_product(
             base_price=Decimal("100.00"),
         )
 
-        self.order_item = OrderItem.objects.create(
-            order=self.order,
-            product=self.product,
-            product_name=self.product.name,
+        cls.order_item = create_test_order_item(
+            order=cls.order,
+            product=cls.product,
             unit_price=Decimal("100.00"),
             quantity=7,
-            total_price=Decimal("700.00"),
-            currency_snapshot=self.order.currency_snapshot,
         )
 
-        self.own_supplier = create_test_supplier(
+        cls.own_supplier = create_test_supplier(
             name="Own warehouse",
             is_own=True,
         )
-        self.external_supplier = create_test_supplier(
+        cls.external_supplier = create_test_supplier(
             name="External supplier",
             is_own=False,
         )
 
-        self.own_supplier_product = create_test_supplier_product(
-            supplier=self.own_supplier,
-            product=self.product,
+        cls.own_supplier_product = create_test_supplier_product(
+            supplier=cls.own_supplier,
+            product=cls.product,
             stock_quantity=0,
         )
-        self.external_supplier_product = create_test_supplier_product(
-            supplier=self.external_supplier,
-            product=self.product,
+        cls.external_supplier_product = create_test_supplier_product(
+            supplier=cls.external_supplier,
+            product=cls.product,
             stock_quantity=0,
             lead_time_days=3,
         )
 
-        self.own_reservation = OrderStockReservation.objects.create(
-            order_item=self.order_item,
-            supplier_product=self.own_supplier_product,
+        cls.own_reservation = OrderStockReservation.objects.create(
+            order_item=cls.order_item,
+            supplier_product=cls.own_supplier_product,
             quantity=4,
         )
-        self.external_reservation = OrderStockReservation.objects.create(
-            order_item=self.order_item,
-            supplier_product=self.external_supplier_product,
+        cls.external_reservation = OrderStockReservation.objects.create(
+            order_item=cls.order_item,
+            supplier_product=cls.external_supplier_product,
             quantity=3,
         )
 
+    def _assert_original_item_totals(self):
+        self.assertEqual(self.order_item.quantity, 7)
+        self.assertEqual(self.order_item.total_price, Decimal("700.00"))
+        self.assertEqual(self.order.total_price, Decimal("700.00"))
+
+    def _assert_addition_stock_unchanged(self):
+        for source, expected_quantity in (
+            (self.own_supplier_product, 2),
+            (self.external_supplier_product, 3),
+        ):
+            source.refresh_from_db()
+            self.assertEqual(source.stock_quantity, expected_quantity)
+
     def _add_second_price_batch(self):
         """Добавляет вторую ценовую партию с отдельным резервом."""
-        second_item = OrderItem.objects.create(
+        second_item = create_test_order_item(
             order=self.order,
             product=self.product,
-            product_name=self.product.name,
             unit_price=Decimal("130.00"),
             quantity=2,
-            total_price=Decimal("260.00"),
-            currency_snapshot=self.order.currency_snapshot,
         )
         reservation = OrderStockReservation.objects.create(
             order_item=second_item,
@@ -150,6 +161,7 @@ class TestsOrderItemEditingServices(TestCase):
 
     # Проверяем запрет удаления во всех статусах, кроме PROCESSING.
     # При отказе статус, строки, суммы и история сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_removal_requires_processing_order(self):
         self._add_second_price_batch()
 
@@ -189,6 +201,7 @@ class TestsOrderItemEditingServices(TestCase):
 
     # Проверяем запрет изменения состава заказа клиентом:
     # сервис отклоняет запрос, количество и суммы сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_customer_cannot_reduce_order_item_quantity(self):
         with self.assertRaisesMessage(
             ValidationError,
@@ -204,19 +217,12 @@ class TestsOrderItemEditingServices(TestCase):
         self.order_item.refresh_from_db()
         self.order.refresh_from_db()
 
-        self.assertEqual(self.order_item.quantity, 7)
-        self.assertEqual(
-            self.order_item.total_price,
-            Decimal("700.00"),
-        )
-        self.assertEqual(
-            self.order.total_price,
-            Decimal("700.00"),
-        )
+        self._assert_original_item_totals()
 
     # Проверяем запрет изменения нового заказа:
     # менеджер сначала должен взять его в работу.
     # При отказе статус, количество и суммы сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_cannot_reduce_item_of_new_order(self):
         self.order.status = OrderStatus.NEW
         self.order.save(
@@ -238,19 +244,12 @@ class TestsOrderItemEditingServices(TestCase):
         self.order.refresh_from_db()
 
         self.assertEqual(self.order.status, OrderStatus.NEW)
-        self.assertEqual(self.order_item.quantity, 7)
-        self.assertEqual(
-            self.order_item.total_price,
-            Decimal("700.00"),
-        )
-        self.assertEqual(
-            self.order.total_price,
-            Decimal("700.00"),
-        )
+        self._assert_original_item_totals()
 
     # Проверяем запрет изменения при действующем Invoice:
     # менеджер сначала должен аннулировать счёт.
     # При отказе позиция, суммы и документ сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_cannot_reduce_item_with_issued_invoice(self):
         invoice = create_test_invoice(
             order=self.order,
@@ -274,21 +273,14 @@ class TestsOrderItemEditingServices(TestCase):
         self.order.refresh_from_db()
         invoice.refresh_from_db()
 
-        self.assertEqual(self.order_item.quantity, 7)
-        self.assertEqual(
-            self.order_item.total_price,
-            Decimal("700.00"),
-        )
-        self.assertEqual(
-            self.order.total_price,
-            Decimal("700.00"),
-        )
+        self._assert_original_item_totals()
         self.assertEqual(invoice.status, InvoiceStatus.ISSUED)
         self.assertEqual(invoice.amount, Decimal("700.00"))
 
     # Проверяем обязательную причину изменения:
     # None, пустая строка и пробелы отклоняются.
     # Количество и суммы остаются без изменений.
+    @override_settings(LANGUAGE_CODE="en")
     def test_reduction_requires_nonblank_reason(self):
         for reason in (None, "", "   "):
             with self.subTest(reason=reason):
@@ -306,20 +298,13 @@ class TestsOrderItemEditingServices(TestCase):
         self.order_item.refresh_from_db()
         self.order.refresh_from_db()
 
-        self.assertEqual(self.order_item.quantity, 7)
-        self.assertEqual(
-            self.order_item.total_price,
-            Decimal("700.00"),
-        )
-        self.assertEqual(
-            self.order.total_price,
-            Decimal("700.00"),
-        )
+        self._assert_original_item_totals()
 
     # Проверяем новое количество:
     # оно должно быть целым положительным числом,
     # строго меньшим текущего количества.
     # Каждый отказ сохраняет позицию и суммы.
+    @override_settings(LANGUAGE_CODE="en")
     def test_reduction_requires_valid_smaller_quantity(self):
         for new_quantity in (
             None,
@@ -347,19 +332,12 @@ class TestsOrderItemEditingServices(TestCase):
                 self.order_item.refresh_from_db()
                 self.order.refresh_from_db()
 
-                self.assertEqual(self.order_item.quantity, 7)
-                self.assertEqual(
-                    self.order_item.total_price,
-                    Decimal("700.00"),
-                )
-                self.assertEqual(
-                    self.order.total_price,
-                    Decimal("700.00"),
-                )
+                self._assert_original_item_totals()
 
     # Проверяем запрет изменения после записанной отгрузки:
     # даже при статусе PROCESSING факт отгрузки блокирует правку.
     # Позиция, сумма отгрузки и долг сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_recorded_shipment_blocks_reduction_even_in_processing(self):
         shipment = complete_order_shipment(
             order=self.order,
@@ -490,6 +468,7 @@ class TestsOrderItemEditingServices(TestCase):
     # восстанавливаются количество, суммы, остатки и резервы,
     # включая удалённый резерв поставщика.
     # Запись неуспешного изменения в истории не остаётся.
+    @override_settings(LANGUAGE_CODE="en")
     def test_reduction_rolls_back_when_history_saving_fails(self):
         save_history = OrderItemChange.objects.create
 
@@ -519,9 +498,7 @@ class TestsOrderItemEditingServices(TestCase):
         self.own_reservation.refresh_from_db()
         self.external_reservation.refresh_from_db()
 
-        self.assertEqual(self.order_item.quantity, 7)
-        self.assertEqual(self.order_item.total_price, Decimal("700.00"))
-        self.assertEqual(self.order.total_price, Decimal("700.00"))
+        self._assert_original_item_totals()
 
         self.assertEqual(self.own_reservation.quantity, 4)
         self.assertEqual(self.external_reservation.quantity, 3)
@@ -681,6 +658,7 @@ class TestsOrderItemEditingServices(TestCase):
     # Проверяем LIFO внутри назначения из двух поступлений:
     # ранние 400 сохраняются полностью, из поздних 300 остаются 100.
     # Источники исходного назначения сохраняются в истории.
+    @override_settings(LANGUAGE_CODE="en")
     def test_reduction_releases_latest_deposit_part_first(self):
         first_payment = record_manual_order_payment(
             order=self.order,
@@ -758,6 +736,7 @@ class TestsOrderItemEditingServices(TestCase):
     # Проверяем сохранение исходных источников назначения:
     # освободившееся раннее поступление другого заказа
     # не используется при уменьшении текущего заказа.
+    @override_settings(LANGUAGE_CODE="en")
     def test_reduction_does_not_use_other_freed_deposit(self):
         other_order = create_test_order(
             user=self.user,
@@ -842,6 +821,7 @@ class TestsOrderItemEditingServices(TestCase):
     # Проверяем полный откат при сбое финансовой корректировки:
     # восстанавливаются исходное назначение, баланс, заказ и резервы.
     # Сторно, новое назначение и запись изменения не сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_reduction_rolls_back_when_assignment_source_saving_fails(self):
         payment = record_manual_order_payment(
             order=self.order,
@@ -943,6 +923,7 @@ class TestsOrderItemEditingServices(TestCase):
     # Проверяем уменьшение заказа без излишка предоплаты:
     # назначенные 400 и свободные 300 сохраняются.
     # Дополнительного назначения и финансовых корректировок нет.
+    @override_settings(LANGUAGE_CODE="en")
     def test_reduction_keeps_assignment_below_new_order_total(self):
         record_manual_order_payment(
             order=self.order,
@@ -1000,6 +981,7 @@ class TestsOrderItemEditingServices(TestCase):
     # последнее назначение 300 отменяется полностью,
     # предыдущее 400 заменяется назначением 300.
     # На свободный баланс возвращаются 400.
+    @override_settings(LANGUAGE_CODE="en")
     def test_reduction_releases_excess_across_multiple_assignments(self):
         payment = record_manual_order_payment(
             order=self.order,
@@ -1095,6 +1077,7 @@ class TestsOrderItemEditingServices(TestCase):
     # для отказа от всего заказа используется отмена заказа.
     # Позиция, суммы, резервы и остатки сохраняются,
     # запись изменения не создаётся.
+    @override_settings(LANGUAGE_CODE="en")
     def test_cannot_remove_last_order_item(self):
         with self.assertRaisesMessage(
             ValidationError,
@@ -1114,15 +1097,7 @@ class TestsOrderItemEditingServices(TestCase):
         self.external_supplier_product.refresh_from_db()
 
         self.assertEqual(self.order.items.count(), 1)
-        self.assertEqual(self.order_item.quantity, 7)
-        self.assertEqual(
-            self.order_item.total_price,
-            Decimal("700.00"),
-        )
-        self.assertEqual(
-            self.order.total_price,
-            Decimal("700.00"),
-        )
+        self._assert_original_item_totals()
 
         self.assertEqual(self.own_reservation.quantity, 4)
         self.assertEqual(self.external_reservation.quantity, 3)
@@ -1135,6 +1110,7 @@ class TestsOrderItemEditingServices(TestCase):
     # её товарные резервы освобождаются, итог пересчитывается,
     # другая партия сохраняет свою цену, количество и резерв.
     # История удалённой строки остаётся со снимками.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_removes_selected_item_with_stock_release_and_history(self):
         remaining_item, remaining_reservation = self._add_second_price_batch()
 
@@ -1208,6 +1184,7 @@ class TestsOrderItemEditingServices(TestCase):
     # заказ 960 → 260 оставляет назначенными 260,
     # а 700 возвращаются на доступный баланс.
     # Реальное поступление и исходное назначение сохраняются в истории.
+    @override_settings(LANGUAGE_CODE="en")
     def test_removal_automatically_releases_excess_assigned_funds(self):
         self._add_second_price_batch()
 
@@ -1302,6 +1279,7 @@ class TestsOrderItemEditingServices(TestCase):
     # восстанавливаются удалённая строка, её резервы и итог заказа,
     # прежнее назначение и баланс. Новые финансовые записи
     # и история неуспешного удаления не сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_removal_rolls_back_when_assignment_source_saving_fails(self):
         remaining_item, remaining_reservation = self._add_second_price_batch()
 
@@ -1409,6 +1387,7 @@ class TestsOrderItemEditingServices(TestCase):
     # заказ принадлежит ему и содержит две строки,
     # но изменение состава доступно только сотрудникам.
     # При отказе строки, суммы и резервы сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_customer_cannot_remove_order_item(self):
         self._add_second_price_batch()
 
@@ -1455,6 +1434,7 @@ class TestsOrderItemEditingServices(TestCase):
     # Проверяем запрет удаления после записанной отгрузки:
     # даже ошибочный PROCESSING не разрешает менять состав.
     # Строки заказа, снимки отгрузки и долг сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_recorded_shipment_blocks_removal_even_in_processing(self):
         self._add_second_price_batch()
 
@@ -1516,6 +1496,7 @@ class TestsOrderItemEditingServices(TestCase):
     # сотрудник должен сначала явно аннулировать документ.
     # При отказе строки, сумма заказа и Invoice сохраняются,
     # история изменения заказа не создаётся.
+    @override_settings(LANGUAGE_CODE="en")
     def test_cannot_remove_item_with_issued_invoice(self):
         self._add_second_price_batch()
 
@@ -1556,6 +1537,7 @@ class TestsOrderItemEditingServices(TestCase):
     # Проверяем обязательную причину удаления:
     # None, пустая строка и пробелы отклоняются.
     # Строки и суммы сохраняются, история не создаётся.
+    @override_settings(LANGUAGE_CODE="en")
     def test_removal_requires_nonblank_reason(self):
         self._add_second_price_batch()
 
@@ -1751,6 +1733,7 @@ class TestsOrderItemEditingServices(TestCase):
     # прежние 7 × 100 сохраняются, новые 5 получают цену 130.
     # Цена пересчитывается по поставщикам и наценке.
     # Новая строка получает отдельные резервы и запись истории.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_adds_same_product_as_new_price_batch(self):
         self._prepare_addition_sources()
 
@@ -1846,6 +1829,7 @@ class TestsOrderItemEditingServices(TestCase):
     # менеджер подтвердил 130, но новая цена уже 156.
     # Заказ и прежние резервы сохраняются,
     # доступный товар не расходуется, история не создаётся.
+    @override_settings(LANGUAGE_CODE="en")
     def test_addition_rejects_price_changed_after_confirmation(self):
         self._prepare_addition_sources()
 
@@ -1947,6 +1931,7 @@ class TestsOrderItemEditingServices(TestCase):
     # Проверяем отдельную партию при совпадении цен:
     # новые пять единиц по 100 не объединяются с прежними семью.
     # Обе строки сохраняют собственные резервы.
+    @override_settings(LANGUAGE_CODE="en")
     def test_addition_creates_separate_batch_even_at_same_price(self):
         self._prepare_addition_sources()
 
@@ -2010,6 +1995,7 @@ class TestsOrderItemEditingServices(TestCase):
     # свободно пять единиц, запрошено шесть.
     # Заказ, прежние резервы и доступные остатки сохраняются.
     # Новая строка и история не создаются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_addition_rejects_quantity_above_available_stock(self):
         self._prepare_addition_sources()
 
@@ -2055,6 +2041,7 @@ class TestsOrderItemEditingServices(TestCase):
     # новая строка и её резервы исчезают,
     # доступные остатки и сумма заказа восстанавливаются.
     # Прежняя партия сохраняется, история неуспешной правки отсутствует.
+    @override_settings(LANGUAGE_CODE="en")
     def test_addition_rolls_back_when_history_saving_fails(self):
         self._prepare_addition_sources()
 
@@ -2174,6 +2161,7 @@ class TestsOrderItemEditingServices(TestCase):
     # Проверяем доступ к добавлению позиции:
     # вызов без пользователя, клиент и неактивный менеджер отклоняются.
     # Заказ, прежние резервы и доступные остатки сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_addition_requires_active_staff(self):
         self._prepare_addition_sources()
 
@@ -2217,16 +2205,12 @@ class TestsOrderItemEditingServices(TestCase):
             ],
         )
 
-        for source, expected_quantity in (
-            (self.own_supplier_product, 2),
-            (self.external_supplier_product, 3),
-        ):
-            source.refresh_from_db()
-            self.assertEqual(source.stock_quantity, expected_quantity)
+        self._assert_addition_stock_unchanged()
 
     # Проверяем допустимое количество при добавлении:
     # None, bool, строка, дробное число, ноль и отрицательное отклоняются.
     # Заказ и доступные остатки сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_addition_requires_positive_integer_quantity(self):
         self._prepare_addition_sources()
 
@@ -2264,16 +2248,12 @@ class TestsOrderItemEditingServices(TestCase):
                 )
                 self.assertFalse(self.order.item_changes.exists())
 
-        for source, expected_quantity in (
-            (self.own_supplier_product, 2),
-            (self.external_supplier_product, 3),
-        ):
-            source.refresh_from_db()
-            self.assertEqual(source.stock_quantity, expected_quantity)
+        self._assert_addition_stock_unchanged()
 
     # Проверяем допустимую подтверждённую цену:
     # требуется положительный конечный Decimal.
     # Неверный тип, ноль, отрицательная цена, NaN и Infinity отклоняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_addition_requires_positive_finite_confirmed_price(self):
         self._prepare_addition_sources()
 
@@ -2314,15 +2294,11 @@ class TestsOrderItemEditingServices(TestCase):
                 self.assertEqual(self.order_item.quantity, 7)
                 self.assertFalse(self.order.item_changes.exists())
 
-        for source, expected_quantity in (
-            (self.own_supplier_product, 2),
-            (self.external_supplier_product, 3),
-        ):
-            source.refresh_from_db()
-            self.assertEqual(source.stock_quantity, expected_quantity)
+        self._assert_addition_stock_unchanged()
 
     # Проверяем запрет добавления во всех статусах, кроме PROCESSING.
     # Строки, сумма заказа и доступные остатки сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_addition_requires_processing_order(self):
         self._prepare_addition_sources()
 
@@ -2359,16 +2335,12 @@ class TestsOrderItemEditingServices(TestCase):
                 self.assertEqual(self.order_item.quantity, 7)
                 self.assertFalse(self.order.item_changes.exists())
 
-        for source, expected_quantity in (
-            (self.own_supplier_product, 2),
-            (self.external_supplier_product, 3),
-        ):
-            source.refresh_from_db()
-            self.assertEqual(source.stock_quantity, expected_quantity)
+        self._assert_addition_stock_unchanged()
 
     # Проверяем запрет добавления после записанной отгрузки:
     # даже ошибочный PROCESSING не разрешает дополнять заказ.
     # Заказ, отгрузка, долг и доступные остатки сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_recorded_shipment_blocks_addition_even_in_processing(self):
         self._prepare_addition_sources()
 
@@ -2421,18 +2393,14 @@ class TestsOrderItemEditingServices(TestCase):
             transaction_ids_before,
         )
 
-        for source, expected_quantity in (
-            (self.own_supplier_product, 2),
-            (self.external_supplier_product, 3),
-        ):
-            source.refresh_from_db()
-            self.assertEqual(source.stock_quantity, expected_quantity)
+        self._assert_addition_stock_unchanged()
 
         self.assertFalse(self.order.item_changes.exists())
 
     # Проверяем запрет добавления при действующем Invoice:
     # перед изменением состава документ нужно явно аннулировать.
     # Заказ, Invoice и доступные остатки сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_cannot_add_item_with_issued_invoice(self):
         self._prepare_addition_sources()
 
@@ -2469,18 +2437,14 @@ class TestsOrderItemEditingServices(TestCase):
         self.assertEqual(invoice.amount, Decimal("700.00"))
         self.assertEqual(self.order.invoices.count(), 1)
 
-        for source, expected_quantity in (
-            (self.own_supplier_product, 2),
-            (self.external_supplier_product, 3),
-        ):
-            source.refresh_from_db()
-            self.assertEqual(source.stock_quantity, expected_quantity)
+        self._assert_addition_stock_unchanged()
 
         self.assertFalse(self.order.item_changes.exists())
 
     # Проверяем обязательную причину добавления:
     # None, пустая строка и пробелы отклоняются.
     # Заказ и доступные остатки сохраняются, история не создаётся.
+    @override_settings(LANGUAGE_CODE="en")
     def test_addition_requires_nonblank_reason(self):
         self._prepare_addition_sources()
 
@@ -2514,16 +2478,12 @@ class TestsOrderItemEditingServices(TestCase):
                 )
                 self.assertFalse(self.order.item_changes.exists())
 
-        for source, expected_quantity in (
-            (self.own_supplier_product, 2),
-            (self.external_supplier_product, 3),
-        ):
-            source.refresh_from_db()
-            self.assertEqual(source.stock_quantity, expected_quantity)
+        self._assert_addition_stock_unchanged()
 
     # Проверяем отказ при отсутствии актуальных цен поставщиков:
     # сохранённая цена каталога 100 не заменяет новый расчёт.
     # Заказ, прежняя партия и доступные остатки сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_addition_rejects_missing_current_supplier_prices(self):
         self._prepare_addition_sources()
 
@@ -2567,18 +2527,14 @@ class TestsOrderItemEditingServices(TestCase):
             ],
         )
 
-        for source, expected_quantity in (
-            (self.own_supplier_product, 2),
-            (self.external_supplier_product, 3),
-        ):
-            source.refresh_from_db()
-            self.assertEqual(source.stock_quantity, expected_quantity)
+        self._assert_addition_stock_unchanged()
 
         self.assertFalse(self.order.item_changes.exists())
 
     # Менеджер добавляет несколько позиций с одной общей причиной.
     # Каждая позиция получает текущую цену и собственную запись истории.
     # Прежняя позиция сохраняется, финансовых операций не возникает.
+    @override_settings(LANGUAGE_CODE="en")
     def test_addition_batch_uses_one_reason_for_all_items(self):
         self._prepare_addition_sources()
 
@@ -2652,6 +2608,7 @@ class TestsOrderItemEditingServices(TestCase):
     # При доступных пяти единицах первая строка на две проходит,
     # а вторая на четыре вызывает нехватку товара.
     # Заказ, остатки, резервы, цена товара и история восстанавливаются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_addition_batch_rolls_back_on_stock_error(self):
         self._prepare_addition_sources()
 
@@ -2687,12 +2644,7 @@ class TestsOrderItemEditingServices(TestCase):
         self.assertEqual(self.order_item.unit_price, Decimal("100.00"))
         self.assertEqual(self.product.base_price, Decimal("100.00"))
 
-        for source, expected_quantity in (
-            (self.own_supplier_product, 2),
-            (self.external_supplier_product, 3),
-        ):
-            source.refresh_from_db()
-            self.assertEqual(source.stock_quantity, expected_quantity)
+        self._assert_addition_stock_unchanged()
 
         self.assertEqual(
             OrderStockReservation.objects.filter(

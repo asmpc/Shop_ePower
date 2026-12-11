@@ -1,13 +1,14 @@
 from django.conf import settings
 from django.db import models
+from django.utils.translation import gettext_lazy
 
 from shop_epower.orders.models.order import Order
 
 
 class OrderItemChangeType(models.TextChoices):
-    ADDED = "added", "Added"
-    REDUCED = "reduced", "Reduced"
-    REMOVED = "removed", "Removed"
+    ADDED = "added", gettext_lazy("Added")
+    REDUCED = "reduced", gettext_lazy("Reduced")
+    REMOVED = "removed", gettext_lazy("Removed")
 
 
 class OrderItemChange(models.Model):

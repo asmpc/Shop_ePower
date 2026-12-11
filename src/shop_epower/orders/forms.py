@@ -2,13 +2,14 @@ from decimal import Decimal
 
 from django import forms
 from django.core.validators import MaxValueValidator
+from django.utils.translation import gettext_lazy
 
 from shop_epower.catalog.models import Product
 
 
 class OrderFundAssignmentForm(forms.Form):
     amount = forms.DecimalField(
-        label="Amount to assign",
+        label=gettext_lazy("Amount to assign"),
         max_digits=18,
         decimal_places=2,
         min_value=Decimal("0.01"),
@@ -21,7 +22,7 @@ class OrderFundAssignmentForm(forms.Form):
         ),
     )
     comment = forms.CharField(
-        label="Manager comment",
+        label=gettext_lazy("Manager comment"),
         required=False,
         widget=forms.Textarea(
             attrs={
@@ -38,7 +39,7 @@ class OrderFundAssignmentForm(forms.Form):
 
 class OrderFundAssignmentCancelForm(forms.Form):
     comment = forms.CharField(
-        label="Cancellation reason",
+        label=gettext_lazy("Cancellation reason"),
         required=True,
         widget=forms.Textarea(
             attrs={
@@ -55,7 +56,7 @@ class OrderFundAssignmentCancelForm(forms.Form):
 
 class OrderItemQuantityReductionForm(forms.Form):
     new_quantity = forms.IntegerField(
-        label="New quantity",
+        label=gettext_lazy("New quantity"),
         min_value=1,
         required=True,
         widget=forms.NumberInput(
@@ -66,7 +67,7 @@ class OrderItemQuantityReductionForm(forms.Form):
         ),
     )
     reason = forms.CharField(
-        label="Reason for change",
+        label=gettext_lazy("Reason for change"),
         required=True,
         widget=forms.Textarea(
             attrs={
@@ -91,9 +92,9 @@ class OrderItemQuantityReductionForm(forms.Form):
 
 class OrderItemRemovalForm(forms.Form):
     reason = forms.CharField(
-        label="Reason for removal",
+        label=gettext_lazy("Reason for removal"),
         required=True,
-        help_text="Visible to staff only.",
+        help_text=gettext_lazy("Visible to staff only."),
         widget=forms.Textarea(
             attrs={
                 "class": "form-control",
@@ -109,7 +110,7 @@ class OrderItemAdditionForm(forms.Form):
         widget=forms.HiddenInput(),
     )
     quantity = forms.IntegerField(
-        label="Quantity",
+        label=gettext_lazy("Quantity"),
         min_value=1,
         widget=forms.NumberInput(
             attrs={
@@ -128,9 +129,9 @@ class OrderItemAdditionForm(forms.Form):
 
 class OrderItemsAdditionReasonForm(forms.Form):
     reason = forms.CharField(
-        label="Reason for addition",
+        label=gettext_lazy("Reason for addition"),
         required=True,
-        help_text="Visible to staff only.",
+        help_text=gettext_lazy("Visible to staff only."),
         widget=forms.Textarea(
             attrs={
                 "class": "form-control",

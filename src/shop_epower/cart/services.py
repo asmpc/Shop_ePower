@@ -1,10 +1,10 @@
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils.translation import gettext as _
 
+from shop_epower.cart.models import Cart, CartItem
 from shop_epower.core.currency import get_base_currency
 from shop_epower.suppliers.services.stock import get_product_inventory_public
-
-from .models import Cart, CartItem
 
 
 def get_or_create_cart(user=None, session_key=""):
@@ -30,7 +30,7 @@ def get_or_create_cart(user=None, session_key=""):
 def add_product_to_cart(cart, product, quantity=1, user=None):
     if quantity <= 0:
         raise ValidationError(
-            "Quantity must be greater than zero."
+            _("Quantity must be greater than zero.")
         )
 
     inventory = get_product_inventory_public(product)
@@ -51,7 +51,7 @@ def add_product_to_cart(cart, product, quantity=1, user=None):
 
     if requested_quantity > available_quantity:
         raise ValidationError(
-            "Requested quantity exceeds available stock."
+            _("Requested quantity exceeds available stock.")
         )
 
     price = product.get_price_for_user(user)

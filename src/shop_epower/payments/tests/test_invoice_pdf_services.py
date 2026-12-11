@@ -1,7 +1,8 @@
 from decimal import Decimal
 from unittest.mock import patch
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
+from django.utils.translation import override
 from reportlab.platypus import Paragraph
 
 from shop_epower.accounts.tests.helpers import (
@@ -30,6 +31,7 @@ from shop_epower.payments.tests.helpers import (
 )
 
 
+@override_settings(LANGUAGE_CODE="en")
 class TestsInvoicePdfServices(TestCase):
 
     def setUp(self):
@@ -153,3 +155,23 @@ class TestsInvoicePdfServices(TestCase):
             f"50.00 {invoice.currency_snapshot}",
             rendered_text,
         )
+
+    def test_pdf_translates_labels_without_changing_snapshot_data(self):
+        invoice = create_invoice_for_payment(payment=self.payment)
+        for language, title, price in (
+            ("ru", "СЧЁТ НА ОПЛАТУ", "50,00"),
+            ("en", "INVOICE", "50.00"),
+        ):
+            with self.subTest(language=language), override(language), patch(
+                "shop_epower.payments.services.invoice_pdf.Paragraph", wraps=Paragraph,
+            ) as paragraphs:
+                pdf = generate_invoice_pdf(invoice=invoice)
+                text = [call.args[0] for call in paragraphs.call_args_list]
+                self.assertTrue(pdf.startswith(b"%PDF"))
+                self.assertIn(title, text)
+                self.assertIn("Original product", text)
+                self.assertIn(f"{price} {invoice.currency_snapshot}", text)
+                self.assertTrue(any(invoice.invoice_number in line for line in text))
+        invoice.refresh_from_db()
+        self.assertEqual(invoice.amount, Decimal("100.00"))
+        self.assertEqual(invoice.items.get().product_name, "Original product")

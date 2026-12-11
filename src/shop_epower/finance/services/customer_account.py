@@ -1,5 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils.translation import gettext
 
 from shop_epower.finance.models import (
     CustomerAccount,
@@ -14,7 +15,7 @@ def create_personal_customer_account(
     user,
 ):
     if user.pk is None:
-        raise ValidationError("User must be saved before creating a customer account.")
+        raise ValidationError(gettext("User must be saved before creating a customer account."))
 
     account, _ = CustomerAccount.objects.get_or_create(
         user=user,
@@ -30,33 +31,33 @@ def create_legal_customer_account(
 ):
     if legal_profile.pk is None:
         raise ValidationError(
-            "Legal profile must be saved before creating a legal customer account."
+            gettext("Legal profile must be saved before creating a legal customer account.")
         )
 
     if not legal_profile.is_legal_entity:
-        raise ValidationError("Legal profile must be enabled for legal purchasing.")
+        raise ValidationError(gettext("Legal profile must be enabled for legal purchasing."))
 
     if not legal_profile.company_name.strip():
         raise ValidationError(
-            "Company name is required to create a legal customer account."
+            gettext("Company name is required to create a legal customer account.")
         )
 
     if not legal_profile.tax_id.strip():
-        raise ValidationError("Tax ID is required to create a legal customer account.")
+        raise ValidationError(gettext("Tax ID is required to create a legal customer account."))
 
     if not legal_profile.legal_address.strip():
         raise ValidationError(
-            "Legal address is required to create a legal customer account."
+            gettext("Legal address is required to create a legal customer account.")
         )
 
     if not legal_profile.bank_name.strip():
         raise ValidationError(
-            "Bank name is required to create a legal customer account."
+            gettext("Bank name is required to create a legal customer account.")
         )
 
     if not legal_profile.bank_account.strip():
         raise ValidationError(
-            "Bank account is required to create a legal customer account."
+            gettext("Bank account is required to create a legal customer account.")
         )
 
     account, _ = CustomerAccount.objects.get_or_create(
@@ -81,19 +82,19 @@ def change_customer_account_status(
 ):
     if account.pk is None:
         raise ValidationError(
-            "Customer account must be saved before changing its status."
+            gettext("Customer account must be saved before changing its status.")
         )
 
     if new_status not in CustomerAccountStatus.values:
-        raise ValidationError("Unsupported customer account status.")
+        raise ValidationError(gettext("Unsupported customer account status."))
 
     if not reason or not reason.strip():
-        raise ValidationError("Status change reason is required.")
+        raise ValidationError(gettext("Status change reason is required."))
 
     locked_account = CustomerAccount.objects.select_for_update().get(pk=account.pk)
 
     if locked_account.status == new_status:
-        raise ValidationError("Customer account already has the requested status.")
+        raise ValidationError(gettext("Customer account already has the requested status."))
 
     old_status = locked_account.status
 
@@ -120,7 +121,7 @@ def change_customer_account_status(
 def correct_legal_account_tax_id(*, legal_profile):
     if not legal_profile.tax_id or not legal_profile.tax_id.strip():
         raise ValidationError(
-            "Tax ID is required to correct a legal customer account."
+            gettext("Tax ID is required to correct a legal customer account.")
         )
 
     account = (
@@ -136,7 +137,7 @@ def correct_legal_account_tax_id(*, legal_profile):
 
     if account.transactions.exists():
         raise ValidationError(
-            "Legal tax ID cannot be changed after financial activity."
+            gettext("Legal tax ID cannot be changed after financial activity.")
         )
 
     account.legal_tax_id_snapshot = legal_profile.tax_id

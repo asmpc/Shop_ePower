@@ -1,7 +1,8 @@
 from decimal import Decimal
 from urllib.parse import urlencode
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
+from django.test.html import parse_html
 from django.urls import reverse
 from django.utils.html import escape
 
@@ -22,13 +23,16 @@ from shop_epower.payments.services import (
     record_manual_account_payment,
     record_manual_account_payout,
 )
+from shop_epower.payments.tests.helpers import create_test_account_receipts
 
 
+@override_settings(LANGUAGE_CODE="en")
 class TestsManagerAccountSummaryViews(TestCase):
-    def setUp(self):
-        self.user = create_test_user()
-        self.manager = create_test_manager()
-        self.account = create_personal_customer_account(user=self.user)
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user()
+        cls.manager = create_test_manager()
+        cls.account = create_personal_customer_account(user=cls.user)
 
     # Из карточки счёта можно открыть все заказы выбранного клиента.
     # Список содержит обратную ссылку в исходную карточку,
@@ -384,14 +388,12 @@ class TestsManagerAccountSummaryViews(TestCase):
     # При переходе на другую страницу история остаётся раскрытой.
     # Кнопка также отражает раскрытое состояние блока.
     def test_transaction_history_stays_expanded_on_page_change(self):
-        for index in range(21):
-            record_manual_account_payment(
-                account=self.account,
-                amount=Decimal("1.00"),
-                method=PaymentMethod.ON_RECEIPT,
-                operation_key=f"account:expanded-history:{index}",
-                created_by=self.manager,
-            )
+        create_test_account_receipts(
+            account=self.account,
+            created_by=self.manager,
+            count=21,
+            operation_key_prefix="account:expanded-history",
+        )
 
         self.client.force_login(self.manager)
 
@@ -570,15 +572,35 @@ class TestsManagerAccountSummaryViews(TestCase):
             response,
             f'value="{operation_key}"',
         )
-        self.assertContains(
-            response,
-            (
-                '<input type="hidden" name="next" '
-                f'value="{escape(account_url)}">'
-            ),
-            count=2,
-            html=True,
+        # Проверяем возврат в каждой финансовой форме отдельно:
+        # собственное поле next переключателя языка сюда не относится.
+        forms = []
+        elements = [parse_html(response.content.decode())]
+        while elements:
+            element = elements.pop()
+            if isinstance(element, str):
+                continue
+            if element.name == "form":
+                forms.append(element)
+            elements.extend(element.children)
+
+        receipt_url = reverse(
+            "payments:manager_record_account_receipt",
+            kwargs={"pk": self.account.pk},
         )
+        for action_url in (receipt_url, payout_url):
+            with self.subTest(action_url=action_url):
+                matching_forms = [
+                    form for form in forms
+                    if dict(form.attributes).get("action") == action_url
+                ]
+                self.assertEqual(len(matching_forms), 1)
+                self.assertInHTML(
+                    '<input type="hidden" name="next" '
+                    f'value="{escape(account_url)}">',
+                    str(matching_forms[0]),
+                    count=1,
+                )
 
         self.assertFalse(self.account.transactions.exists())
 

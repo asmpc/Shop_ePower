@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from shop_epower.accounts.tests.helpers import create_test_user
 from shop_epower.core.currency import get_base_currency
@@ -13,6 +13,7 @@ from shop_epower.payments.models import (
 from shop_epower.payments.tests.helpers import create_test_payment
 
 
+@override_settings(LANGUAGE_CODE="en")
 class TestsPaymentModel(TestCase):
 
     def setUp(self):
@@ -148,6 +149,6 @@ class TestsPaymentModel(TestCase):
             (
                 f"Payment #{payment.pk} "
                 f"for Order #{self.order.pk} "
-                f"({payment.status})"
+                f"({payment.get_status_display()})"
             ),
         )

@@ -13,6 +13,7 @@ from django.db import transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext as _
 from django.views.generic import CreateView, TemplateView
 
 from shop_epower.accounts.forms import (
@@ -46,7 +47,7 @@ class CustomLoginView(LoginView):
         if cart_updated:
             messages.success(
                 self.request,
-                "Cart updated with your account prices."
+                _("Cart updated with your account prices."),
             )
 
         return response
@@ -151,7 +152,7 @@ def profile_edit(request):
             except DjangoValidationError as exc:
                 legal_profile_form.add_error("tax_id", exc)
             else:
-                messages.success(request, 'Profile updated successfully.')
+                messages.success(request, _('Profile updated successfully.'))
 
                 next_url = request.GET.get('next')
 

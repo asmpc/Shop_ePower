@@ -1,4 +1,5 @@
 from django.contrib import admin, messages
+from django.utils.translation import gettext, gettext_lazy
 
 from shop_epower.catalog.models import Product
 from shop_epower.suppliers.models import CategoryMarkup
@@ -58,7 +59,7 @@ class CategoryMarkupAdmin(admin.ModelAdmin):
 
         self.message_user(
             request,
-            f"Base prices recalculated for {updated_count} products in category '{obj.category}'.",
+            gettext("Base prices recalculated for %(count)s products in category '%(category)s'.") % {"count": updated_count, "category": obj.category},
             level=messages.SUCCESS,
         )
 
@@ -71,11 +72,11 @@ class CategoryMarkupAdmin(admin.ModelAdmin):
 
         self.message_user(
             request,
-            f"Category markup deleted. Base prices recalculated for {updated_count} products using global markup.",
+            gettext("Category markup deleted. Base prices recalculated for %(count)s products using global markup.") % {"count": updated_count},
             level=messages.SUCCESS,
         )
 
-    @admin.action(description="Recalculate base prices for selected category markups")
+    @admin.action(description=gettext_lazy('Recalculate base prices for selected category markups'))
     def recalculate_base_prices(self, request, queryset):
         total_updated = 0
 
@@ -86,7 +87,7 @@ class CategoryMarkupAdmin(admin.ModelAdmin):
 
         self.message_user(
             request,
-            f"Base prices recalculated for {total_updated} products.",
+            gettext("Base prices recalculated for %(count)s products.") % {"count": total_updated},
             level=messages.SUCCESS,
         )
 

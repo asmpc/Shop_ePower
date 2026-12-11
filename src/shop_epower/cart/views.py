@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect
+from django.utils.translation import gettext as _
 from django.views import View
 from django.views.generic import TemplateView
 
@@ -72,7 +73,7 @@ class CartAddView(View):
             )
             messages.success(
                 request,
-                "Product added to cart.",
+                _("Product added to cart."),
             )
         except ValidationError as exc:
             messages.error(
@@ -117,7 +118,7 @@ class CartRemoveView(View):
 
         messages.success(
             request,
-            "Product removed from cart.",
+            _("Product removed from cart."),
         )
 
         return redirect("cart-detail")
@@ -137,7 +138,7 @@ class CartClearView(View):
 
         messages.success(
             request,
-            "Cart cleared.",
+            _("Cart cleared."),
         )
 
         return redirect("cart-detail")

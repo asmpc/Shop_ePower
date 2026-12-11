@@ -1,7 +1,12 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from shop_epower.catalog.models import Brand, Category, Product, ProductVariantGroup
+from shop_epower.catalog.models import Product, ProductVariantGroup
+from shop_epower.catalog.tests.helpers import (
+    create_test_brand,
+    create_test_category,
+    create_test_product,
+)
 
 
 class TestsCatalogView(TestCase):
@@ -9,22 +14,23 @@ class TestsCatalogView(TestCase):
     # Подготавливаем минимальные данные для каталога:
     # бренд, категория и один продукт.
     # Этого достаточно, чтобы протестировать работу списка товаров.
-    def setUp(self):
+    @classmethod
+    def setUpTestData(cls):
 
-        self.brand = Brand.objects.create(
+        cls.brand = create_test_brand(
             name="TestBrand",
             slug="testbrand"
         )
 
-        self.category = Category.objects.create(
+        cls.category = create_test_category(
             name="TestCategory",
             slug="testcategory"
         )
 
-        self.product = Product.objects.create(
+        cls.product = Product.objects.create(
             name="Test Product",
-            brand=self.brand,
-            category=self.category,
+            brand=cls.brand,
+            category=cls.category,
             manufacturer_article="ART123"
         )
 
@@ -63,7 +69,7 @@ class TestsCatalogView(TestCase):
     # Проверяем, что detail page товара показывает связанные товары-варианты
     # через ProductVariantGroup, но не показывает текущий товар как вариант самого себя.
     def test_product_detail_shows_variant_products(self):
-        product2 = Product.objects.create(
+        product2 = create_test_product(
             name="Variant Product Black",
             slug="variant-product-black",
             brand=self.brand,

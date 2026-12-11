@@ -1,5 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils.translation import gettext
 
 from shop_epower.accounts.models import Role
 from shop_epower.finance.models import (
@@ -36,17 +37,17 @@ def _validate_manual_receipt_request(
         or created_by.role not in (Role.MANAGER, Role.ADMIN)
     ):
         raise ValidationError(
-            "Only managers and administrators can record payments."
+            gettext("Only managers and administrators can record payments.")
         )
 
     if not isinstance(operation_key, str) or not operation_key.strip():
-        raise ValidationError("Operation key is required.")
+        raise ValidationError(gettext("Operation key is required."))
 
     if len(operation_key) > 255:
-        raise ValidationError("Operation key is too long.")
+        raise ValidationError(gettext("Operation key is too long."))
 
     if method not in (PaymentMethod.ON_RECEIPT, PaymentMethod.INVOICE):
-        raise ValidationError("Unsupported manual payment method.")
+        raise ValidationError(gettext("Unsupported manual payment method."))
 
 def _create_manual_receipt_payment(
     *,
@@ -89,7 +90,7 @@ def record_manual_account_payment(
 
     if getattr(account, "pk", None) is None:
         raise ValidationError(
-            "Customer account must be saved before recording payment."
+            gettext("Customer account must be saved before recording payment.")
         )
 
     # Блокируем сохранённый счёт до проверки занятого ключа.
@@ -107,14 +108,14 @@ def record_manual_account_payment(
             deposit_transaction=existing_deposit,
         ).exists():
             raise ValidationError(
-                "Operation key is already used for different payment data."
+                gettext("Operation key is already used for different payment data.")
             )
 
         if AccountTransaction.objects.filter(
             reversal_of=existing_deposit,
         ).exists():
             raise ValidationError(
-                "Payment deposit has already been reversed."
+                gettext("Payment deposit has already been reversed.")
             )
 
     actor_type = (
@@ -146,7 +147,7 @@ def record_manual_account_payment(
             or existing_payment.method != method
         ):
             raise ValidationError(
-                "Operation key is already used for different payment data."
+                gettext("Operation key is already used for different payment data.")
             )
 
         return existing_payment
@@ -180,7 +181,7 @@ def record_manual_order_payment(
     )
 
     if getattr(order, "pk", None) is None:
-        raise ValidationError("Order must be saved before recording payment.")
+        raise ValidationError(gettext("Order must be saved before recording payment."))
 
     # Используем сохранённые данные заказа, а не состояние объекта вызывающего кода.
     locked_order = Order.objects.select_for_update().get(pk=order.pk)
@@ -203,11 +204,11 @@ def record_manual_order_payment(
 
     if account is None:
         raise ValidationError(
-            "Order must reference its owner's matching customer account."
+            gettext("Order must reference its owner's matching customer account.")
         )
 
     if locked_order.currency_snapshot != account.currency:
-        raise ValidationError("Order currency must match account currency.")
+        raise ValidationError(gettext("Order currency must match account currency."))
 
     actor_type = (
         AccountTransactionActorType.ADMIN
@@ -240,13 +241,13 @@ def record_manual_order_payment(
 
         if not payment_matches_request:
             raise ValidationError(
-                "Operation key is already used for different payment data."
+                gettext("Operation key is already used for different payment data.")
             )
 
         if AccountTransaction.objects.filter(
             reversal_of=existing_deposit,
         ).exists():
-            raise ValidationError("Payment deposit has already been reversed.")
+            raise ValidationError(gettext("Payment deposit has already been reversed."))
 
     # Финансовое ядро проверяет сумму, записывает операцию и обновляет баланс.
     deposit = record_customer_deposit(
@@ -285,7 +286,7 @@ def cancel_manual_order_payment(
         or created_by.role not in (Role.MANAGER, Role.ADMIN)
     ):
         raise ValidationError(
-            "Only managers and administrators can cancel receipts."
+            gettext("Only managers and administrators can cancel receipts.")
         )
 
     locked_payment = Payment.objects.select_for_update().get(
@@ -301,19 +302,19 @@ def cancel_manual_order_payment(
             or locked_payment.deposit_transaction_id is None
     ):
         raise ValidationError(
-            "Only confirmed manual receipts with a deposit can be cancelled."
+            gettext("Only confirmed manual receipts with a deposit can be cancelled.")
         )
 
     deposit = locked_payment.deposit_transaction
 
     if locked_payment.amount != deposit.available_delta:
         raise ValidationError(
-            "Payment amount does not match its deposit."
+            gettext("Payment amount does not match its deposit.")
         )
 
     if locked_payment.currency_snapshot != deposit.currency_snapshot:
         raise ValidationError(
-            "Payment currency does not match its deposit."
+            gettext("Payment currency does not match its deposit.")
         )
 
     if (
@@ -321,7 +322,7 @@ def cancel_manual_order_payment(
         and locked_payment.order.customer_account_id != deposit.account_id
     ):
         raise ValidationError(
-            "Payment order account does not match its deposit account."
+            gettext("Payment order account does not match its deposit account.")
         )
 
     # Назначения и выплаты тоже блокируют этот счёт.
@@ -337,19 +338,19 @@ def cancel_manual_order_payment(
         ).exists()
     ):
         raise ValidationError(
-            "Cancelled receipt must have a reversed deposit."
+            gettext("Cancelled receipt must have a reversed deposit.")
         )
 
     if deposit.order_fund_assignment_sources.filter(
         assignment__account_transaction__reversal__isnull=True,
     ).exists():
         raise ValidationError(
-            "Cancel dependent fund assignments before cancelling the receipt."
+            gettext("Cancel dependent fund assignments before cancelling the receipt.")
         )
 
     if deposit.customer_payout_sources.exists():
         raise ValidationError(
-            "Payment deposit has already been used for a payout."
+            gettext("Payment deposit has already been used for a payout.")
         )
 
     actor_type = (

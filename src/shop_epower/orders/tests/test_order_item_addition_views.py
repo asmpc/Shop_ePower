@@ -1,7 +1,7 @@
 from decimal import Decimal
 from urllib.parse import urlencode
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from shop_epower.accounts.models import PriceCategory
@@ -12,8 +12,11 @@ from shop_epower.accounts.tests.helpers import (
 )
 from shop_epower.catalog.tests.helpers import create_test_product
 from shop_epower.finance.services import create_personal_customer_account
-from shop_epower.orders.models import OrderItem, OrderStatus
-from shop_epower.orders.tests.helpers import create_test_order
+from shop_epower.orders.models import OrderStatus
+from shop_epower.orders.tests.helpers import (
+    create_test_order,
+    create_test_order_item,
+)
 from shop_epower.payments.models import InvoiceStatus
 from shop_epower.payments.tests.helpers import create_test_invoice
 from shop_epower.suppliers.models import GlobalMarkup
@@ -24,55 +27,61 @@ from shop_epower.suppliers.tests.helpers import (
 
 
 class TestsManagerOrderItemAdditionViews(TestCase):
-    def setUp(self):
-        self.user = create_test_user()
-        self.manager = create_test_manager()
-        self.account = create_personal_customer_account(
-            user=self.user,
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user()
+        cls.manager = create_test_manager()
+        cls.account = create_personal_customer_account(
+            user=cls.user,
         )
-        self.order = create_test_order(
-            user=self.user,
-            customer_account=self.account,
+        cls.order = create_test_order(
+            user=cls.user,
+            customer_account=cls.account,
             status=OrderStatus.PROCESSING,
             total_price=Decimal("100.00"),
         )
-        self.product = create_test_product(
+        cls.product = create_test_product(
             base_price=Decimal("100.00"),
         )
-        self.order_item = OrderItem.objects.create(
-            order=self.order,
-            product=self.product,
-            product_name=self.product.name,
+        cls.order_item = create_test_order_item(
+            order=cls.order,
+            product=cls.product,
             unit_price=Decimal("100.00"),
             quantity=1,
-            total_price=Decimal("100.00"),
-            currency_snapshot=self.order.currency_snapshot,
         )
 
-        self.supplier = create_test_supplier()
-        self.supplier_product = create_test_supplier_product(
-            supplier=self.supplier,
-            product=self.product,
+        cls.supplier = create_test_supplier()
+        cls.supplier_product = create_test_supplier_product(
+            supplier=cls.supplier,
+            product=cls.product,
             supplier_price=Decimal("100.00"),
-            currency=self.order.currency_snapshot,
+            currency=cls.order.currency_snapshot,
             stock_quantity=5,
         )
         GlobalMarkup.objects.create(
             percent=Decimal("30.00"),
         )
 
-        self.external_supplier = create_test_supplier(
+        cls.external_supplier = create_test_supplier(
             name="External supplier",
             is_own=False,
         )
-        self.external_supplier_product = create_test_supplier_product(
-            supplier=self.external_supplier,
-            product=self.product,
+        cls.external_supplier_product = create_test_supplier_product(
+            supplier=cls.external_supplier,
+            product=cls.product,
             supplier_price=Decimal("100.00"),
-            currency=self.order.currency_snapshot,
+            currency=cls.order.currency_snapshot,
             stock_quantity=7,
             lead_time_days=3,
         )
+
+    def _assert_order_unchanged(self):
+        self.order.refresh_from_db()
+
+        self.assertEqual(self.order.items.count(), 1)
+        self.assertEqual(self.order.total_price, Decimal("100.00"))
+        self.assertFalse(self.order.item_changes.exists())
+        self.assertFalse(self.account.transactions.exists())
 
     def _addition_batch_data(
         self,
@@ -99,6 +108,7 @@ class TestsManagerOrderItemAdditionViews(TestCase):
     # Встроенный блок добавления изначально свёрнут.
     # Список выбранных товаров пуст, причина общая для всего набора.
     # Просмотр сохраняет состав, сумму заказа и финансовую историю.
+    @override_settings(LANGUAGE_CODE="en")
     def test_order_detail_contains_collapsed_addition_form(self):
         self.client.force_login(self.manager)
 
@@ -164,16 +174,13 @@ class TestsManagerOrderItemAdditionViews(TestCase):
         )
         self.assertContains(response, "Add items")
 
-        self.order.refresh_from_db()
 
-        self.assertEqual(self.order.items.count(), 1)
-        self.assertEqual(self.order.total_price, Decimal("100.00"))
-        self.assertFalse(self.order.item_changes.exists())
-        self.assertFalse(self.account.transactions.exists())
+        self._assert_order_unchanged()
 
     # При действующем Invoice кнопка добавления остаётся видимой.
     # Вместо формы она раскрывает пояснение об аннулировании счёта.
     # Просмотр страницы не меняет состояние Invoice.
+    @override_settings(LANGUAGE_CODE="en")
     def test_issued_invoice_shows_addition_action_with_explanation(self):
         invoice = create_test_invoice(
             order=self.order,
@@ -222,6 +229,7 @@ class TestsManagerOrderItemAdditionViews(TestCase):
     # Поиск в форме добавления показывает подходящие активные товары.
     # После поиска панель остаётся раскрытой, запрос сохраняется.
     # Сам поиск не добавляет позиции и не создаёт финансовых операций.
+    @override_settings(LANGUAGE_CODE="en")
     def test_product_search_filters_results_and_opens_addition_form(self):
         matching_product = create_test_product(
             name="Atlas Design Switch",
@@ -270,6 +278,7 @@ class TestsManagerOrderItemAdditionViews(TestCase):
     # закупочная цена 100 + наценка 30% - скидка клиента 10% = 117.
     # Скидка менеджера не влияет на цену.
     # Предпросмотр сохраняет прежними товар, заказ, остатки и историю.
+    @override_settings(LANGUAGE_CODE="en")
     def test_product_selection_previews_current_price_for_order_customer(self):
         customer_category = PriceCategory.objects.create(
             name="Customer discount",
@@ -318,21 +327,18 @@ class TestsManagerOrderItemAdditionViews(TestCase):
         self.assertContains(response, "117.00")
 
         self.product.refresh_from_db()
-        self.order.refresh_from_db()
         self.order_item.refresh_from_db()
         self.supplier_product.refresh_from_db()
 
         self.assertEqual(self.product.base_price, Decimal("100.00"))
-        self.assertEqual(self.order.total_price, Decimal("100.00"))
-        self.assertEqual(self.order.items.count(), 1)
         self.assertEqual(self.order_item.unit_price, Decimal("100.00"))
         self.assertEqual(self.order_item.quantity, 1)
         self.assertEqual(self.supplier_product.stock_quantity, 5)
-        self.assertFalse(self.order.item_changes.exists())
-        self.assertFalse(self.account.transactions.exists())
+        self._assert_order_unchanged()
 
     # В результатах поиска менеджер видит доступное количество:
     # отдельно на собственном складе и под заказ у поставщиков.
+    @override_settings(LANGUAGE_CODE="en")
     def test_product_search_displays_own_and_supplier_stock(self):
         self.client.force_login(self.manager)
 
@@ -362,6 +368,7 @@ class TestsManagerOrderItemAdditionViews(TestCase):
     # Прежняя позиция сохраняет свою цену, новые получают цену 130.
     # История содержит автора и общую причину для каждой новой строки.
     # Возврат сохраняет фильтр и страницу исходного списка заказов.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_can_add_batch_with_one_reason(self):
         self.client.force_login(self.manager)
 
@@ -423,6 +430,7 @@ class TestsManagerOrderItemAdditionViews(TestCase):
     # Нехватка товара возвращает раскрытый блок добавления.
     # Обе строки и общая причина сохраняются для исправления.
     # Заказ, остатки и история остаются без изменений.
+    @override_settings(LANGUAGE_CODE="en")
     def test_stock_error_preserves_batch_and_common_reason(self):
         self.client.force_login(self.manager)
 
@@ -468,20 +476,17 @@ class TestsManagerOrderItemAdditionViews(TestCase):
                     f'name="addition_items-{index}-{field_name}"',
                 )
 
-        self.order.refresh_from_db()
         self.supplier_product.refresh_from_db()
         self.external_supplier_product.refresh_from_db()
 
-        self.assertEqual(self.order.items.count(), 1)
-        self.assertEqual(self.order.total_price, Decimal("100.00"))
         self.assertEqual(self.supplier_product.stock_quantity, 5)
         self.assertEqual(self.external_supplier_product.stock_quantity, 7)
-        self.assertFalse(self.order.item_changes.exists())
-        self.assertFalse(self.account.transactions.exists())
+        self._assert_order_unchanged()
 
     # Менеджер добавляет товар во временный список формы.
     # Общую причину пока можно не заполнять.
     # Заказ, цена товара, остатки и история остаются прежними.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_can_stage_item_without_common_reason(self):
         self.client.force_login(self.manager)
 
@@ -537,22 +542,19 @@ class TestsManagerOrderItemAdditionViews(TestCase):
             html=True,
         )
 
-        self.order.refresh_from_db()
         self.product.refresh_from_db()
         self.supplier_product.refresh_from_db()
         self.external_supplier_product.refresh_from_db()
 
-        self.assertEqual(self.order.items.count(), 1)
-        self.assertEqual(self.order.total_price, Decimal("100.00"))
         self.assertEqual(self.product.base_price, Decimal("100.00"))
         self.assertEqual(self.supplier_product.stock_quantity, 5)
         self.assertEqual(self.external_supplier_product.stock_quantity, 7)
-        self.assertFalse(self.order.item_changes.exists())
-        self.assertFalse(self.account.transactions.exists())
+        self._assert_order_unchanged()
 
     # Новый поиск сохраняет набранные позиции и общую причину.
     # Найденные товары отображаются отдельно от выбранного набора.
     # Поиск не изменяет заказ и не создаёт историю правок.
+    @override_settings(LANGUAGE_CODE="en")
     def test_product_search_preserves_staged_items_and_common_reason(self):
         matching_product = create_test_product(
             name="Additional Socket",
@@ -613,18 +615,15 @@ class TestsManagerOrderItemAdditionViews(TestCase):
             'name="addition_items-0-quantity"',
         )
 
-        self.order.refresh_from_db()
         self.supplier_product.refresh_from_db()
 
-        self.assertEqual(self.order.items.count(), 1)
-        self.assertEqual(self.order.total_price, Decimal("100.00"))
         self.assertEqual(self.supplier_product.stock_quantity, 5)
-        self.assertFalse(self.order.item_changes.exists())
-        self.assertFalse(self.account.transactions.exists())
+        self._assert_order_unchanged()
 
     # Выбор товара сохраняет набранные строки и общую причину.
     # В предпросмотре видны актуальная цена, склад и количество под заказ.
     # Выбор товара не изменяет сам заказ.
+    @override_settings(LANGUAGE_CODE="en")
     def test_product_selection_preserves_batch_and_displays_inventory(self):
         self.client.force_login(self.manager)
 
@@ -673,18 +672,15 @@ class TestsManagerOrderItemAdditionViews(TestCase):
         self.assertRegex(content, r"In stock:\s*5")
         self.assertRegex(content, r"Available to order:\s*7")
 
-        self.order.refresh_from_db()
         self.supplier_product.refresh_from_db()
 
-        self.assertEqual(self.order.items.count(), 1)
-        self.assertEqual(self.order.total_price, Decimal("100.00"))
         self.assertEqual(self.supplier_product.stock_quantity, 5)
-        self.assertFalse(self.order.item_changes.exists())
-        self.assertFalse(self.account.transactions.exists())
+        self._assert_order_unchanged()
 
     # Менеджер исключает строку из временного списка добавления.
     # Остальные строки и общая причина сохраняются.
     # Сохранённый заказ и история правок не меняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_can_remove_item_from_staged_batch(self):
         self.client.force_login(self.manager)
 
@@ -730,12 +726,8 @@ class TestsManagerOrderItemAdditionViews(TestCase):
         self.assertContains(response, 'name="addition_items-1-quantity"')
         self.assertContains(response, "Remove from list")
 
-        self.order.refresh_from_db()
 
-        self.assertEqual(self.order.items.count(), 1)
-        self.assertEqual(self.order.total_price, Decimal("100.00"))
-        self.assertFalse(self.order.item_changes.exists())
-        self.assertFalse(self.account.transactions.exists())
+        self._assert_order_unchanged()
 
     # После исключения строки сохраняется только оставшаяся позиция.
     # Исключённая строка передаёт только DELETE, без товара и количества.
@@ -793,6 +785,7 @@ class TestsManagerOrderItemAdditionViews(TestCase):
     # При окончательном сохранении общая причина обязательна.
     # Пробелы не считаются заполненной причиной.
     # Ошибка сохраняет набранные строки без изменения заказа.
+    @override_settings(LANGUAGE_CODE="en")
     def test_confirmation_requires_common_reason(self):
         self.client.force_login(self.manager)
 
@@ -830,14 +823,10 @@ class TestsManagerOrderItemAdditionViews(TestCase):
                 f'name="addition_items-{index}-quantity"',
             )
 
-        self.order.refresh_from_db()
         self.supplier_product.refresh_from_db()
 
-        self.assertEqual(self.order.items.count(), 1)
-        self.assertEqual(self.order.total_price, Decimal("100.00"))
         self.assertEqual(self.supplier_product.stock_quantity, 5)
-        self.assertFalse(self.order.item_changes.exists())
-        self.assertFalse(self.account.transactions.exists())
+        self._assert_order_unchanged()
 
     # Клиент не может использовать служебный подбор и добавление товаров.
     # Владение заказом не даёт прав менеджера.
@@ -872,14 +861,10 @@ class TestsManagerOrderItemAdditionViews(TestCase):
 
                 self.assertEqual(response.status_code, 403)
 
-        self.order.refresh_from_db()
         self.supplier_product.refresh_from_db()
 
-        self.assertEqual(self.order.items.count(), 1)
-        self.assertEqual(self.order.total_price, Decimal("100.00"))
         self.assertEqual(self.supplier_product.stock_quantity, 5)
-        self.assertFalse(self.order.item_changes.exists())
-        self.assertFalse(self.account.transactions.exists())
+        self._assert_order_unchanged()
 
     # Администратор может сохранить набор с общей причиной.
     # В истории автором каждой новой позиции становится администратор.

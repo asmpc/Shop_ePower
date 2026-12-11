@@ -126,3 +126,6 @@ cache/
 
 # Личные русскоязычные копии документации
 /docs/ru-local/
+
+# Compiled translation catalogs
+*.mo

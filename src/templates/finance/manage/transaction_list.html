@@ -1,12 +1,13 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
-<h1 class="mb-4">Financial transactions</h1>
+<h1 class="mb-4">{% translate "Financial transactions" %}</h1>
 
 <form method="get" class="row g-2 align-items-end mb-4">
     <div class="col-md-6">
         <label for="operation-key-search" class="form-label">
-            Operation key
+            {% translate "Operation key" %}
         </label>
         <input id="operation-key-search"
                name="operation_key"
@@ -15,11 +16,11 @@
                value="{{ request.GET.operation_key|default:'' }}">
     </div>
     <div class="col-auto">
-        <button type="submit" class="btn btn-primary">Search</button>
+        <button type="submit" class="btn btn-primary">{% translate "Search" %}</button>
     </div>
     <div class="col-auto">
         <a href="{% url 'finance:manager_transaction_list' %}"
-           class="btn btn-outline-secondary">Reset</a>
+           class="btn btn-outline-secondary">{% translate "Reset" %}</a>
     </div>
 </form>
 
@@ -28,26 +29,26 @@
         <div class="card-body">
             <strong>{{ transaction.get_operation_type_display }}</strong>
             <span class="text-muted">{{ transaction.created_at }}</span>
-            <div>Key: {{ transaction.operation_key }}</div>
+            <div>{% translate "Key" %}: {{ transaction.operation_key }}</div>
             <div>
                 <a href="{% url 'finance:manager_account_detail' transaction.account_id %}">
-                    Account #{{ transaction.account_id }}
+                    {% translate "Account" %} #{{ transaction.account_id }}
                 </a>
                 — {{ transaction.account.user.email }}
             </div>
 
             <div class="row g-2 mt-2">
                 <div class="col-md-6">
-                    Available change: {{ transaction.available_delta }} {{ transaction.currency_snapshot }}
+                    {% translate "Available change" %}: {{ transaction.available_delta }} {{ transaction.currency_snapshot }}
                 </div>
                 <div class="col-md-6">
-                    Debt change: {{ transaction.debt_delta }} {{ transaction.currency_snapshot }}
+                    {% translate "Debt change" %}: {{ transaction.debt_delta }} {{ transaction.currency_snapshot }}
                 </div>
                 <div class="col-md-6">
-                    Available after: {{ transaction.available_balance_after }} {{ transaction.currency_snapshot }}
+                    {% translate "Available after" %}: {{ transaction.available_balance_after }} {{ transaction.currency_snapshot }}
                 </div>
                 <div class="col-md-6">
-                    Debt after: {{ transaction.debt_balance_after }} {{ transaction.currency_snapshot }}
+                    {% translate "Debt after" %}: {{ transaction.debt_balance_after }} {{ transaction.currency_snapshot }}
                 </div>
             </div>
         </div>
@@ -55,27 +56,27 @@
 {% empty %}
     <div class="alert alert-light border">
         {% if request.GET.operation_key %}
-            No transactions found.
+            {% translate "No transactions found." %}
         {% else %}
-            Enter an operation key to search the journal.
+            {% translate "Enter an operation key to search the journal." %}
         {% endif %}
     </div>
 {% endfor %}
 {% if is_paginated %}
-    <nav aria-label="Transaction pages">
+    <nav aria-label="{% translate 'Transaction pages' %}">
         <ul class="pagination">
             {% if page_obj.has_previous %}
                 <li class="page-item">
                     <a class="page-link"
                        href="{% querystring page=page_obj.previous_page_number %}">
-                        Previous
+                        {% translate "Previous" %}
                     </a>
                 </li>
             {% endif %}
 
             <li class="page-item disabled">
                 <span class="page-link">
-                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    {% blocktranslate with number=page_obj.number total=page_obj.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}
                 </span>
             </li>
 
@@ -83,7 +84,7 @@
                 <li class="page-item">
                     <a class="page-link"
                        href="{% querystring page=page_obj.next_page_number %}">
-                        Next
+                        {% translate "Next" %}
                     </a>
                 </li>
             {% endif %}

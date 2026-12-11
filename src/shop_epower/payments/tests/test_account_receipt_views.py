@@ -16,18 +16,19 @@ from shop_epower.payments.models import (
     PaymentMethod,
     PaymentStatus,
 )
-from shop_epower.payments.services import record_manual_account_payment
+from shop_epower.payments.tests.helpers import create_test_account_receipts
 
 
 class TestsManagerAccountReceiptViews(TestCase):
-    def setUp(self):
-        self.user = create_test_user()
-        self.manager = create_test_manager()
-        self.account = create_personal_customer_account(user=self.user)
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user()
+        cls.manager = create_test_manager()
+        cls.account = create_personal_customer_account(user=cls.user)
 
-        self.url = reverse(
+        cls.url = reverse(
             "payments:manager_record_account_receipt",
-            kwargs={"pk": self.account.pk},
+            kwargs={"pk": cls.account.pk},
         )
 
     # Менеджер открывает форму для счёта клиента без заказов.
@@ -368,14 +369,12 @@ class TestsManagerAccountReceiptViews(TestCase):
     # Переход открывает вторую страницу истории и сохраняет исходный поиск.
     # Относительный адрес обработчика поступления использоваться не должен.
     def test_receipt_error_preserves_transaction_history_links(self):
-        for number in range(21):
-            record_manual_account_payment(
-                account=self.account,
-                amount=Decimal("1.00"),
-                method=PaymentMethod.ON_RECEIPT,
-                operation_key=f"account:history:receipt:{number}",
-                created_by=self.manager,
-            )
+        create_test_account_receipts(
+            account=self.account,
+            created_by=self.manager,
+            count=21,
+            operation_key_prefix="account:history:receipt",
+        )
 
         self.client.force_login(self.manager)
 

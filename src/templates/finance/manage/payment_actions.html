@@ -1,6 +1,7 @@
+{% load i18n %}
 <div class="card mt-4">
     <div class="card-header d-flex flex-wrap align-items-center gap-2">
-        <span>Payment actions</span>
+        <span>{% translate "Payment actions" %}</span>
 
         <button
             type="button"
@@ -10,7 +11,7 @@
             aria-expanded="{% if receipt_form_open %}true{% else %}false{% endif %}"
             aria-controls="account-receipt-form-{{ account.pk }}"
         >
-            Register receipt...
+            {% translate "Register receipt..." %}
         </button>
 
         <button
@@ -21,23 +22,21 @@
             aria-expanded="{% if payout_form_open %}true{% else %}false{% endif %}"
             aria-controls="account-payout-form-{{ account.pk }}"
         >
-            Return funds...
+            {% translate "Return funds..." %}
         </button>
 
         <a
             href="{% url 'payments:manager_payment_list' %}?account_id={{ account.pk }}&amp;status=paid&amp;provider=manual&amp;next={{ return_url|urlencode:'' }}"
             class="btn btn-outline-danger btn-sm"
         >
-            Cancel receipt...
+            {% translate "Cancel receipt..." %}
         </a>
     </div>
 
     <div class="collapse{% if receipt_form_open %} show{% endif %}" id="account-receipt-form-{{ account.pk }}">
         <div class="card-body">
             <p class="text-muted">
-                Record only money already received.
-                Registering a receipt increases available funds.
-                Funds are assigned to orders separately.
+                {% translate "Record only money already received. Registering a receipt increases available funds. Funds are assigned to orders separately." %}
             </p>
 
             <form
@@ -56,7 +55,7 @@
 
                 <div class="d-flex flex-wrap gap-2">
                     <button type="submit" class="btn btn-success btn-sm">
-                        Confirm receipt
+                        {% translate "Confirm receipt" %}
                     </button>
 
                     <button
@@ -66,7 +65,7 @@
                         data-bs-target="#account-receipt-form-{{ account.pk }}"
                         aria-controls="account-receipt-form-{{ account.pk }}"
                     >
-                        Cancel
+                        {% translate "Cancel" %}
                     </button>
                 </div>
             </form>
@@ -75,9 +74,7 @@
     <div class="collapse{% if payout_form_open %} show{% endif %}" id="account-payout-form-{{ account.pk }}">
         <div class="card-body">
             <p class="text-muted">
-                Confirm only money actually returned to the customer.
-                A payout reduces available funds.
-                Any shipped debt must be settled first.
+                {% translate "Confirm only money actually returned to the customer. A payout reduces available funds. Any shipped debt must be settled first." %}
             </p>
 
             <form
@@ -96,7 +93,7 @@
 
                 <div class="d-flex flex-wrap gap-2">
                     <button type="submit" class="btn btn-danger btn-sm">
-                        Confirm payout
+                        {% translate "Confirm payout" %}
                     </button>
 
                     <button
@@ -106,7 +103,7 @@
                         data-bs-target="#account-payout-form-{{ account.pk }}"
                         aria-controls="account-payout-form-{{ account.pk }}"
                     >
-                        Cancel
+                        {% translate "Cancel" %}
                     </button>
                 </div>
             </form>

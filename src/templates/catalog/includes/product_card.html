@@ -1,3 +1,5 @@
+{% load i18n %}
+
 <div class="card w-100 h-100 d-flex flex-column product-card">
 
     {% with image=product.images.first %}
@@ -57,15 +59,15 @@
                     type="submit"
                     class="btn btn-sm btn-primary w-100"
                 >
-                    Add to cart
+                    {% translate "Add to cart" %}
                 </button>
             </form>
 
             <a
-                href="{% url 'catalog:product_detail' product.slug %}"
+                href="{% url 'catalog:product_detail' product.slug %}?next={{ request.get_full_path|urlencode:'' }}"
                 class="btn btn-sm btn-outline-secondary w-100"
             >
-                View
+                {% translate "View" %}
             </a>
 
         </div>

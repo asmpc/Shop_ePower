@@ -1,17 +1,24 @@
 {% extends "base.html" %}
+{% load i18n l10n %}
+
+{% block title %}{% translate "Order created" %}{% endblock %}
 
 {% block content %}
 
-<h1>Order created</h1>
+<h1>{% translate "Order created" %}</h1>
 
-<p>Your order #{{ order_id }} has been created successfully.</p>
+<p>
+    {% blocktranslate trimmed with order_id=order_id|unlocalize %}
+        Your order #{{ order_id }} has been created successfully.
+    {% endblocktranslate %}
+</p>
 
 <a href="{% url 'orders:list' %}" class="btn btn-primary">
-    My orders
+    {% translate "My orders" %}
 </a>
 
 <a href="{% url 'cart-detail' %}" class="btn btn-secondary">
-    Back to cart
+    {% translate "Back to cart" %}
 </a>
 
 {% endblock %}

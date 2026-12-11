@@ -2,8 +2,8 @@
 
 > **Status: Implemented (PHASE 19)**
 >
-> Continuous Integration will be implemented after completing the current
-> Docker and documentation work.
+> The current workflow includes tests, quality checks and Docker validation.
+> PHASE 24 adds translation compilation before Django checks and tests.
 
 ---
 
@@ -14,6 +14,7 @@ Every push and pull request automatically validates project quality.
 Pipeline responsibilities:
 
 - install dependencies
+- install gettext and compile translation catalogs
 - prepare services
 - Django system checks
 - migration validation
@@ -211,3 +212,36 @@ The current GitHub Actions workflow provides:
 The next milestone is to evolve the current CI pipeline into a full CI/CD
 process with automated image publishing and deployment.
 
+## RU/ENG translation compilation — PHASE 24
+
+The `test` job installs GNU gettext and runs the following from `src`
+before Django checks and automated tests:
+
+```bash
+poetry run django-admin compilemessages -l ru
+```
+
+Track `.po` sources; do not track generated `.mo` files.
+The Dockerfile also compiles catalogs, with `.mo` excluded from build inputs.
+Compose compiles again before web startup because its source bind mount
+hides image files. Worker and beat wait for web readiness.
+
+On 2026-12-04, 4 local config tests and manual navbar checks passed; the
+built-image catalog returned «Каталог» and Compose syntax validation passed.
+Execution of the updated GitHub Actions workflow has not yet been reported.
+See the [phase plan and current verification evidence](phase-24-ru-en-localization.md).
+
+Later on 2026-12-04 the user confirmed focused shared-page translation and
+the expanded existing password-reset scenario GREEN on RU/ENG. A fresh
+related batch, full-project run and updated CI execution were pending at that checkpoint.
+The next-session checklist is recorded in the
+[localization handoff](phase-24-ru-en-localization.md#localization-next-session).
+
+On 2026-12-07, the user confirmed the related shared-interface batch:
+19 tests in 8.627 seconds, scoped Ruff and manual RU/ENG verification passed.
+Step 2 is closed; catalog localization is next. This is local verification,
+not confirmation of a new GitHub Actions or full-project run.
+
+On 2026-12-10, the user confirmed the full local localization regression:
+1239 tests in 1645.142 seconds — OK. Updated GitHub Actions execution has
+not yet been reported; local success does not confirm a CI run.

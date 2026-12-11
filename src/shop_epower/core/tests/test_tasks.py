@@ -1,13 +1,13 @@
 from unittest.mock import patch
 
-from django.test import TestCase
+from django.test import SimpleTestCase
 
 from shop_epower.core.tasks import (
     cleanup_expired_jwt_tokens,
 )
 
 
-class TestsCoreTasks(TestCase):
+class TestsCoreTasks(SimpleTestCase):
 
     # Проверяем, что задача запускает
     # очистку просроченных JWT токенов.

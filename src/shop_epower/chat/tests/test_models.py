@@ -1,4 +1,5 @@
 from django.test import TestCase
+from django.utils.translation import override
 
 from shop_epower.accounts.tests.helpers import (
     create_test_manager,
@@ -51,12 +52,13 @@ class TestsChatRoomModel(TestCase):
     # Проверяем строковое представление ChatRoom:
     # в админке и debug-выводе должно быть понятно,
     # какая комната отображается и какой у неё статус.
+    @override("en")
     def test_chat_room_str(self):
         room = create_test_chat_room()
 
         self.assertEqual(
             str(room),
-            f"Chat room #{room.pk} — {room.status}",
+            f"Chat room #{room.pk} — Open",
         )
 
 
@@ -82,6 +84,7 @@ class TestsChatMessageModel(TestCase):
     # Проверяем строковое представление ChatMessage:
     # оно должно показывать id сообщения
     # и id комнаты, к которой сообщение относится.
+    @override("en")
     def test_chat_message_str(self):
         message = create_test_chat_message()
 

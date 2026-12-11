@@ -1,6 +1,6 @@
 from urllib.parse import urlencode
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.html import escape
 
@@ -71,6 +71,7 @@ class TestsManagerCustomerOrderListViews(TestCase):
     # Режим All показывает заказы выбранного клиента во всех статусах.
     # Заказ другого клиента исключён.
     # Форма фильтра отражает выбранный режим All.
+    @override_settings(LANGUAGE_CODE="en")
     def test_shows_only_customer_orders_in_all_statuses(self):
         response = self.client.get(
             self.url,
@@ -124,6 +125,7 @@ class TestsManagerCustomerOrderListViews(TestCase):
 
     # Reset сбрасывает статус и страницу, сохраняя выбранного клиента.
     # После сброса доступны все его заказы и возврат в исходный счёт.
+    @override_settings(LANGUAGE_CODE="en")
     def test_reset_preserves_customer_and_account_return(self):
         reset_url = (
             self.url
@@ -173,6 +175,7 @@ class TestsManagerCustomerOrderListViews(TestCase):
     # На двух страницах показаны только заказы выбранного клиента.
     # Переход в карточку и обратно сохраняет страницу, статус и клиента.
     # Ссылка возврата в финансовый счёт также остаётся доступной.
+    @override_settings(LANGUAGE_CODE="en")
     def test_pagination_and_order_detail_preserve_account_context(self):
         for _ in range(17):
             create_test_order(

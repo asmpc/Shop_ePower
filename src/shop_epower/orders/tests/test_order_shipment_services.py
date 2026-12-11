@@ -2,7 +2,7 @@ from decimal import Decimal
 from unittest.mock import patch
 
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from shop_epower.accounts.tests.helpers import (
     create_test_admin,
@@ -22,7 +22,6 @@ from shop_epower.finance.services import (
 from shop_epower.orders.models import (
     DeliveryMethod,
     Order,
-    OrderItem,
     OrderStatus,
 )
 from shop_epower.orders.services import (
@@ -30,31 +29,32 @@ from shop_epower.orders.services import (
     cancel_order_fund_assignment,
     complete_order_shipment,
 )
-from shop_epower.orders.tests.helpers import create_test_order
+from shop_epower.orders.tests.helpers import (
+    create_test_order,
+    create_test_order_item,
+)
 
 
 class TestsOrderShipmentServices(TestCase):
-    def setUp(self):
-        self.user = create_test_user()
-        self.manager = create_test_manager()
-        self.account = create_personal_customer_account(
-            user=self.user,
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user()
+        cls.manager = create_test_manager()
+        cls.account = create_personal_customer_account(
+            user=cls.user,
         )
-        self.order = create_test_order(
-            user=self.user,
-            customer_account=self.account,
+        cls.order = create_test_order(
+            user=cls.user,
+            customer_account=cls.account,
             status=OrderStatus.PROCESSING,
             total_price=Decimal("100.00"),
         )
-        self.product = create_test_product()
-        self.order_item = OrderItem.objects.create(
-            order=self.order,
-            product=self.product,
-            product_name=self.product.name,
+        cls.product = create_test_product()
+        cls.order_item = create_test_order_item(
+            order=cls.order,
+            product=cls.product,
             unit_price=Decimal("50.00"),
             quantity=2,
-            total_price=Decimal("100.00"),
-            currency_snapshot=self.order.currency_snapshot,
         )
 
     # Полная отгрузка без предоплаты создаёт обязательство
@@ -311,6 +311,7 @@ class TestsOrderShipmentServices(TestCase):
     # Ошибка сохранения применения откатывает весь процесс отгрузки:
     # обязательство, применение средств и позиции не сохраняются.
     # Ранее полученные и назначенные деньги остаются без изменений.
+    @override_settings(LANGUAGE_CODE="en")
     def test_shipment_rolls_back_when_application_creation_fails(self):
         record_customer_deposit(
             account=self.account,
@@ -360,6 +361,7 @@ class TestsOrderShipmentServices(TestCase):
 
     # Клиент не может подтвердить отгрузку собственного заказа.
     # Отказ не меняет статус, балансы и финансовую историю.
+    @override_settings(LANGUAGE_CODE="en")
     def test_customer_cannot_complete_order_shipment(self):
         with self.assertRaisesMessage(
             ValidationError,
@@ -428,6 +430,7 @@ class TestsOrderShipmentServices(TestCase):
 
     # Неактивные менеджер и администратор не могут отгружать заказ.
     # Отказ не создаёт отгрузку или финансовые операции.
+    @override_settings(LANGUAGE_CODE="en")
     def test_inactive_staff_cannot_complete_order_shipment(self):
         for staff in (self.manager, create_test_admin()):
             with self.subTest(role=staff.role):
@@ -465,6 +468,7 @@ class TestsOrderShipmentServices(TestCase):
 
     # Возврат существующей отгрузки не обходит проверку прав.
     # Клиенту запрещён вызов даже после завершения заказа менеджером.
+    @override_settings(LANGUAGE_CODE="en")
     def test_customer_cannot_repeat_completed_shipment(self):
         shipment = complete_order_shipment(
             order=self.order,
@@ -548,6 +552,7 @@ class TestsOrderShipmentServices(TestCase):
     # Назначения не могут превышать стоимость конкретной отгрузки,
     # даже если общий долг счёта позволяет списать большую сумму.
     # Отказ откатывает все изменения отгрузки.
+    @override_settings(LANGUAGE_CODE="en")
     def test_shipment_rejects_assignments_above_its_total(self):
         record_customer_deposit(
             account=self.account,
@@ -610,6 +615,7 @@ class TestsOrderShipmentServices(TestCase):
 
     # Заказ без товарных позиций нельзя отгрузить.
     # Отказ не создаёт обязательство и не меняет статус заказа.
+    @override_settings(LANGUAGE_CODE="en")
     def test_shipment_rejects_order_without_items(self):
         self.order_item.delete()
 
@@ -643,6 +649,7 @@ class TestsOrderShipmentServices(TestCase):
     # Сервис проверяет актуальный статус заказа из базы,
     # а не устаревший статус переданного объекта.
     # Уже отменённый заказ нельзя отгрузить.
+    @override_settings(LANGUAGE_CODE="en")
     def test_shipment_rejects_cancelled_order_from_database(self):
         Order.objects.filter(
             pk=self.order.pk,
@@ -684,6 +691,7 @@ class TestsOrderShipmentServices(TestCase):
 
     # Отгрузка не может начислить обязательство на счёт другого клиента.
     # Ошибка связи не меняет заказ и балансы обоих счетов.
+    @override_settings(LANGUAGE_CODE="en")
     def test_shipment_rejects_another_customers_account(self):
         other_user = create_test_user()
         other_account = create_personal_customer_account(
@@ -735,6 +743,7 @@ class TestsOrderShipmentServices(TestCase):
 
     # Валюта заказа и его позиций должна совпадать с валютой счёта.
     # Несовпадение отклоняется без отгрузки и финансовых изменений.
+    @override_settings(LANGUAGE_CODE="en")
     def test_shipment_rejects_account_currency_mismatch(self):
         other_currency = (
             "USD"
@@ -781,6 +790,7 @@ class TestsOrderShipmentServices(TestCase):
     # Несогласованный итог заказа нельзя использовать для отгрузки:
     # позиции стоят 100, но в заказе сохранено 90.
     # Отказ не создаёт обязательство и не завершает заказ.
+    @override_settings(LANGUAGE_CODE="en")
     def test_shipment_rejects_inconsistent_order_total(self):
         self.order.total_price = Decimal("90.00")
         self.order.save(

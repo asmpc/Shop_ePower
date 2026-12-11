@@ -1,12 +1,14 @@
 {% extends "base.html" %}
-{% load static %}
+{% load i18n static %}
+
+{% block title %}{% translate "Catalog" %}{% endblock %}
 
 {% block content %}
 
 <div class="container mt-4">
 
     <h2 class="mb-4">
-        Catalog
+        {% translate "Catalog" %}
     </h2>
 
     <div class="row">
@@ -62,7 +64,7 @@
                             href="{% url 'catalog:product_list' %}?category={{ category.slug }}"
                             class="btn btn-sm btn-primary w-100"
                         >
-                            View products
+                            {% translate "View products" %}
                         </a>
 
                     </div>
@@ -74,7 +76,7 @@
         {% empty %}
 
             <p class="text-muted">
-                No categories found.
+                {% translate "No categories found." %}
             </p>
 
         {% endfor %}

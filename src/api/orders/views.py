@@ -1,5 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
@@ -53,7 +54,7 @@ class CheckoutAPIView(APIView):
             )
         except Cart.DoesNotExist:
             return Response(
-                {"detail": "Active cart not found"},
+                {"detail": gettext("Active cart not found")},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -167,7 +168,7 @@ class OrderCancelAPIView(APIView):
             )
 
         return Response(
-            {"detail": "Order cancelled successfully."},
+            {"detail": gettext("Order cancelled successfully.")},
             status=status.HTTP_200_OK,
         )
 
@@ -177,7 +178,7 @@ class ManagerOrderListAPIView(APIView):
     def get(self, request):
         if not is_manager_or_admin(request.user):
             return Response(
-                {"detail": "Permission denied."},
+                {"detail": gettext("Permission denied.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -201,7 +202,7 @@ class ManagerOrderDetailAPIView(APIView):
     def get(self, request, order_id):
         if not is_manager_or_admin(request.user):
             return Response(
-                {"detail": "Permission denied."},
+                {"detail": gettext("Permission denied.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -226,7 +227,7 @@ class ManagerOrderStatusUpdateAPIView(APIView):
     def post(self, request, order_id):
         if not is_manager_or_admin(request.user):
             return Response(
-                {"detail": "Permission denied."},
+                {"detail": gettext("Permission denied.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -274,7 +275,7 @@ class ManagerOrderFundAssignmentAPIView(APIView):
     def post(self, request, order_id):
         if not is_manager_or_admin(request.user):
             return Response(
-                {"detail": "Permission denied."},
+                {"detail": gettext("Permission denied.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -318,7 +319,7 @@ class ManagerOrderFundAssignmentCancelAPIView(APIView):
     def post(self, request, assignment_id):
         if not is_manager_or_admin(request.user):
             return Response(
-                {"detail": "Permission denied."},
+                {"detail": gettext("Permission denied.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -364,7 +365,7 @@ class ManagerOrderItemQuantityReduceAPIView(APIView):
     def post(self, request, item_id):
         if not is_manager_or_admin(request.user):
             return Response(
-                {"detail": "Permission denied."},
+                {"detail": gettext("Permission denied.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -410,7 +411,7 @@ class ManagerOrderItemRemoveAPIView(APIView):
     def post(self, request, item_id):
         if not is_manager_or_admin(request.user):
             return Response(
-                {"detail": "Permission denied."},
+                {"detail": gettext("Permission denied.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 
@@ -455,7 +456,7 @@ class ManagerOrderItemsAddAPIView(APIView):
     def post(self, request, order_id):
         if not is_manager_or_admin(request.user):
             return Response(
-                {"detail": "Permission denied."},
+                {"detail": gettext("Permission denied.")},
                 status=status.HTTP_403_FORBIDDEN,
             )
 

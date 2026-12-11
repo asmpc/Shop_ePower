@@ -2,7 +2,7 @@ from decimal import Decimal
 from urllib.parse import urlencode
 
 from django.core.paginator import Page
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.html import escape
 
@@ -12,6 +12,7 @@ from shop_epower.accounts.tests.helpers import (
     create_test_manager,
     create_test_user,
 )
+from shop_epower.core.tests.helpers import normalized_html_text
 from shop_epower.finance.models import (
     AccountTransactionActorType,
     CustomerAccountStatus,
@@ -25,6 +26,7 @@ from shop_epower.finance.services import (
 )
 
 
+@override_settings(LANGUAGE_CODE="en")
 class TestsManagerFinanceViews(TestCase):
     # При открытии раздела без поиска существующие счета не показываются.
     def test_account_list_starts_without_results(self):
@@ -549,13 +551,14 @@ class TestsManagerFinanceViews(TestCase):
         )
 
         currency = transaction.currency_snapshot
-        self.assertContains(
-            response,
+        page_text = normalized_html_text(response.content)
+        self.assertIn(
             f"Available change: 123.45 {currency}",
+            page_text,
         )
-        self.assertContains(
-            response,
+        self.assertIn(
             f"Available after: 123.45 {currency}",
+            page_text,
         )
         self.assertContains(response, "Bank transfer received.")
 

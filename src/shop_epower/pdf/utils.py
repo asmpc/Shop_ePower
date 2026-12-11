@@ -1,5 +1,6 @@
 from xml.sax.saxutils import escape
 
+from django.utils.translation import gettext
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
@@ -97,13 +98,13 @@ def draw_pdf_footer(
     canvas.drawCentredString(
         page_width / 2,
         10 * mm,
-        "Сформировано автоматически системой Shop ePower",
+        gettext("Generated automatically by Shop ePower"),
     )
 
     canvas.drawRightString(
         page_width - document.rightMargin,
         10 * mm,
-        f"Страница {canvas.getPageNumber()}",
+        gettext("Page %(number)s") % {"number": canvas.getPageNumber()},
     )
 
     canvas.restoreState()

@@ -1,7 +1,7 @@
 from decimal import Decimal
 from urllib.parse import quote, urlencode
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.html import escape
 
@@ -69,6 +69,7 @@ class TestsManagerOrderFundAssignmentViews(TestCase):
     # Менеджер может открыть форму назначения полученных денег.
     # Просмотр не меняет балансы и статус заказа,
     # не создаёт назначение или дополнительный платёж.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_can_open_assignment_form_without_changing_funds(self):
         self.client.force_login(self.manager)
 
@@ -100,6 +101,7 @@ class TestsManagerOrderFundAssignmentViews(TestCase):
 
     # Форма назначения содержит сумму, комментарий и скрытый ключ.
     # Способ поступления не выбирается: используются уже полученные деньги.
+    @override_settings(LANGUAGE_CODE="en")
     def test_assignment_form_contains_fields_and_operation_key(self):
         self.client.force_login(self.manager)
 
@@ -340,6 +342,7 @@ class TestsManagerOrderFundAssignmentViews(TestCase):
     # Недостаточный баланс отклоняется сервисом без списания денег.
     # Форма назначения остаётся раскрытой внутри заказа.
     # Ввод и ключ сохраняются, форма поступления остаётся свёрнутой.
+    @override_settings(LANGUAGE_CODE="en")
     def test_insufficient_funds_preserves_assignment_form(self):
         self.order.total_price = Decimal("200.00")
         self.order.save(update_fields=["total_price"])
@@ -427,6 +430,7 @@ class TestsManagerOrderFundAssignmentViews(TestCase):
     # Назначение средств раскрывается внутри страницы заказа.
     # У поступления и назначения разные ключи операций и HTML ID полей.
     # Открытие страницы сохраняет деньги, платежи и назначения.
+    @override_settings(LANGUAGE_CODE="en")
     def test_order_detail_contains_collapsed_assignment_form(self):
         self.client.force_login(self.manager)
 
@@ -541,6 +545,7 @@ class TestsManagerOrderFundAssignmentViews(TestCase):
 
     # Из формы можно вернуться к заказу без назначения денег.
     # Исходный список с фильтром и страницей сохраняется.
+    @override_settings(LANGUAGE_CODE="en")
     def test_assignment_form_links_back_to_order_with_list_context(self):
         self.client.force_login(self.manager)
         list_url = (
@@ -593,6 +598,7 @@ class TestsManagerOrderFundAssignmentViews(TestCase):
 
     # На странице заказа видны сумма, автор и комментарий назначения.
     # Действующее назначение явно отмечено статусом ACTIVE.
+    @override_settings(LANGUAGE_CODE="en")
     def test_order_detail_displays_active_fund_assignment(self):
         comment = "Prepayment for order history."
         assignment = assign_order_funds(
@@ -626,6 +632,7 @@ class TestsManagerOrderFundAssignmentViews(TestCase):
     # Отменённое назначение остаётся в истории.
     # Видны исходный комментарий, причина отмены
     # и разные авторы назначения и отмены.
+    @override_settings(LANGUAGE_CODE="en")
     def test_order_detail_displays_assignment_cancellation_details(self):
         original_comment = "Original assignment retained."
         cancellation_comment = "Funds were assigned to the wrong order."
@@ -745,6 +752,7 @@ class TestsManagerOrderFundAssignmentViews(TestCase):
 
     # После перехода на другую страницу история назначений раскрыта.
     # Истории поступлений и Invoice самостоятельно не раскрываются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_assignment_history_stays_expanded_on_page_change(self):
         self._create_assignments(21)
         self.client.force_login(self.manager)

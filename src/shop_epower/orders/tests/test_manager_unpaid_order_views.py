@@ -1,7 +1,7 @@
 from decimal import Decimal
 from urllib.parse import quote, urlencode
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.html import escape
 
@@ -86,6 +86,7 @@ class TestsManagerUnpaidOrderListViews(TestCase):
 
     # Менеджер сразу видит непогашенный отгруженный заказ.
     # Для первоначального списка вводить фильтры не требуется.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_sees_unpaid_shipment_without_filters(self):
         shipment = complete_order_shipment(
             order=self.order,
@@ -105,6 +106,7 @@ class TestsManagerUnpaidOrderListViews(TestCase):
         )
 
     # Администратор видит непогашенные отгрузки сразу при открытии.
+    @override_settings(LANGUAGE_CODE="en")
     def test_admin_sees_unpaid_shipment_without_filters(self):
         admin = create_test_admin()
         complete_order_shipment(
@@ -173,6 +175,7 @@ class TestsManagerUnpaidOrderListViews(TestCase):
 
     # Страница показывает погашение и остаток каждого заказа отдельно.
     # Общий долг счёта не подставляется в строки заказов.
+    @override_settings(LANGUAGE_CODE="en")
     def test_list_displays_debt_separately_for_each_order(self):
         record_manual_order_payment(
             order=self.order,
@@ -213,6 +216,7 @@ class TestsManagerUnpaidOrderListViews(TestCase):
         )
 
     # Менеджер может открыть список долгов прямо из навбара.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_sees_unpaid_orders_link_in_navbar(self):
         self.client.force_login(self.manager)
 
@@ -230,6 +234,7 @@ class TestsManagerUnpaidOrderListViews(TestCase):
         )
 
     # Из меню Finances доступны платежи, счета клиентов и журнал.
+    @override_settings(LANGUAGE_CODE="en")
     def test_finance_menu_contains_financial_pages(self):
         self.client.force_login(self.manager)
 
@@ -327,6 +332,7 @@ class TestsManagerUnpaidOrderListViews(TestCase):
 
     # Поиск по email сужает список и сохраняет введённое значение.
     # При отсутствии совпадений показывается пустой результат.
+    @override_settings(LANGUAGE_CODE="en")
     def test_email_search_filters_list_and_preserves_input(self):
         complete_order_shipment(
             order=self.order,
@@ -407,6 +413,7 @@ class TestsManagerUnpaidOrderListViews(TestCase):
 
     # Номер заказа сужает список до нужной отгрузки.
     # Оба введённых условия поиска сохраняются в форме.
+    @override_settings(LANGUAGE_CODE="en")
     def test_order_id_search_filters_list_and_preserves_input(self):
         shipments = self._create_unpaid_shipments(count=2)
         matching_shipment = shipments[0]
@@ -486,6 +493,7 @@ class TestsManagerUnpaidOrderListViews(TestCase):
 
     # Список долгов показывает доступные средства счёта зелёным.
     # Поступило 150, заказу назначено 90 — свободно осталось 60.
+    @override_settings(LANGUAGE_CODE="en")
     def test_list_shows_available_account_funds_in_green(self):
         record_manual_order_payment(
             order=self.order,

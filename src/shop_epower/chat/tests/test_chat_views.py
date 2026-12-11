@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.test import Client, TestCase
 from django.urls import reverse
 
@@ -15,6 +16,7 @@ from shop_epower.chat.tests.helpers import (
     create_test_chat_message,
     create_test_chat_room,
 )
+from shop_epower.core.tests.helpers import form_input_value
 from shop_epower.orders.tests.helpers import create_test_order
 
 
@@ -101,6 +103,7 @@ class TestsChatView(TestCase):
     # менеджер видит свободные OPEN комнаты
     # и свои активные IN_PROGRESS комнаты.
     def test_manager_room_list_shows_available_and_active_rooms(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
         manager = create_test_manager()
         other_manager = create_test_manager()
 
@@ -267,15 +270,12 @@ class TestsChatView(TestCase):
         take_url = reverse("chat:room_take", args=[room.pk])
 
         page = browser.get(f"{detail_url}?status=active")
-        html = page.content.decode()
-
-        form_start = f'action="{take_url}?status=active">'
-        self.assertIn(form_start, html)
-
-        take_form = html.split(form_start, 1)[1].split("</form>", 1)[0]
-        token_start = 'name="csrfmiddlewaretoken" value="'
-        self.assertIn(token_start, take_form)
-        token = take_form.split(token_start, 1)[1].split('"', 1)[0]
+        token = form_input_value(
+            page.content,
+            action=f"{take_url}?status=active",
+            name="csrfmiddlewaretoken",
+        )
+        self.assertTrue(token)
 
         response = browser.post(
             f"{take_url}?status=active",
@@ -747,6 +747,7 @@ class TestsChatView(TestCase):
 
     # Форма администратора показывает активный список по умолчанию.
     def test_admin_room_filter_defaults_to_active(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
         admin = create_test_user(role="admin")
         self.client.force_login(admin)
 
@@ -786,6 +787,7 @@ class TestsChatView(TestCase):
 
     # Форма клиента показывает активный список по умолчанию.
     def test_client_room_filter_defaults_to_active(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
         user = create_test_user()
         self.client.force_login(user)
 
@@ -892,6 +894,7 @@ class TestsChatView(TestCase):
 
     # Фильтр CLOSED показывает менеджеру только его архив.
     def test_manager_closed_filter_shows_only_own_rooms(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
         manager = create_test_manager()
         other_manager = create_test_manager()
 
@@ -1074,6 +1077,7 @@ class TestsChatView(TestCase):
     # Закрытый чат с непрочитанным сообщением клиента остаётся
     # в активной очереди назначенного менеджера до прочтения.
     def test_manager_sees_closed_room_with_unread_message_until_read(self):
+        self.client.cookies[settings.LANGUAGE_COOKIE_NAME] = "en"
         customer = create_test_user()
         manager = create_test_manager()
         room = create_test_chat_room(

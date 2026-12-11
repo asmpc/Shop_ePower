@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from shop_epower.accounts.tests.helpers import (
     create_test_manager,
@@ -17,6 +17,7 @@ from shop_epower.payments.models import (
 from shop_epower.payments.tests.helpers import create_test_payment
 
 
+@override_settings(LANGUAGE_CODE="en")
 class TestsPaymentHistoryModel(TestCase):
 
     def setUp(self):

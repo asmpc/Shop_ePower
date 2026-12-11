@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 from django import forms
+from django.utils.translation import gettext_lazy
 
 from shop_epower.payments.choices import PaymentMethod
 from shop_epower.payments.models import PayoutMethod
@@ -8,7 +9,7 @@ from shop_epower.payments.models import PayoutMethod
 
 class ManualPaymentReceiptForm(forms.Form):
     amount = forms.DecimalField(
-        label="Amount received",
+        label=gettext_lazy("Amount received"),
         max_digits=12,
         decimal_places=2,
         min_value=Decimal("0.01"),
@@ -21,17 +22,17 @@ class ManualPaymentReceiptForm(forms.Form):
         ),
     )
     method = forms.ChoiceField(
-        label="Receipt method",
+        label=gettext_lazy("Receipt method"),
         choices=[
-            (PaymentMethod.ON_RECEIPT, "Office payment"),
-            (PaymentMethod.INVOICE, "Bank transfer"),
+            (PaymentMethod.ON_RECEIPT, gettext_lazy("Office payment")),
+            (PaymentMethod.INVOICE, gettext_lazy("Bank transfer")),
         ],
         widget=forms.Select(
             attrs={"class": "form-select"},
         ),
     )
     comment = forms.CharField(
-        label="Manager comment",
+        label=gettext_lazy("Manager comment"),
         required=False,
         widget=forms.Textarea(
             attrs={
@@ -48,7 +49,7 @@ class ManualPaymentReceiptForm(forms.Form):
 
 class ManualReceiptCancellationForm(forms.Form):
     comment = forms.CharField(
-        label="Cancellation reason",
+        label=gettext_lazy("Cancellation reason"),
         required=True,
         widget=forms.Textarea(
             attrs={
@@ -65,7 +66,7 @@ class ManualReceiptCancellationForm(forms.Form):
 
 class ManualAccountPayoutForm(forms.Form):
     amount = forms.DecimalField(
-        label="Amount to return",
+        label=gettext_lazy("Amount to return"),
         max_digits=18,
         decimal_places=2,
         min_value=Decimal("0.01"),
@@ -79,7 +80,7 @@ class ManualAccountPayoutForm(forms.Form):
     )
 
     method = forms.ChoiceField(
-        label="Payout method",
+        label=gettext_lazy("Payout method"),
         choices=PayoutMethod.choices,
         widget=forms.Select(
             attrs={"class": "form-select"},
@@ -87,7 +88,7 @@ class ManualAccountPayoutForm(forms.Form):
     )
 
     comment = forms.CharField(
-        label="Payout reason",
+        label=gettext_lazy("Payout reason"),
         required=True,
         widget=forms.Textarea(
             attrs={

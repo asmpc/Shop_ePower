@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import OuterRef, Q, Subquery, Sum
+from django.utils.translation import get_language, gettext
 
 from shop_epower.accounts.models import Role
 from shop_epower.accounts.services.profile import (
@@ -60,22 +61,22 @@ def create_order_from_cart(
     order_comment="",
 ):
     if not user or not user.is_authenticated:
-        raise ValidationError("User must be authenticated.")
+        raise ValidationError(gettext("User must be authenticated."))
 
     if not is_profile_complete(user):
         raise ValidationError(
-            "Complete your profile before placing an order."
+            gettext("Complete your profile before placing an order.")
         )
 
     if cart.user_id != user.id:
-        raise ValidationError("Cart does not belong to user.")
+        raise ValidationError(gettext("Cart does not belong to user."))
 
     cart_items = list(
         cart.items.select_related("product")
     )
 
     if not cart_items:
-        raise ValidationError("Cart is empty.")
+        raise ValidationError(gettext("Cart is empty."))
 
 
     legal_profile = getattr(user, "legal_profile", None)
@@ -97,9 +98,16 @@ def create_order_from_cart(
     ).first()
 
     if customer_account is None:
-        raise ValidationError(
-            f"{account_type.label} customer account is required to place an order."
-        )
+        if account_type == CustomerAccountType.LEGAL:
+            message = gettext(
+                "Legal customer account is required to place an order."
+            )
+        else:
+            message = gettext(
+                "Personal customer account is required to place an order."
+            )
+
+        raise ValidationError(message)
 
     total_price = sum(
         item.total_price for item in cart_items
@@ -155,10 +163,13 @@ def create_order_from_cart(
     cart.is_active = False
     cart.save(update_fields=["is_active"])
 
+    language = get_language()
+
     transaction.on_commit(
         lambda order_id=order.id:
         send_customer_order_created_email.delay(
             order_id,
+            language=language,
         )
     )
 
@@ -195,7 +206,8 @@ def reserve_stock_for_order_item(*, product, quantity):
 
     if total_stock < quantity:
         raise ValidationError(
-            f"Not enough stock for product: {product.name}"
+            gettext("Not enough stock for product: %(product)s"),
+            params={"product": product.name},
         )
 
     remaining_quantity = quantity
@@ -233,7 +245,7 @@ def cancel_new_order(*, order, user):
         or not user.is_active
     ):
         raise ValidationError(
-            "Only active users can cancel orders."
+            gettext("Only active users can cancel orders.")
         )
 
     order = Order.objects.select_for_update().get(
@@ -241,10 +253,10 @@ def cancel_new_order(*, order, user):
     )
 
     if order.user_id != user.id:
-        raise ValidationError("Order does not belong to user.")
+        raise ValidationError(gettext("Order does not belong to user."))
 
     if order.status != OrderStatus.NEW:
-        raise ValidationError("Only new orders can be cancelled.")
+        raise ValidationError(gettext("Only new orders can be cancelled."))
 
     reservations = (
         OrderStockReservation.objects
@@ -295,7 +307,7 @@ def update_order_status_by_manager(
     cancellation_comment="",
 ):
     if user.role not in ("manager", "admin"):
-        raise ValidationError("Only managers and admins can update order status.")
+        raise ValidationError(gettext("Only managers and admins can update order status."))
 
     if new_status == OrderStatus.COMPLETED:
         shipment = complete_order_shipment(
@@ -324,7 +336,7 @@ def update_order_status_by_manager(
     )
 
     if new_status not in allowed_next_statuses:
-        raise ValidationError("Invalid order status transition.")
+        raise ValidationError(gettext("Invalid order status transition."))
 
     if new_status == OrderStatus.CANCELLED:
         for item in order.items.all():
@@ -391,12 +403,12 @@ def update_order_delivery_by_manager(
 ):
     if user.role not in ["manager", "admin"]:
         raise ValidationError(
-            "Only manager or admin can update delivery."
+            gettext("Only manager or admin can update delivery.")
         )
 
     if order.status != OrderStatus.PROCESSING:
         raise ValidationError(
-            "Delivery can be updated only for processing orders."
+            gettext("Delivery can be updated only for processing orders.")
         )
 
     delivery_cost = Decimal(delivery_cost or "0.00")
@@ -452,14 +464,14 @@ def assign_order_funds(
         or created_by.role not in (Role.MANAGER, Role.ADMIN)
     ):
         raise ValidationError(
-            "Only managers and administrators can assign order funds."
+            gettext("Only managers and administrators can assign order funds.")
         )
 
     if not isinstance(operation_key, str) or not operation_key.strip():
-        raise ValidationError("Operation key is required.")
+        raise ValidationError(gettext("Operation key is required."))
 
     if len(operation_key) > 255:
-        raise ValidationError("Operation key is too long.")
+        raise ValidationError(gettext("Operation key is too long."))
 
     locked_order = Order.objects.select_for_update().get(
         pk=order.pk,
@@ -471,7 +483,7 @@ def assign_order_funds(
             OrderStatus.COMPLETED,
     ):
         raise ValidationError(
-            "Funds cannot be assigned to an order in this status."
+            gettext("Funds cannot be assigned to an order in this status.")
         )
 
     shipment = None
@@ -484,7 +496,7 @@ def assign_order_funds(
 
         if shipment is None:
             raise ValidationError(
-                "Completed order must have a matching shipment."
+                gettext("Completed order must have a matching shipment.")
             )
 
     account_type = (
@@ -505,12 +517,12 @@ def assign_order_funds(
 
     if account is None:
         raise ValidationError(
-            "Order must reference its owner's matching customer account."
+            gettext("Order must reference its owner's matching customer account.")
         )
 
     if locked_order.currency_snapshot != account.currency:
         raise ValidationError(
-            "Order currency must match account currency."
+            gettext("Order currency must match account currency.")
         )
 
     actor_type = (
@@ -537,7 +549,7 @@ def assign_order_funds(
     if existing_assignment is not None:
         if existing_assignment.order_id != locked_order.pk:
             raise ValidationError(
-                "Operation key is already used for another order."
+                gettext("Operation key is already used for another order.")
             )
 
         return existing_assignment
@@ -553,7 +565,7 @@ def assign_order_funds(
 
     if amount > locked_order.total_price - assigned_amount:
         raise ValidationError(
-            "Assignment exceeds the remaining order amount."
+            gettext("Assignment exceeds the remaining order amount.")
         )
 
     previous_payouts = (
@@ -610,7 +622,7 @@ def assign_order_funds(
 
     if remaining_amount > Decimal("0.00"):
         raise ValidationError(
-            "Not enough unassigned deposit funds."
+            gettext("Not enough unassigned deposit funds.")
         )
 
     assignment = OrderFundAssignment.objects.create(
@@ -659,13 +671,13 @@ def _cancel_order_fund_assignment(
     comment,
 ):
     if not isinstance(comment, str) or not comment.strip():
-        raise ValidationError("Cancellation comment is required.")
+        raise ValidationError(gettext("Cancellation comment is required."))
 
     if not isinstance(operation_key, str) or not operation_key.strip():
-        raise ValidationError("Operation key is required.")
+        raise ValidationError(gettext("Operation key is required."))
 
     if len(operation_key) > 255:
-        raise ValidationError("Operation key is too long.")
+        raise ValidationError(gettext("Operation key is too long."))
 
     saved_assignment = OrderFundAssignment.objects.only(
         "order_id",
@@ -682,7 +694,7 @@ def _cancel_order_fund_assignment(
             OrderStatus.COMPLETED,
     ):
         raise ValidationError(
-            "Assignment cannot be cancelled in this order status."
+            gettext("Assignment cannot be cancelled in this order status.")
         )
 
     # Соблюдаем тот же порядок блокировок: сначала заказ, затем счёт.
@@ -709,7 +721,7 @@ def _cancel_order_fund_assignment(
         or account_transaction.debt_delta != Decimal("0.00")
     ):
         raise ValidationError(
-            "Assignment must reference a matching funds assignment transaction."
+            gettext("Assignment must reference a matching funds assignment transaction.")
         )
 
     # Сначала восстанавливаем долг, погашенный этим назначением.
@@ -751,7 +763,7 @@ def cancel_order_fund_assignment(
         or created_by.role not in (Role.MANAGER, Role.ADMIN)
     ):
         raise ValidationError(
-            "Only managers and administrators can cancel order fund assignments."
+            gettext("Only managers and administrators can cancel order fund assignments.")
         )
 
     actor_type = (
@@ -780,7 +792,7 @@ def complete_order_shipment(
         or created_by.role not in (Role.MANAGER, Role.ADMIN)
     ):
         raise ValidationError(
-            "Only managers and administrators can complete order shipment."
+            gettext("Only managers and administrators can complete order shipment.")
         )
 
     locked_order = Order.objects.select_for_update().get(
@@ -795,7 +807,7 @@ def complete_order_shipment(
 
     if locked_order.status != OrderStatus.PROCESSING:
         raise ValidationError(
-            "Only processing orders can be shipped."
+            gettext("Only processing orders can be shipped.")
         )
 
     order_items = list(
@@ -804,7 +816,7 @@ def complete_order_shipment(
 
     if not order_items:
         raise ValidationError(
-            "Cannot ship an order without items."
+            gettext("Cannot ship an order without items.")
         )
 
     items_total = sum(
@@ -822,7 +834,7 @@ def complete_order_shipment(
 
     if locked_order.total_price != items_total + delivery_amount:
         raise ValidationError(
-            "Order total does not match items and delivery."
+            gettext("Order total does not match items and delivery.")
         )
 
     account_type = (
@@ -843,12 +855,12 @@ def complete_order_shipment(
 
     if account is None:
         raise ValidationError(
-            "Order must reference its owner's matching customer account."
+            gettext("Order must reference its owner's matching customer account.")
         )
 
     if locked_order.currency_snapshot != account.currency:
         raise ValidationError(
-            "Order currency must match account currency."
+            gettext("Order currency must match account currency.")
         )
 
     actor_type = (
@@ -898,7 +910,7 @@ def complete_order_shipment(
 
     if assigned_amount > shipment.total_amount:
         raise ValidationError(
-            "Assigned funds exceed the shipment amount."
+            gettext("Assigned funds exceed the shipment amount.")
         )
 
     for assignment in active_assignments:
@@ -1005,7 +1017,7 @@ def _release_excess_order_funds(*, order, change):
 
         if sources_total != assignment.amount:
             raise ValidationError(
-                "Assignment sources do not match its amount."
+                gettext("Assignment sources do not match its amount.")
             )
 
         # Сохраняем ранние части исходных поступлений.
@@ -1081,7 +1093,7 @@ def reduce_order_item_quantity(
         )
     ):
         raise ValidationError(
-            "Only managers and administrators can change order items."
+            gettext("Only managers and administrators can change order items.")
         )
 
     order = Order.objects.select_for_update().get(
@@ -1090,19 +1102,19 @@ def reduce_order_item_quantity(
 
     if order.status != OrderStatus.PROCESSING:
         raise ValidationError(
-            "Order items can be changed only for processing orders."
+            gettext("Order items can be changed only for processing orders.")
         )
 
     if order.shipments.exists():
         raise ValidationError(
-            "Order items cannot be changed after shipment."
+            gettext("Order items cannot be changed after shipment.")
         )
 
     if order.invoices.filter(
         status=InvoiceStatus.ISSUED,
     ).exists():
         raise ValidationError(
-            "Cancel the issued invoice before changing order items."
+            gettext("Cancel the issued invoice before changing order items.")
         )
 
     if (
@@ -1110,7 +1122,7 @@ def reduce_order_item_quantity(
         or not reason.strip()
     ):
         raise ValidationError(
-            "Order item change reason is required."
+            gettext("Order item change reason is required.")
         )
 
     order_item = OrderItem.objects.select_for_update().get(
@@ -1125,8 +1137,8 @@ def reduce_order_item_quantity(
         or new_quantity >= order_item.quantity
     ):
         raise ValidationError(
-            "New quantity must be a positive integer "
-            "below the current quantity."
+            gettext("New quantity must be a positive integer "
+            "below the current quantity.")
         )
 
     reservations = list(
@@ -1143,7 +1155,7 @@ def reduce_order_item_quantity(
 
     if reserved_quantity != order_item.quantity:
         raise ValidationError(
-            "Reserved quantity does not match order item quantity."
+            gettext("Reserved quantity does not match order item quantity.")
         )
 
     source_ids = [
@@ -1259,7 +1271,7 @@ def remove_order_item(
         )
     ):
         raise ValidationError(
-            "Only managers and administrators can change order items."
+            gettext("Only managers and administrators can change order items.")
         )
 
     order = Order.objects.select_for_update().get(
@@ -1268,24 +1280,24 @@ def remove_order_item(
 
     if order.status != OrderStatus.PROCESSING:
         raise ValidationError(
-            "Order items can be changed only for processing orders."
+            gettext("Order items can be changed only for processing orders.")
         )
 
     if order.shipments.exists():
         raise ValidationError(
-            "Order items cannot be changed after shipment."
+            gettext("Order items cannot be changed after shipment.")
         )
 
     if order.invoices.filter(
         status=InvoiceStatus.ISSUED,
     ).exists():
         raise ValidationError(
-            "Cancel the issued invoice before changing order items."
+            gettext("Cancel the issued invoice before changing order items.")
         )
 
     if not isinstance(reason, str) or not reason.strip():
         raise ValidationError(
-            "Order item change reason is required."
+            gettext("Order item change reason is required.")
         )
 
     order_item = OrderItem.objects.select_for_update().get(
@@ -1295,7 +1307,7 @@ def remove_order_item(
 
     if not order.items.exclude(pk=order_item.pk).exists():
         raise ValidationError(
-            "Cannot remove the last order item."
+            gettext("Cannot remove the last order item.")
         )
 
     reservations = list(
@@ -1312,7 +1324,7 @@ def remove_order_item(
 
     if reserved_quantity != order_item.quantity:
         raise ValidationError(
-            "Reserved quantity does not match order item quantity."
+            gettext("Reserved quantity does not match order item quantity.")
         )
 
     source_ids = [
@@ -1408,7 +1420,7 @@ def add_order_item(
         )
     ):
         raise ValidationError(
-            "Only managers and administrators can change order items."
+            gettext("Only managers and administrators can change order items.")
         )
 
     order = Order.objects.select_for_update().get(
@@ -1417,24 +1429,24 @@ def add_order_item(
 
     if order.status != OrderStatus.PROCESSING:
         raise ValidationError(
-            "Order items can be changed only for processing orders."
+            gettext("Order items can be changed only for processing orders.")
         )
 
     if order.shipments.exists():
         raise ValidationError(
-            "Order items cannot be changed after shipment."
+            gettext("Order items cannot be changed after shipment.")
         )
 
     if order.invoices.filter(
         status=InvoiceStatus.ISSUED,
     ).exists():
         raise ValidationError(
-            "Cancel the issued invoice before changing order items."
+            gettext("Cancel the issued invoice before changing order items.")
         )
 
     if not isinstance(reason, str) or not reason.strip():
         raise ValidationError(
-            "Order item change reason is required."
+            gettext("Order item change reason is required.")
         )
 
     if (
@@ -1443,7 +1455,7 @@ def add_order_item(
         or quantity <= 0
     ):
         raise ValidationError(
-            "Quantity must be a positive integer."
+            gettext("Quantity must be a positive integer.")
         )
 
     if (
@@ -1452,12 +1464,12 @@ def add_order_item(
         or confirmed_unit_price <= 0
     ):
         raise ValidationError(
-            "Confirmed unit price must be a positive decimal amount."
+            gettext("Confirmed unit price must be a positive decimal amount.")
         )
 
     if order.currency_snapshot != get_base_currency():
         raise ValidationError(
-            "Order currency must match the current base currency."
+            gettext("Order currency must match the current base currency.")
         )
 
     product = Product.objects.select_for_update(
@@ -1466,7 +1478,7 @@ def add_order_item(
 
     if not product.is_active:
         raise ValidationError(
-            "Only active products can be added to an order."
+            gettext("Only active products can be added to an order.")
         )
 
     # Блокируем существующие активные источники товара
@@ -1486,7 +1498,7 @@ def add_order_item(
         for source in price_sources
     ):
         raise ValidationError(
-            "No current supplier price is available for this product."
+            gettext("No current supplier price is available for this product.")
         )
 
     try:
@@ -1498,12 +1510,12 @@ def add_order_item(
 
     if not unit_price.is_finite() or unit_price <= 0:
         raise ValidationError(
-            "A positive current product price is required."
+            gettext("A positive current product price is required.")
         )
 
     if unit_price != confirmed_unit_price:
         raise ValidationError(
-            "Product price has changed. Confirm the current price again."
+            gettext("Product price has changed. Confirm the current price again.")
         )
 
     old_order_total = order.total_price
@@ -1581,7 +1593,7 @@ def add_order_items(
 
     if not items:
         raise ValidationError(
-            "At least one order item is required."
+            gettext("At least one order item is required.")
         )
 
     new_items = []

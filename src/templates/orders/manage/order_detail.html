@@ -1,24 +1,29 @@
 {% extends "base.html" %}
+{% load i18n l10n %}
+
+{% block extra_css %}
+    {% include "includes/summary_row_styles.html" %}
+{% endblock %}
 
 {% block content %}
 
 <div class="d-flex justify-content-between align-items-start mb-3">
     <div>
-        <h1>Order #{{ order.id }}</h1>
+        <h1>{% blocktranslate with order_id=order.id %}Order #{{ order_id }}{% endblocktranslate %}</h1>
 
         {% if order.status == "new" %}
-            <span class="badge bg-success">NEW</span>
+            <span class="badge bg-success">{% translate "NEW" %}</span>
         {% elif order.status == "processing" %}
-            <span class="badge bg-primary">PROCESSING</span>
+            <span class="badge bg-primary">{% translate "PROCESSING" %}</span>
         {% elif order.status == "completed" %}
-            <span class="badge bg-secondary">COMPLETED</span>
+            <span class="badge bg-secondary">{% translate "COMPLETED" %}</span>
         {% elif order.status == "cancelled" %}
-            <span class="badge bg-danger">CANCELLED</span>
+            <span class="badge bg-danger">{% translate "CANCELLED" %}</span>
         {% endif %}
     </div>
 
     <a href="{{ back_url }}" class="btn btn-outline-secondary">
-        Back
+        {% translate "Back" %}
     </a>
 </div>
 
@@ -28,15 +33,15 @@
             <div class="d-flex justify-content-between align-items-start gap-3">
                 <div>
                     <h5 class="alert-heading mb-2">
-                        Invoice generated
+                        {% translate "Invoice generated" %}
                     </h5>
 
                     <p class="mb-1">
-                        The invoice is ready for the customer.
+                        {% translate "The invoice is ready for the customer." %}
                     </p>
 
                     <p class="mb-0">
-                        <strong>Invoice number:</strong>
+                        <strong>{% translate "Invoice number:" %}</strong>
                         {{ invoice.invoice_number }}
                     </p>
                 </div>
@@ -45,7 +50,7 @@
                     href="{% url 'payments:manager_invoice_pdf' invoice.pk %}"
                     class="btn btn-success"
                 >
-                    Download PDF
+                    {% translate "Download PDF" %}
                 </a>
             </div>
         </div>
@@ -55,16 +60,16 @@
             <div class="d-flex justify-content-between align-items-start gap-3">
                 <div>
                     <h5 class="alert-heading mb-2">
-                        Invoice cancelled
+                        {% translate "Invoice cancelled" %}
                     </h5>
 
                     <p class="mb-1">
-                        The customer no longer has an active invoice.
+                        {% translate "The customer no longer has an active invoice." %}
                     </p>
 
                     {% if invoice.cancel_comment %}
                         <p class="mb-0">
-                            <strong>Reason:</strong>
+                            <strong>{% translate "Reason:" %}</strong>
                             {{ invoice.cancel_comment }}
                         </p>
                     {% endif %}
@@ -74,7 +79,7 @@
                     href="{% url 'payments:manager_invoice_pdf' invoice.pk %}"
                     class="btn btn-outline-danger"
                 >
-                    Download cancelled PDF
+                    {% translate "Download cancelled PDF" %}
                 </a>
             </div>
         </div>
@@ -83,36 +88,32 @@
 {% elif invoice_required %}
     <div class="alert alert-warning mb-4">
         <h5 class="alert-heading mb-2">
-            Customer is waiting for an invoice
+            {% translate "Customer is waiting for an invoice" %}
         </h5>
 
         {% if invoice_workflow_state == "take_to_processing" %}
             <p class="mb-0">
-                Take the order into processing before generating
-                the invoice.
+                {% translate "Take the order into processing before generating the invoice." %}
             </p>
 
         {% elif invoice_workflow_state == "delivery_provider_required" %}
             <p class="mb-0">
-                Select the delivery provider before generating
-                the invoice.
+                {% translate "Select the delivery provider before generating the invoice." %}
             </p>
 
         {% elif invoice_workflow_state == "delivery_address_required" %}
             <p class="mb-0">
-                Specify the delivery address before generating
-                the invoice.
+                {% translate "Specify the delivery address before generating the invoice." %}
             </p>
 
         {% elif invoice_workflow_state == "delivery_cost_required" %}
             <p class="mb-0">
-                Calculate and confirm the delivery cost before
-                generating the invoice.
+                {% translate "Calculate and confirm the delivery cost before generating the invoice." %}
             </p>
 
         {% elif invoice_workflow_state == "ready" %}
             <p class="mb-3">
-                The order is ready for invoice generation.
+                {% translate "The order is ready for invoice generation." %}
             </p>
 
             <form
@@ -131,7 +132,7 @@
                     type="submit"
                     class="btn btn-primary"
                 >
-                    Generate invoice
+                    {% translate "Generate invoice" %}
                 </button>
             </form>
         {% endif %}
@@ -140,33 +141,38 @@
 
 <div class="card mb-4">
     <div class="card-header">
-        Customer information
+        {% translate "Customer information" %}
     </div>
 
     <div class="card-body">
-        <p class="mb-1">
-            <strong>Name:</strong> {{ order.customer_name }}
-        </p>
+        <div class="row g-3 align-items-center summary-row summary-row-lg">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="text-muted small mb-1">{% translate "Name:" %}</div>
+                <div>{{ order.customer_name }}</div>
+            </div>
 
-        <p class="mb-1">
-            <strong>Email:</strong> {{ order.customer_email }}
-        </p>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <div class="text-muted small mb-1">{% translate "Email:" %}</div>
+                <div>{{ order.customer_email }}</div>
+            </div>
 
-        <p class="mb-1">
-            <strong>Phone:</strong> {{ order.customer_phone }}
-        </p>
+            <div class="col-6 col-lg-3">
+                <div class="text-muted small mb-1">{% translate "Phone:" %}</div>
+                <div>{{ order.customer_phone }}</div>
+            </div>
 
-        <p class="mb-0">
-            <strong>Total:</strong>
-            {{ order.total_price }} {{ order.currency_snapshot }}
-        </p>
+            <div class="col-6 col-lg-3">
+                <div class="text-muted small mb-1">{% translate "Total:" %}</div>
+                <div class="fw-semibold">{{ order.total_price }} {{ order.currency_snapshot }}</div>
+            </div>
+        </div>
     </div>
 </div>
 
 {% if order.order_comment %}
     <div class="card mb-4 border-warning">
         <div class="card-header">
-            Customer notes
+            {% translate "Customer notes" %}
         </div>
 
         <div class="card-body">
@@ -179,7 +185,7 @@
 
 <div class="card mb-4">
     <div class="card-header">
-        Related chats
+        {% translate "Related chats" %}
     </div>
 
     <div class="card-body">
@@ -188,7 +194,7 @@
 
                 <p class="mb-1">
                     <a href="{% url 'chat:room_detail' room.pk %}">
-                        Chat room #{{ room.id }}
+                        {% blocktranslate with room_id=room.id %}Chat room #{{ room_id }}{% endblocktranslate %}
                     </a>
 
                     {% if room.unread_messages_count %}
@@ -198,27 +204,27 @@
                     {% endif %}
 
                     {% if room.status == "open" %}
-                        <span class="badge bg-success">OPEN</span>
+                        <span class="badge bg-success">{% translate "OPEN" %}</span>
                     {% elif room.status == "in_progress" %}
-                        <span class="badge bg-primary">IN PROGRESS</span>
+                        <span class="badge bg-primary">{% translate "IN PROGRESS" %}</span>
                     {% elif room.status == "closed" %}
-                        <span class="badge bg-secondary">CLOSED</span>
+                        <span class="badge bg-secondary">{% translate "CLOSED" %}</span>
                     {% endif %}
                 </p>
 
                 <p class="mb-1">
-                    Client: {{ room.user }}
+                    {% translate "Client:" %} {{ room.user }}
                 </p>
 
                 {% if room.manager %}
                     <p class="mb-1">
-                        Manager: {{ room.manager }}
+                        {% translate "Manager:" %} {{ room.manager }}
                     </p>
                 {% endif %}
 
                 {% if room.last_message_text %}
                     <p class="text-muted mb-0">
-                        Last message:
+                        {% translate "Last message:" %}
                         {{ room.last_message_sender_username }}:
                         {{ room.last_message_text|truncatechars:100 }}
                     </p>
@@ -232,7 +238,7 @@
 
         {% empty %}
             <p class="mb-0">
-                No chats for this order yet.
+                {% translate "No chats for this order yet." %}
             </p>
         {% endfor %}
     </div>
@@ -241,18 +247,18 @@
 {% if order.status == "cancelled" %}
     <div class="card mb-4 border-danger">
         <div class="card-header">
-            Cancellation information
+            {% translate "Cancellation information" %}
         </div>
 
         <div class="card-body">
             <p class="mb-1">
-                <strong>Cancellation reason:</strong>
+                <strong>{% translate "Cancellation reason:" %}</strong>
                 {{ order.get_cancellation_reason_display }}
             </p>
 
             {% if order.cancellation_comment %}
                 <p class="mb-0">
-                    <strong>Cancellation comment:</strong>
+                    <strong>{% translate "Cancellation comment:" %}</strong>
                     {{ order.cancellation_comment }}
                 </p>
             {% endif %}
@@ -262,29 +268,29 @@
 
 <div class="card mb-4">
     <div class="card-header">
-        Delivery information
+        {% translate "Delivery information" %}
     </div>
 
     <div class="card-body">
         <p class="mb-1">
-            <strong>Method:</strong>
+            <strong>{% translate "Method:" %}</strong>
             {{ order.get_delivery_method_display }}
         </p>
 
         {% if order.delivery_method == "shipping" %}
             <p class="mb-1">
-                <strong>Provider:</strong>
+                <strong>{% translate "Provider:" context "delivery" %}</strong>
                 {{ order.get_delivery_provider_display }}
             </p>
 
             <p class="mb-1">
-                <strong>Address:</strong>
+                <strong>{% translate "Address:" %}</strong>
                 {{ order.delivery_address }}
             </p>
 
             {% if order.delivery_comment %}
                 <p class="mb-1">
-                    <strong>Customer comment:</strong>
+                    <strong>{% translate "Customer comment:" %}</strong>
                     {{ order.delivery_comment }}
                 </p>
             {% endif %}
@@ -292,22 +298,22 @@
 
         {% if order.manager_delivery_comment %}
             <p class="mb-1">
-                <strong>Manager delivery comment:</strong>
+                <strong>{% translate "Manager delivery comment:" %}</strong>
                 {{ order.manager_delivery_comment }}
             </p>
         {% endif %}
 
         {% if order.delivery_cost %}
             <p class="mb-1">
-                <strong>Delivery cost:</strong>
+                <strong>{% translate "Delivery cost:" %}</strong>
                 {{ order.delivery_cost }} {{ order.currency_snapshot }}
             </p>
         {% endif %}
 
         {% if order.delivery_paid_by_customer_on_receipt %}
             <p class="mb-0">
-                <strong>Delivery payment:</strong>
-                Paid by customer on receipt
+                <strong>{% translate "Delivery payment:" %}</strong>
+                {% translate "Paid by customer on receipt" %}
             </p>
         {% endif %}
     </div>
@@ -316,14 +322,14 @@
 {% if financial_summary %}
     <div class="card mb-4" id="financial-summary">
         <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <span>Financial summary</span>
+            <span>{% translate "Financial summary" %}</span>
 
             {% if customer_account_url %}
                 <a
                     href="{{ customer_account_url }}"
                     class="btn btn-outline-primary btn-sm"
                 >
-                    Customer account
+                    {% translate "Customer account" %}
                 </a>
             {% endif %}
         </div>
@@ -332,28 +338,28 @@
             <div class="row g-3">
                 <div class="col-sm-6 col-xl-3">
                     <p class="mb-0 fw-semibold">
-                        Received for this order: {{ financial_summary.received_amount|floatformat:2 }} {{ financial_summary.currency }}
+                        {% translate "Received for this order:" %} {{ financial_summary.received_amount|floatformat:2 }} {{ financial_summary.currency }}
                     </p>
                 </div>
 
                 <div class="col-sm-6 col-xl-3">
                     <p class="mb-0 fw-semibold">
-                        Assigned to this order: {{ financial_summary.assigned_amount|floatformat:2 }} {{ financial_summary.currency }}
+                        {% translate "Assigned to this order:" %} {{ financial_summary.assigned_amount|floatformat:2 }} {{ financial_summary.currency }}
                     </p>
                 </div>
 
                 <div class="col-sm-6 col-xl-3">
                     <p class="mb-0 fw-semibold {% if financial_summary.remaining_debt > 0 %}text-danger{% else %}text-muted{% endif %}">
-                        Order debt: {{ financial_summary.remaining_debt|floatformat:2 }} {{ financial_summary.currency }}
+                        {% translate "Order debt:" %} {{ financial_summary.remaining_debt|floatformat:2 }} {{ financial_summary.currency }}
                     </p>
                 </div>
 
                 <div class="col-sm-6 col-xl-3">
                     <p class="mb-0 fw-semibold text-success">
-                        Available to assign: {{ financial_summary.available_balance|floatformat:2 }} {{ financial_summary.currency }}
+                        {% translate "Available to assign:" %} {{ financial_summary.available_balance|floatformat:2 }} {{ financial_summary.currency }}
                     </p>
                     <div class="text-muted small">
-                        Customer account balance
+                        {% translate "Customer account balance" %}
                     </div>
                 </div>
             </div>
@@ -365,7 +371,7 @@
 
 <div class="card mb-4">
     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <span>Payments</span>
+        <span>{% translate "Payments" %}</span>
 
         <button
             class="btn btn-outline-secondary btn-sm{% if not request.GET.payments_page %} collapsed{% endif %}"
@@ -375,82 +381,22 @@
             aria-expanded="{% if request.GET.payments_page %}true{% else %}false{% endif %}"
             aria-controls="receipt-history"
         >
-            Receipt history
+            {% translate "Receipt history" %}
         </button>
     </div>
 
     <div class="collapse{% if request.GET.payments_page %} show{% endif %}" id="receipt-history">
         <div class="card-body">
             {% for payment in payments %}
-                <div class="border rounded p-3 mb-3">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                        <h5 class="mb-0">
-                            Payment #{{ payment.pk }}
-                        </h5>
-
-                        <a
-                            href="{% url 'payments:manager_payment_detail' payment.pk %}?next={{ request.get_full_path|urlencode:'' }}"
-                            class="btn btn-outline-secondary btn-sm"
-                        >
-                            Open payment
-                        </a>
-                    </div>
-
-                    <p class="mb-1">
-                        <strong>Method:</strong>
-                        {{ payment.get_method_display }}
-                    </p>
-
-                    <p class="mb-1">
-                        <strong>Status:</strong>
-                        {{ payment.get_status_display }}
-                    </p>
-
-                    <p class="mb-1">
-                        <strong>Provider:</strong>
-                        {{ payment.get_provider_display }}
-                    </p>
-
-                    <p class="mb-1">
-                        <strong>Amount:</strong>
-                        {{ payment.amount }} {{ payment.currency_snapshot }}
-                    </p>
-
-                    <p class="mb-1">
-                        <strong>Transaction ID:</strong>
-                        {{ payment.transaction_id|default:"-" }}
-                    </p>
-
-                    <p class="mb-1">
-                        <strong>Provider payment ID:</strong>
-                        {{ payment.provider_payment_id|default:"-" }}
-                    </p>
-
-                    <p class="mb-1">
-                        <strong>Registered by:</strong>
-
-                        {% if payment.deposit_transaction.created_by %}
-                            {{ payment.deposit_transaction.created_by.username }}
-                        {% elif payment.deposit_transaction.actor_type == "system" %}
-                            System
-                        {% else %}
-                            Unknown
-                        {% endif %}
-                    </p>
-
-                    <p class="mb-0">
-                        <strong>Manager comment:</strong>
-                        {{ payment.manager_comment|default:"-" }}
-                    </p>
-                </div>
+                {% include "orders/manage/receipt_history_item.html" %}
             {% empty %}
-                <p class="mb-0">No payment information.</p>
+                <p class="mb-0">{% translate "No payment information." %}</p>
             {% endfor %}
         </div>
 
         {% if payments.has_other_pages %}
             <div class="card-footer">
-                <nav aria-label="Receipt history pagination">
+                <nav aria-label="{% translate 'Receipt history pagination' %}">
                     <ul class="pagination justify-content-center mb-0">
                         {% if payments.has_previous %}
                             <li class="page-item">
@@ -458,15 +404,14 @@
                                     class="page-link"
                                     href="{% querystring payments_page=payments.previous_page_number %}"
                                 >
-                                    Previous
+                                    {% translate "Previous" %}
                                 </a>
                             </li>
                         {% endif %}
 
                         <li class="page-item disabled">
                             <span class="page-link">
-                                Page {{ payments.number }}
-                                of {{ payments.paginator.num_pages }}
+                                {% blocktranslate with page_number=payments.number total_pages=payments.paginator.num_pages %}Page {{ page_number }} of {{ total_pages }}{% endblocktranslate %}
                             </span>
                         </li>
 
@@ -476,7 +421,7 @@
                                     class="page-link"
                                     href="{% querystring payments_page=payments.next_page_number %}"
                                 >
-                                    Next
+                                    {% translate "Next" %}
                                 </a>
                             </li>
                         {% endif %}
@@ -489,7 +434,7 @@
 
 <div class="card mb-4">
     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <span>Fund assignments</span>
+        <span>{% translate "Fund assignments" %}</span>
 
         <button
             class="btn btn-outline-secondary btn-sm{% if not request.GET.assignments_page %} collapsed{% endif %}"
@@ -499,81 +444,22 @@
             aria-expanded="{% if request.GET.assignments_page %}true{% else %}false{% endif %}"
             aria-controls="assignment-history"
         >
-            Assignment history
+            {% translate "Assignment history" %}
         </button>
     </div>
 
     <div class="collapse{% if request.GET.assignments_page %} show{% endif %}" id="assignment-history">
         <div class="card-body">
             {% for assignment in fund_assignments %}
-                <div class="border rounded p-3 mb-3">
-                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                        <h5 class="mb-0">
-                            Assignment #{{ assignment.pk }}
-                        </h5>
-
-                        {% if assignment.account_transaction.reversal %}
-                            <span class="badge bg-secondary">CANCELLED</span>
-                        {% else %}
-                            <div class="d-flex align-items-center flex-wrap gap-2">
-                                <span class="badge bg-success">ACTIVE</span>
-
-                                <a
-                                    href="{% url 'orders:manager_cancel_order_fund_assignment' assignment.pk %}?next={{ back_url|urlencode }}"
-                                    class="btn btn-outline-danger btn-sm"
-                                >
-                                    Cancel assignment
-                                </a>
-                            </div>
-                        {% endif %}
-                    </div>
-
-                    <p class="mb-1">
-                        <strong>Amount:</strong>
-                        {{ assignment.amount }} {{ assignment.account_transaction.currency_snapshot }}
-                    </p>
-
-                    <p class="mb-1">
-                        <strong>Assigned by:</strong>
-                        {{ assignment.account_transaction.created_by.email|default:"-" }}
-                    </p>
-
-                    <p class="mb-1">
-                        <strong>Created:</strong>
-                        {{ assignment.created_at }}
-                    </p>
-
-                    <p class="mb-0">
-                        <strong>Comment:</strong>
-                        {{ assignment.account_transaction.comment|default:"-" }}
-                    </p>
-                    {% if assignment.account_transaction.reversal %}
-                        <div class="alert alert-secondary mt-3 mb-0">
-                            <p class="mb-1">
-                                <strong>Cancellation reason:</strong>
-                                {{ assignment.account_transaction.reversal.comment }}
-                            </p>
-
-                            <p class="mb-1">
-                                <strong>Cancelled by:</strong>
-                                {{ assignment.account_transaction.reversal.created_by.email|default:"-" }}
-                            </p>
-
-                            <p class="mb-0">
-                                <strong>Cancelled:</strong>
-                                {{ assignment.account_transaction.reversal.created_at }}
-                            </p>
-                        </div>
-                    {% endif %}
-                </div>
+                {% include "orders/manage/fund_assignment_history_item.html" %}
             {% empty %}
-                <p class="mb-0">No fund assignments.</p>
+                <p class="mb-0">{% translate "No fund assignments." %}</p>
             {% endfor %}
         </div>
 
         {% if fund_assignments.has_other_pages %}
             <div class="card-footer">
-                <nav aria-label="Fund assignment history pagination">
+                <nav aria-label="{% translate 'Fund assignment history pagination' %}">
                     <ul class="pagination justify-content-center mb-0">
                         {% if fund_assignments.has_previous %}
                             <li class="page-item">
@@ -581,15 +467,14 @@
                                     class="page-link"
                                     href="{% querystring assignments_page=fund_assignments.previous_page_number %}"
                                 >
-                                    Previous
+                                    {% translate "Previous" %}
                                 </a>
                             </li>
                         {% endif %}
 
                         <li class="page-item disabled">
                             <span class="page-link">
-                                Page {{ fund_assignments.number }}
-                                of {{ fund_assignments.paginator.num_pages }}
+                                {% blocktranslate with page_number=fund_assignments.number total_pages=fund_assignments.paginator.num_pages %}Page {{ page_number }} of {{ total_pages }}{% endblocktranslate %}
                             </span>
                         </li>
 
@@ -599,7 +484,7 @@
                                     class="page-link"
                                     href="{% querystring assignments_page=fund_assignments.next_page_number %}"
                                 >
-                                    Next
+                                    {% translate "Next" %}
                                 </a>
                             </li>
                         {% endif %}
@@ -628,14 +513,14 @@
 
             <button type="submit"
                     class="btn btn-warning">
-                Move to processing
+                {% translate "Move to processing" %}
             </button>
         </form>
     </div>
 {% elif order.status == "processing" %}
     <div class="card mb-4">
         <div class="card-header d-flex align-items-center flex-wrap gap-2">
-            <span>Order actions</span>
+            <span>{% translate "Order actions" %}</span>
 
                         <button
                 type="button"
@@ -644,7 +529,7 @@
                 aria-haspopup="dialog"
                 aria-controls="shipment-confirmation-{{ order.pk }}"
             >
-                Complete order
+                {% translate "Complete order" %}
             </button>
 
             <button
@@ -655,7 +540,7 @@
                 aria-expanded="false"
                 aria-controls="cancelOrderForm"
             >
-                Cancel order...
+                {% translate "Cancel order..." %}
             </button>
         </div>
 
@@ -673,28 +558,28 @@
 
                     <div class="mb-3">
                         <label class="form-label">
-                            Cancellation reason
+                            {% translate "Cancellation reason" %}
                         </label>
 
                         <select name="cancellation_reason" class="form-select">
                             <option value="client_refused">
-                                Client refused
+                                {% translate "Client refused" %}
                             </option>
                             <option value="supplier_unavailable">
-                                Supplier unavailable
+                                {% translate "Supplier unavailable" %}
                             </option>
                             <option value="delivery_cost">
-                                Delivery cost
+                                {% translate "Delivery cost" %}
                             </option>
                             <option value="other">
-                                Other
+                                {% translate "Other" %}
                             </option>
                         </select>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">
-                            Comment
+                            {% translate "Comment" %}
                         </label>
 
                         <textarea
@@ -707,7 +592,7 @@
                     <input type="hidden" name="status" value="cancelled">
 
                     <button type="submit" class="btn btn-danger btn-sm">
-                        Cancel order
+                        {% translate "Cancel order" %}
                     </button>
                 </form>
             </div>
@@ -717,7 +602,7 @@
 
 <div class="card mb-4">
     <div class="card-header d-flex align-items-center flex-wrap gap-2">
-        <span>Invoice</span>
+        <span>{% translate "Invoice" %}</span>
 
         {% if invoice %}
             {% if invoice.status == "issued" %}
@@ -730,7 +615,7 @@
                         aria-expanded="false"
                         aria-controls="cancelInvoiceForm"
                     >
-                        Cancel invoice...
+                        {% translate "Cancel invoice..." %}
                     </button>
                 {% endif %}
             {% endif %}
@@ -739,69 +624,75 @@
                 href="{% url 'payments:manager_invoice_pdf' invoice.pk %}"
                 class="btn btn-sm {% if invoice.status == 'issued' %}btn-primary{% else %}btn-outline-secondary{% endif %}"
             >
-                Download PDF
+                {% translate "Download PDF" %}
             </a>
 
             {% if invoice.status == "issued" %}
-                <span class="badge bg-success ms-auto">ISSUED</span>
+                <span class="badge bg-success ms-auto">{% translate "ISSUED" %}</span>
             {% elif invoice.status == "cancelled" %}
-                <span class="badge bg-danger ms-auto">CANCELLED</span>
+                <span class="badge bg-danger ms-auto">{% translate "CANCELLED" %}</span>
             {% endif %}
         {% endif %}
     </div>
 
     <div class="card-body">
         {% if invoice %}
-            <p class="mb-1">
-                <strong>Invoice number:</strong>
-                {{ invoice.invoice_number }}
-            </p>
+            <div class="row g-3 align-items-center summary-row">
+                <div class="col-12 col-md-4">
+                    <div class="text-muted small mb-1">{% translate "Invoice number:" %}</div>
+                    <div class="fw-semibold">{{ invoice.invoice_number }}</div>
+                </div>
 
-            <p class="mb-1">
-                <strong>Status:</strong>
-                {{ invoice.get_status_display }}
-            </p>
+                <div class="col-6 col-md-4">
+                    <div class="text-muted small mb-1">{% translate "Status:" %}</div>
+                    <span class="badge {% if invoice.status == 'issued' %}bg-success{% elif invoice.status == 'cancelled' %}bg-danger{% else %}bg-secondary{% endif %}">
+                        {{ invoice.get_status_display }}
+                    </span>
+                </div>
 
-            <p class="mb-1">
-                <strong>Amount:</strong>
-                {{ invoice.amount }} {{ invoice.currency_snapshot }}
-            </p>
+                <div class="col-6 col-md-4">
+                    <div class="text-muted small mb-1">{% translate "Amount:" %}</div>
+                    <div class="fw-semibold">{{ invoice.amount }} {{ invoice.currency_snapshot }}</div>
+                </div>
+            </div>
 
             {% if invoice.status == "cancelled" %}
                 <hr>
 
                 <div class="alert alert-secondary mb-0">
                     <p class="mb-1">
-                        <strong>Invoice has been cancelled.</strong>
+                        <strong>{% translate "Invoice has been cancelled." %}</strong>
                     </p>
 
                     {% if invoice.cancel_comment %}
-                        <p class="mb-1">
-                            <strong>Cancellation comment:</strong>
-                            {{ invoice.cancel_comment }}
-                        </p>
+                        <div class="mb-3">
+                            <div class="text-muted small mb-1">{% translate "Cancellation comment:" %}</div>
+                            <div>{{ invoice.cancel_comment }}</div>
+                        </div>
                     {% endif %}
 
-                    {% if invoice.cancelled_by %}
-                        <p class="mb-1">
-                            <strong>Cancelled by:</strong>
-                            {{ invoice.cancelled_by }}
-                        </p>
-                    {% endif %}
+                    <div class="row g-3">
+                        {% if invoice.cancelled_by %}
+                            <div class="col-12 col-sm-6">
+                                <div class="text-muted small mb-1">{% translate "Cancelled by:" %}</div>
+                                <div class="text-break">{{ invoice.cancelled_by }}</div>
+                            </div>
+                        {% endif %}
 
-                    {% if invoice.cancelled_at %}
-                        <p class="mb-0">
-                            <strong>Cancelled at:</strong>
-                            {{ invoice.cancelled_at }}
-                        </p>
-                    {% endif %}
+                        {% if invoice.cancelled_at %}
+                            <div class="col-12 col-sm-6">
+                                <div class="text-muted small mb-1">{% translate "Cancelled at:" %}</div>
+                                <div>{{ invoice.cancelled_at }}</div>
+                            </div>
+                        {% endif %}
+                    </div>
                 </div>
 
             {% elif request.user.role == "manager" or request.user.role == "admin" %}
                 <div class="collapse" id="cancelInvoiceForm">
                     <hr>
 
-                    <h5 class="mb-3">Invoice cancellation</h5>
+                    <h5 class="mb-3">{% translate "Invoice cancellation" %}</h5>
 
                     <form
                         method="post"
@@ -820,7 +711,7 @@
                             for="invoice_cancel_comment"
                             class="form-label fw-bold"
                         >
-                            Cancellation comment
+                            {% translate "Cancellation comment" %}
                         </label>
 
                         <textarea
@@ -828,7 +719,7 @@
                             name="cancel_comment"
                             rows="3"
                             class="form-control mb-3"
-                            placeholder="Explain why the invoice is being cancelled"
+                            placeholder="{% translate 'Explain why the invoice is being cancelled' %}"
                             required
                         ></textarea>
 
@@ -836,7 +727,7 @@
                             type="submit"
                             class="btn btn-outline-danger"
                         >
-                            Cancel invoice
+                            {% translate "Cancel invoice" %}
                         </button>
                     </form>
                 </div>
@@ -844,11 +735,11 @@
 
         {% elif invoice_required %}
             <p class="mb-0">
-                The customer is waiting for an invoice.
+                {% translate "The customer is waiting for an invoice." %}
             </p>
         {% else %}
             <p class="mb-0">
-                No invoice has been issued for this order.
+                {% translate "No invoice has been issued for this order." %}
             </p>
         {% endif %}
     </div>
@@ -857,7 +748,7 @@
     {% if order.status == "processing" %}
         <div class="card mb-4">
             <div class="card-header">
-                Update delivery
+                {% translate "Update delivery" %}
             </div>
 
     <div class="card-body">
@@ -873,7 +764,7 @@
 
             <div class="mb-3">
                 <label class="form-label">
-                    Delivery method
+                    {% translate "Delivery method" %}
                 </label>
 
                 <select
@@ -882,11 +773,11 @@
                     id="deliveryMethodSelect"
                 >
                     <option value="pickup" {% if order.delivery_method == "pickup" %}selected{% endif %}>
-                        Pickup
+                        {% translate "Pickup" %}
                     </option>
 
                     <option value="shipping" {% if order.delivery_method == "shipping" %}selected{% endif %}>
-                        Shipping
+                        {% translate "Shipping" %}
                     </option>
                 </select>
             </div>
@@ -895,31 +786,31 @@
 
             <div class="mb-3">
                 <label class="form-label">
-                    Delivery provider
+                    {% translate "Delivery provider" %}
                 </label>
 
                 <select name="delivery_provider" class="form-select">
                     <option value="">
-                        Not selected
+                        {% translate "Not selected" %}
                     </option>
 
                     <option value="post" {% if order.delivery_provider == "post" %}selected{% endif %}>
-                        Post
+                        {% translate "Post" %}
                     </option>
 
                     <option value="transport_company" {% if order.delivery_provider == "transport_company" %}selected{% endif %}>
-                        Transport company
+                        {% translate "Transport company" %}
                     </option>
 
                     <option value="other" {% if order.delivery_provider == "other" %}selected{% endif %}>
-                        Other
+                        {% translate "Other" %}
                     </option>
                 </select>
             </div>
 
             <div class="mb-3">
                 <label class="form-label">
-                    Delivery address
+                    {% translate "Delivery address" %}
                 </label>
 
                 <textarea
@@ -931,7 +822,7 @@
 
             <div class="mb-3">
                 <label class="form-label">
-                    Customer delivery comment
+                    {% translate "Customer delivery comment" %}
                 </label>
 
                 <textarea
@@ -943,7 +834,7 @@
 
             <div class="mb-3">
                 <label class="form-label">
-                    Delivery cost ({{ order.currency_snapshot }})
+                    {% blocktranslate with currency=order.currency_snapshot %}Delivery cost ({{ currency }}){% endblocktranslate %}
                 </label>
 
                 <input type="number"
@@ -951,7 +842,7 @@
                        class="form-control"
                        step="0.01"
                        min="0"
-                       value="{{ order.delivery_cost }}">
+                       value="{{ order.delivery_cost|unlocalize }}">
             </div>
 
             <div class="form-check mb-3">
@@ -963,13 +854,13 @@
 
                 <label class="form-check-label"
                        for="deliveryPaidOnReceipt">
-                    Delivery paid by customer on receipt
+                    {% translate "Delivery paid by customer on receipt" %}
                 </label>
             </div>
 
             <div class="mb-3">
                 <label class="form-label">
-                    Manager delivery comment
+                    {% translate "Manager delivery comment" %}
                 </label>
 
                 <textarea name="manager_delivery_comment"
@@ -979,7 +870,7 @@
         </div>
             <button type="submit"
                     class="btn btn-primary">
-                Update delivery
+                {% translate "Update delivery" %}
             </button>
         </form>
     </div>
@@ -989,28 +880,28 @@
 {% if order.is_legal_entity %}
     <div class="card mb-4">
         <div class="card-header">
-            Legal entity information
+            {% translate "Legal entity information" %}
         </div>
 
         <div class="card-body">
             <p class="mb-1">
-                <strong>Company:</strong> {{ order.company_name }}
+                <strong>{% translate "Company:" %}</strong> {{ order.company_name }}
             </p>
 
             <p class="mb-1">
-                <strong>Tax ID:</strong> {{ order.tax_id }}
+                <strong>{% translate "Tax ID:" %}</strong> {{ order.tax_id }}
             </p>
 
             <p class="mb-1">
-                <strong>Legal address:</strong> {{ order.legal_address }}
+                <strong>{% translate "Legal address:" %}</strong> {{ order.legal_address }}
             </p>
 
             <p class="mb-1">
-                <strong>Bank:</strong> {{ order.bank_name }}
+                <strong>{% translate "Bank:" %}</strong> {{ order.bank_name }}
             </p>
 
             <p class="mb-0">
-                <strong>Bank account:</strong> {{ order.bank_account }}
+                <strong>{% translate "Bank account:" %}</strong> {{ order.bank_account }}
             </p>
         </div>
     </div>
@@ -1018,7 +909,7 @@
 
 <div class="card mb-4">
     <div class="card-header d-flex align-items-center flex-wrap gap-2">
-        <span>Order items</span>
+        <span>{% translate "Order items" %}</span>
 
         {% if add_item_form %}
             <button
@@ -1029,7 +920,7 @@
                 aria-expanded="{% if add_item_form_open %}true{% else %}false{% endif %}"
                 aria-controls="order-item-add-form-{{ order.pk }}"
             >
-                Add item...
+                {% translate "Add item..." %}
             </button>
         {% elif item_editing_blocked_by_invoice %}
             <button
@@ -1040,7 +931,7 @@
                 aria-expanded="false"
                 aria-controls="order-item-add-invoice-notice-{{ order.pk }}"
             >
-                Add item...
+                {% translate "Add item..." %}
             </button>
         {% endif %}
     </div>
@@ -1051,7 +942,7 @@
         <div class="collapse" id="order-item-add-invoice-notice-{{ order.pk }}">
             <div class="card-body border-bottom">
                 <div class="alert alert-warning mb-0" role="status">
-                    Cancel the issued invoice before changing order items.
+                    {% translate "Cancel the issued invoice before changing order items." %}
                 </div>
             </div>
         </div>
@@ -1062,7 +953,7 @@
             {% include "orders/manage/order_item_card.html" with item=row.item quantity_form=row.quantity_form quantity_form_open=row.quantity_form_open removal_form=row.removal_form removal_form_open=row.removal_form_open %}
         {% empty %}
             <p class="mb-0">
-                No order items.
+                {% translate "No order items." %}
             </p>
         {% endfor %}
     </div>
@@ -1072,7 +963,7 @@
 
 <div class="card mb-4">
     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <span>Invoices</span>
+        <span>{% translate "Invoices" %}</span>
 
         <button
             class="btn btn-outline-secondary btn-sm{% if not request.GET.invoices_page %} collapsed{% endif %}"
@@ -1082,69 +973,24 @@
             aria-expanded="{% if request.GET.invoices_page %}true{% else %}false{% endif %}"
             aria-controls="invoice-history"
         >
-            Invoice history
+            {% translate "Invoice history" %}
         </button>
     </div>
 
     <div class="collapse{% if request.GET.invoices_page %} show{% endif %}" id="invoice-history">
         <div class="card-body">
             {% for entry in invoice_history %}
-                <div class="border-bottom py-3">
-                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
-                        <div>
-                            <strong>{{ entry.invoice_number }}</strong>
-
-                            {% if entry.status == "issued" %}
-                                <span class="badge bg-success ms-2">
-                                    {{ entry.get_status_display }}
-                                </span>
-                            {% else %}
-                                <span class="badge bg-secondary ms-2">
-                                    {{ entry.get_status_display }}
-                                </span>
-                            {% endif %}
-                        </div>
-
-                        <a
-                            href="{% url 'payments:manager_invoice_pdf' entry.pk %}"
-                            class="btn btn-outline-secondary btn-sm"
-                        >
-                            Download PDF
-                        </a>
-                    </div>
-
-                    <div class="small text-muted mt-2">
-                        Created: {{ entry.created_at }}
-                    </div>
-
-                    <div>
-                        Amount: {{ entry.amount }} {{ entry.currency_snapshot }}
-                    </div>
-
-                    {% if entry.status == "cancelled" %}
-                        <div class="mt-2">
-                            Reason: {{ entry.cancel_comment }}
-                        </div>
-
-                        <div class="small text-muted">
-                            Cancelled by: {{ entry.cancelled_by.email|default:"—" }}
-                        </div>
-
-                        <div class="small text-muted">
-                            Cancelled at: {{ entry.cancelled_at|default:"—" }}
-                        </div>
-                    {% endif %}
-                </div>
+                {% include "orders/manage/invoice_history_item.html" %}
             {% empty %}
                 <div class="text-muted">
-                    No invoices yet.
+                    {% translate "No invoices yet." %}
                 </div>
             {% endfor %}
         </div>
 
         {% if invoice_history.has_other_pages %}
             <div class="card-footer">
-                <nav aria-label="Invoice history pages">
+                <nav aria-label="{% translate 'Invoice history pages' %}">
                     <ul class="pagination justify-content-center mb-0">
                         {% if invoice_history.has_previous %}
                             <li class="page-item">
@@ -1152,14 +998,14 @@
                                     class="page-link"
                                     href="{% querystring invoices_page=invoice_history.previous_page_number %}"
                                 >
-                                    Previous
+                                    {% translate "Previous" %}
                                 </a>
                             </li>
                         {% endif %}
 
                         <li class="page-item disabled">
                             <span class="page-link">
-                                Page {{ invoice_history.number }} of {{ invoice_history.paginator.num_pages }}
+                                {% blocktranslate with page_number=invoice_history.number total_pages=invoice_history.paginator.num_pages %}Page {{ page_number }} of {{ total_pages }}{% endblocktranslate %}
                             </span>
                         </li>
 
@@ -1169,7 +1015,7 @@
                                     class="page-link"
                                     href="{% querystring invoices_page=invoice_history.next_page_number %}"
                                 >
-                                    Next
+                                    {% translate "Next" %}
                                 </a>
                             </li>
                         {% endif %}

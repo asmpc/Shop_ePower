@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from shop_epower.accounts.tests.helpers import (
@@ -21,30 +21,32 @@ from shop_epower.payments.tests.helpers import (
 )
 
 
+@override_settings(LANGUAGE_CODE="en")
 class TestsManagerPaymentViews(TestCase):
 
-    def setUp(self):
-        self.client_user = create_test_user(
+    @classmethod
+    def setUpTestData(cls):
+        cls.client_user = create_test_user(
             email="client@test.com",
             username="client",
             password="testpass123",
             role="client",
         )
 
-        self.manager = create_test_manager(
+        cls.manager = create_test_manager(
             email="manager@test.com",
             username="manager",
             password="testpass123",
         )
 
-        self.admin = create_test_admin(
+        cls.admin = create_test_admin(
             email="admin@test.com",
             username="admin",
             password="testpass123",
         )
 
-        self.order = create_test_order(
-            user=self.client_user,
+        cls.order = create_test_order(
+            user=cls.client_user,
             customer_name="Test Client",
             customer_email="client@test.com",
             customer_phone="",
@@ -52,8 +54,8 @@ class TestsManagerPaymentViews(TestCase):
             currency_snapshot=get_base_currency(),
         )
 
-        self.payment = create_test_payment(
-            order=self.order,
+        cls.payment = create_test_payment(
+            order=cls.order,
             method=PaymentMethod.INVOICE,
             status=PaymentStatus.PAID,
             provider=PaymentProvider.MANUAL,
@@ -61,45 +63,33 @@ class TestsManagerPaymentViews(TestCase):
             currency_snapshot=get_base_currency(),
         )
 
-    # Проверяем, что менеджер может открыть список оплат.
-    def test_manager_can_open_payment_list(self):
-        self.client.force_login(
-            self.manager,
-        )
+    def create_paid_payments(self, *, count):
+        for _ in range(count):
+            order = create_test_order(user=self.client_user)
+            create_test_payment(
+                order=order,
+                status=PaymentStatus.PAID,
+            )
 
-        response = self.client.get(
-            reverse("payments:manager_payment_list"),
-        )
+    # Менеджер и администратор могут открыть список оплат.
+    def test_staff_can_open_payment_list(self):
+        for role, user in (("manager", self.manager), ("admin", self.admin)):
+            with self.subTest(role=role):
+                self.client.force_login(user)
 
-        self.assertEqual(
-            response.status_code,
-            200,
-        )
+                response = self.client.get(
+                    reverse("payments:manager_payment_list"),
+                )
 
-        self.assertEqual(
-            list(response.context["payments"]),
-            [],
-        )
+                self.assertEqual(
+                    response.status_code,
+                    200,
+                )
 
-    # Проверяем, что администратор может открыть список оплат.
-    def test_admin_can_open_payment_list(self):
-        self.client.force_login(
-            self.admin,
-        )
-
-        response = self.client.get(
-            reverse("payments:manager_payment_list"),
-        )
-
-        self.assertEqual(
-            response.status_code,
-            200,
-        )
-
-        self.assertEqual(
-            list(response.context["payments"]),
-            [],
-        )
+                self.assertEqual(
+                    list(response.context["payments"]),
+                    [],
+                )
 
     # Проверяем, что клиент не видит оплаты в manager list.
     def test_client_cannot_open_payment_list(self):
@@ -143,51 +133,28 @@ class TestsManagerPaymentViews(TestCase):
             "mock",
         )
 
-    # Проверяем, что менеджер может открыть detail оплаты.
-    def test_manager_can_open_payment_detail(self):
-        self.client.force_login(
-            self.manager,
-        )
+    # Менеджер и администратор могут открыть detail оплаты.
+    def test_staff_can_open_payment_detail(self):
+        for role, user in (("manager", self.manager), ("admin", self.admin)):
+            with self.subTest(role=role):
+                self.client.force_login(user)
 
-        response = self.client.get(
-            reverse(
-                "payments:manager_payment_detail",
-                args=[self.payment.id],
-            )
-        )
+                response = self.client.get(
+                    reverse(
+                        "payments:manager_payment_detail",
+                        args=[self.payment.id],
+                    )
+                )
 
-        self.assertEqual(
-            response.status_code,
-            200,
-        )
+                self.assertEqual(
+                    response.status_code,
+                    200,
+                )
 
-        self.assertEqual(
-            response.context["payment"],
-            self.payment,
-        )
-
-    # Проверяем, что администратор может открыть detail оплаты.
-    def test_admin_can_open_payment_detail(self):
-        self.client.force_login(
-            self.admin,
-        )
-
-        response = self.client.get(
-            reverse(
-                "payments:manager_payment_detail",
-                args=[self.payment.id],
-            )
-        )
-
-        self.assertEqual(
-            response.status_code,
-            200,
-        )
-
-        self.assertEqual(
-            response.context["payment"],
-            self.payment,
-        )
+                self.assertEqual(
+                    response.context["payment"],
+                    self.payment,
+                )
 
     # Проверяем, что клиент не может открыть detail оплаты.
     def test_client_cannot_open_payment_detail(self):
@@ -265,12 +232,7 @@ class TestsManagerPaymentViews(TestCase):
         self.payment.status = PaymentStatus.PAID
         self.payment.save(update_fields=["status"])
 
-        for _ in range(20):
-            order = create_test_order(user=self.client_user)
-            create_test_payment(
-                order=order,
-                status=PaymentStatus.PAID,
-            )
+        self.create_paid_payments(count=20)
 
         self.client.force_login(self.manager)
         url = reverse("payments:manager_payment_list")
@@ -311,12 +273,7 @@ class TestsManagerPaymentViews(TestCase):
         self.payment.status = PaymentStatus.PAID
         self.payment.save(update_fields=["status"])
 
-        for _ in range(20):
-            order = create_test_order(user=self.client_user)
-            create_test_payment(
-                order=order,
-                status=PaymentStatus.PAID,
-            )
+        self.create_paid_payments(count=20)
 
         self.client.force_login(self.manager)
 

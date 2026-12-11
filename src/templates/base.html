@@ -1,5 +1,7 @@
+{% load i18n %}
+{% get_current_language as current_language %}
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="{{ current_language }}">
 
 <head>
     <meta charset="UTF-8">
@@ -24,6 +26,8 @@
     background: #f8f9fa;
 }
 </style>
+
+    {% block extra_css %}{% endblock %}
 
 </head>
 

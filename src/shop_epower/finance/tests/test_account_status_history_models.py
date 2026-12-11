@@ -1,4 +1,4 @@
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from shop_epower.accounts.tests.helpers import create_test_user
 from shop_epower.finance.models import (
@@ -9,6 +9,7 @@ from shop_epower.finance.models import (
 )
 
 
+@override_settings(LANGUAGE_CODE="en")
 class TestsCustomerAccountStatusHistoryModel(TestCase):
     def setUp(self):
         self.user = create_test_user(

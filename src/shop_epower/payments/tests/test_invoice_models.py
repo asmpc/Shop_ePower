@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from shop_epower.accounts.tests.helpers import create_test_user
 from shop_epower.core.currency import get_base_currency
@@ -18,6 +18,7 @@ from shop_epower.payments.tests.helpers import (
 )
 
 
+@override_settings(LANGUAGE_CODE="en")
 class TestsInvoiceModel(TestCase):
 
     def setUp(self):

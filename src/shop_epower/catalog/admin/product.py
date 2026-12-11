@@ -1,9 +1,9 @@
 from django.contrib import admin
+from django.utils.translation import gettext, gettext_lazy
 
+from shop_epower.catalog.admin.image_inline import ProductImageInline
 from shop_epower.catalog.models import Product
 from shop_epower.suppliers.services.pricing import recalc_product_base_price
-
-from .image_inline import ProductImageInline
 
 
 @admin.register(Product)
@@ -47,7 +47,7 @@ class ProductAdmin(admin.ModelAdmin):
     )
 
     fieldsets = (
-        ('Main info', {
+        (gettext_lazy('Main info'), {
             'fields': (
                 'name',
                 'slug',
@@ -60,7 +60,7 @@ class ProductAdmin(admin.ModelAdmin):
                 'is_active',
             )
         }),
-        ('System info', {
+        (gettext_lazy('System info'), {
             'fields': (
                 'id',
                 'created_at',
@@ -78,17 +78,17 @@ class ProductAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         return False
 
-    @admin.action(description="Deactivate selected products")
+    @admin.action(description=gettext_lazy('Deactivate selected products'))
     def deactivate_products(self, request, queryset):
         queryset.update(is_active=False)
 
-    @admin.action(description="Recalculate base price for selected products")
+    @admin.action(description=gettext_lazy('Recalculate base price for selected products'))
     def recalculate_base_price(self, request, queryset):
         for product in queryset:
             recalc_product_base_price(product)
-        self.message_user(request, f"Base prices recalculated for {queryset.count()} products")
+        self.message_user(request, gettext("Base prices recalculated for %(count)s products") % {"count": queryset.count()})
 
-    @admin.display(description="Base Price")
+    @admin.display(description=gettext_lazy('Base Price'))
     def base_price_display(self, obj):
         return f"{obj.base_price} BYN"
 
@@ -96,5 +96,5 @@ class ProductAdmin(admin.ModelAdmin):
     def formfield_for_dbfield(self, db_field, **kwargs):
         formfield = super().formfield_for_dbfield(db_field, **kwargs)
         if db_field.name == 'base_price':
-            formfield.help_text = "Цена в BYN (белорусские рубли)"
+            formfield.help_text = gettext("Price in BYN (Belarusian rubles)")
         return formfield

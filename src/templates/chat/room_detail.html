@@ -1,37 +1,39 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
+{% translate "Are you sure you want to close this chat?" as close_chat_confirmation %}
 
 <div class="d-flex justify-content-between align-items-start mb-3">
     <div>
-        <h1>Chat room #{{ room.id }}</h1>
+        <h1>{% blocktranslate with room_id=room.id %}Chat room #{{ room_id }}{% endblocktranslate %}</h1>
 
         {% if room.status == "open" %}
-            <span class="badge bg-success">OPEN</span>
+            <span class="badge bg-success">{% translate "OPEN" %}</span>
         {% elif room.status == "in_progress" %}
-            <span class="badge bg-primary">IN PROGRESS</span>
+            <span class="badge bg-primary">{% translate "IN PROGRESS" %}</span>
         {% elif room.status == "closed" %}
-            <span class="badge bg-secondary">CLOSED</span>
+            <span class="badge bg-secondary">{% translate "CLOSED" %}</span>
         {% endif %}
     </div>
 
     <a href="{% url 'chat:room_list' %}{% querystring %}" class="btn btn-outline-secondary">
-        Back to chats
+        {% translate "Back to chats" %}
     </a>
 </div>
 
 <div class="card mb-4">
     <div class="card-header">
-        Chat information
+        {% translate "Chat information" %}
     </div>
 
     <div class="card-body">
         <p class="mb-1">
-            <strong>Client:</strong> {{ room.user }}
+            <strong>{% translate "Client:" %}</strong> {{ room.user }}
         </p>
 
         <p class="mb-1">
-            <strong>Order:</strong>
+            <strong>{% translate "Order:" %}</strong>
 
             {% if room.order %}
                 {% if request.user.role == "manager" or request.user.role == "admin" %}
@@ -44,17 +46,17 @@
                     </a>
                 {% endif %}
             {% else %}
-                General question
+                {% translate "General question" %}
             {% endif %}
         </p>
 
         {% if room.manager %}
             <p class="mb-0">
-                <strong>Manager:</strong> {{ room.manager }}
+                <strong>{% translate "Manager:" %}</strong> {{ room.manager }}
             </p>
         {% else %}
             <p class="mb-0">
-                <strong>Manager:</strong> not assigned
+                <strong>{% translate "Manager:" %}</strong> {% translate "not assigned" %}
             </p>
         {% endif %}
     </div>
@@ -69,14 +71,14 @@
 
                 <button type="submit"
                         class="btn btn-primary">
-                    Take room
+                    {% translate "Take room" %}
                 </button>
             </form>
         </div>
     {% endif %}
 {% endif %}
 
-<h2 class="mb-3">Messages</h2>
+<h2 class="mb-3">{% translate "Messages" %}</h2>
 
 <div class="mb-4">
     {% for message in chat_messages %}
@@ -87,7 +89,7 @@
                      style="max-width: 75%;">
                     <div class="card-body">
                         <div class="d-flex justify-content-between gap-3">
-                            <strong>Client</strong>
+                            <strong>{% translate "Client" %}</strong>
                             <small class="text-muted">
                                 {{ message.created_at }}
                             </small>
@@ -113,7 +115,7 @@
                      style="max-width: 75%;">
                     <div class="card-body">
                         <div class="d-flex justify-content-between gap-3">
-                            <strong>Manager/Admin</strong>
+                            <strong>{% translate "Manager/Admin" %}</strong>
                             <small class="text-muted">
                                 {{ message.created_at }}
                             </small>
@@ -136,7 +138,7 @@
         {% endif %}
 
     {% empty %}
-        <p>No messages yet.</p>
+        <p>{% translate "No messages yet." %}</p>
     {% endfor %}
 </div>
 
@@ -147,19 +149,19 @@
         <div class="mb-3">
             <form method="post"
                   action="{% url 'chat:room_close' room.pk %}{% querystring %}"
-                  onsubmit="return confirm('Are you sure you want to close this chat?');">
+                  onsubmit="return confirm('{{ close_chat_confirmation|escapejs }}');">
                 {% csrf_token %}
 
                 <button type="submit"
                         class="btn btn-danger">
-                    Close chat
+                    {% translate "Close chat" %}
                 </button>
             </form>
         </div>
 
         <div class="card">
             <div class="card-header">
-                Send message
+                {% translate "Send message" %}
             </div>
 
             <div class="card-body">
@@ -171,7 +173,7 @@
 
                     <button type="submit"
                             class="btn btn-success">
-                        Send
+                        {% translate "Send" %}
                     </button>
                 </form>
             </div>
@@ -182,19 +184,19 @@
         <div class="mb-3">
             <form method="post"
                   action="{% url 'chat:room_close' room.pk %}{% querystring %}"
-                  onsubmit="return confirm('Are you sure you want to close this chat?');">
+                  onsubmit="return confirm('{{ close_chat_confirmation|escapejs }}');">
                 {% csrf_token %}
 
                 <button type="submit"
                         class="btn btn-danger">
-                    Close chat
+                    {% translate "Close chat" %}
                 </button>
             </form>
         </div>
 
         <div class="card">
             <div class="card-header">
-                Send message
+                {% translate "Send message" %}
             </div>
 
             <div class="card-body">
@@ -206,7 +208,7 @@
 
                     <button type="submit"
                             class="btn btn-success">
-                        Send
+                        {% translate "Send" %}
                     </button>
                 </form>
             </div>
@@ -217,7 +219,7 @@
 {% else %}
 
     <div class="alert alert-secondary">
-        This chat room is closed.
+        {% translate "This chat room is closed." %}
     </div>
 
 {% endif %}

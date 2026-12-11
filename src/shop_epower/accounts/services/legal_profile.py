@@ -1,5 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils.translation import gettext
 
 from shop_epower.accounts.models import LegalProfile
 from shop_epower.finance.models import CustomerAccount, CustomerAccountType
@@ -27,7 +28,7 @@ def save_legal_profile(*, user, data):
 
         if legal_account is not None and legal_account.transactions.exists():
             raise ValidationError(
-                "Legal tax ID cannot be changed after financial activity."
+                gettext("Legal tax ID cannot be changed after financial activity.")
             )
 
     allowed_fields = (

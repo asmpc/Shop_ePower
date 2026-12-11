@@ -1,12 +1,13 @@
 {% extends "base.html" %}
+{% load i18n %}
 
 {% block content %}
 
 <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
     <div>
-        <h1>Payments</h1>
+        <h1>{% translate "Payments" %}</h1>
         <p class="text-muted mb-0">
-            Manager payment overview
+            {% translate "Manager payment overview" %}
         </p>
     </div>
 
@@ -15,20 +16,20 @@
             href="{{ account_return_url }}"
             class="btn btn-outline-secondary"
         >
-            Back to account
+            {% translate "Back to account" %}
         </a>
     {% endif %}
 </div>
 
 <div class="card mb-4">
     <div class="card-header">
-        Filters
+        {% translate "Filters" %}
     </div>
 
     <div class="card-body">
 
         <p class="text-muted mb-3">
-            Enter an account ID, order ID, transaction ID, customer email, or choose a filter to find payments.
+            {% translate "Enter an account ID, order ID, transaction ID, customer email, or choose a filter to find payments." %}
         </p>
         <form method="get" class="row g-3">
             {% if account_return_url %}
@@ -38,9 +39,9 @@
                     value="{{ account_return_url }}"
                 >
             {% endif %}
-            <div class="col-md-6 col-xl-3">
+            <div class="col-md-6 col-xl-3 d-flex flex-column justify-content-between">
                 <label for="payment-account-id" class="form-label">
-                    Account ID
+                    {% translate "Account ID" %}
                 </label>
                 <input
                     id="payment-account-id"
@@ -51,9 +52,9 @@
                     value="{{ selected_account_id }}"
                 >
             </div>
-            <div class="col-md-6 col-xl-3">
+            <div class="col-md-6 col-xl-3 d-flex flex-column justify-content-between">
                 <label for="payment-order-id" class="form-label">
-                    Order ID
+                    {% translate "Order ID" %}
                 </label>
                 <input
                     id="payment-order-id"
@@ -62,12 +63,12 @@
                     inputmode="numeric"
                     class="form-control"
                     value="{{ selected_order_id }}"
-                    placeholder="e.g. 42"
+                    placeholder="{% translate 'e.g. 42' %}"
                 >
             </div>
-            <div class="col-md-6 col-xl-3">
-               <label for="transaction-id" class="form-label">
-                    Transaction ID / Payout key
+            <div class="col-md-6 col-xl-3 d-flex flex-column justify-content-between">
+                <label for="transaction-id" class="form-label">
+                    {% translate "Transaction ID / Payout key" %}
                 </label>
                 <input
                     id="transaction-id"
@@ -77,8 +78,8 @@
                     class="form-control"
                 >
             </div>
-            <div class="col-md-6 col-xl-3">
-                <label for="customer-email" class="form-label">Customer email</label>
+            <div class="col-md-6 col-xl-3 d-flex flex-column justify-content-between">
+                <label for="customer-email" class="form-label">{% translate "Customer email" %}</label>
                 <input
                     id="customer-email"
                     type="email"
@@ -89,62 +90,62 @@
             </div>
             <div class="col-md-4">
                 <label class="form-label">
-                    Status
+                    {% translate "Status" %}
                 </label>
 
                 <select name="status" class="form-select">
-                    <option value="">All statuses</option>
+                    <option value="">{% translate "All statuses" %}</option>
 
                     <option value="returned" {% if selected_status == "returned" %}selected{% endif %}>
-                        Returned
+                        {% translate "Returned" %}
                     </option>
 
                     <option value="paid" {% if selected_status == "paid" %}selected{% endif %}>
-                        Paid
+                        {% translate "Paid" context "status filter" %}
                     </option>
 
                     <option value="cancelled" {% if selected_status == "cancelled" %}selected{% endif %}>
-                        Cancelled
+                        {% translate "Cancelled" context "status filter" %}
                     </option>
                 </select>
             </div>
 
             <div class="col-md-4">
                 <label class="form-label">
-                    Method
+                    {% translate "Method" %}
                 </label>
 
                 <select name="method" class="form-select">
-                    <option value="">All methods</option>
+                    <option value="">{% translate "All methods" %}</option>
 
                     <option value="on_receipt" {% if selected_method == "on_receipt" %}selected{% endif %}>
-                        Office cash
+                        {% translate "Office cash" %}
                     </option>
 
                     <option value="invoice" {% if selected_method == "invoice" %}selected{% endif %}>
-                        Bank transfer
+                        {% translate "Bank transfer" %}
                     </option>
 
                     <option value="online" {% if selected_method == "online" %}selected{% endif %}>
-                        Online payment
+                        {% translate "Online payment" %}
                     </option>
                 </select>
             </div>
 
             <div class="col-md-4">
                 <label class="form-label">
-                    Provider
+                    {% translate "Provider" %}
                 </label>
 
                 <select name="provider" class="form-select">
-                    <option value="">All providers</option>
+                    <option value="">{% translate "All providers" %}</option>
 
                     <option value="manual" {% if selected_provider == "manual" %}selected{% endif %}>
-                        Manual
+                        {% translate "Manual" %}
                     </option>
 
                     <option value="mock" {% if selected_provider == "mock" %}selected{% endif %}>
-                        Mock provider (archive)
+                        {% translate "Mock provider (archive)" %}
                     </option>
                 </select>
             </div>
@@ -152,14 +153,14 @@
             <div class="col-12">
                 <button type="submit"
                         class="btn btn-primary">
-                    Apply filters
+                    {% translate "Apply filters" %}
                 </button>
 
                 <a
                     href="{% url 'payments:manager_payment_list' %}{% if account_return_url %}?next={{ account_return_url|urlencode:'' }}{% endif %}"
                     class="btn btn-outline-secondary"
                 >
-                    Reset
+                    {% translate "Reset" %}
                 </a>
             </div>
         </form>
@@ -174,17 +175,17 @@
                 <div class="col-md-2">
                     <div class="d-flex flex-wrap align-items-center gap-2">
                         {% if movement.kind == "payout" %}
-                            <span class="h5 mb-0">Payout #{{ movement.entry_id }}</span>
+                            <span class="h5 mb-0">{% translate "Payout" %} #{{ movement.entry_id }}</span>
                         {% else %}
-                            <span class="h5 mb-0">Receipt #{{ movement.entry_id }}</span>
+                            <span class="h5 mb-0">{% translate "Receipt" %} #{{ movement.entry_id }}</span>
                         {% endif %}
 
                         {% if movement.status == "paid" %}
-                            <span class="badge bg-success">PAID</span>
+                            <span class="badge bg-success">{% translate "PAID" %}</span>
                         {% elif movement.status == "returned" %}
-                            <span class="badge bg-warning text-dark">RETURNED</span>
+                            <span class="badge bg-warning text-dark">{% translate "RETURNED" %}</span>
                         {% elif movement.status == "cancelled" %}
-                            <span class="badge bg-secondary">CANCELLED</span>
+                            <span class="badge bg-secondary">{% translate "CANCELLED" %}</span>
                         {% endif %}
                     </div>
 
@@ -193,48 +194,48 @@
                     </div>
 
                     <div class="small mt-1">
-                        Performed by: {{ movement.performed_by }}
+                        {% translate "Performed by" %}: {{ movement.performed_by }}
                     </div>
                 </div>
 
                 <div class="col-md-3 border-start">
-                    <div class="text-muted">Customer</div>
+                    <div class="text-muted">{% translate "Customer" %}</div>
                     <div class="text-break">{{ movement.customer_email }}</div>
 
                     {% if movement.account_id %}
                         <div class="small text-muted mt-1">
-                            Account #{{ movement.account_id }}
+                            {% translate "Account" %} #{{ movement.account_id }}
                         </div>
                     {% endif %}
 
                     {% if movement.order_id %}
-                        <div class="text-muted mt-1">Order</div>
+                        <div class="text-muted mt-1">{% translate "Order" %}</div>
                         <div>#{{ movement.order_id }}</div>
                     {% endif %}
                 </div>
 
                 <div class="col-md-2 border-start">
-                    <div class="text-muted">Method</div>
+                    <div class="text-muted">{% translate "Method" %}</div>
                     <div>
                         {% if movement.method == "on_receipt" %}
-                            Office payment
+                            {% translate "Office payment" %}
                         {% elif movement.method == "cash" %}
-                            Cash
+                            {% translate "Cash" %}
                         {% elif movement.method == "invoice" or movement.method == "bank_transfer" %}
-                            Bank transfer
+                            {% translate "Bank transfer" %}
                         {% elif movement.method == "online" %}
-                            Online payment
+                            {% translate "Online payment" %}
                         {% else %}
-                            Unknown
+                            {% translate "Unknown" %}
                         {% endif %}
                     </div>
 
-                    <div class="text-muted mt-1">Provider</div>
-                    <div>{{ movement.provider|title }}</div>
+                    <div class="text-muted mt-1">{% translate "Provider" %}</div>
+                    <div>{% if movement.provider == "manual" %}{% translate "Manual" %}{% elif movement.provider == "mock" %}{% translate "Mock provider (archive)" %}{% else %}{{ movement.provider }}{% endif %}</div>
                 </div>
 
                 <div class="col-md-2 border-start">
-                    <div class="text-muted">Amount</div>
+                    <div class="text-muted">{% translate "Amount" %}</div>
                     <div class="{% if movement.kind == 'payout' %}text-danger{% endif %}">
                         {{ movement.amount|floatformat:2 }} {{ movement.currency }}
                     </div>
@@ -247,7 +248,7 @@
                                 href="{% url 'payments:manager_payment_detail' movement.entry_id %}?next={{ request.get_full_path|urlencode }}"
                                 class="btn btn-outline-secondary btn-sm"
                             >
-                                Open payment
+                                {% translate "Open payment" %}
                             </a>
 
                             {% if movement.order_id %}
@@ -255,12 +256,12 @@
                                     href="{% url 'orders:manager_order_detail' movement.order_id %}?next={{ request.get_full_path|urlencode }}"
                                     class="btn btn-outline-primary btn-sm"
                                 >
-                                    Open order
+                                    {% translate "Open order" %}
                                 </a>
                             {% endif %}
                         </div>
                     {% else %}
-                        <div class="small text-muted">Reference</div>
+                        <div class="small text-muted">{% translate "Reference" %}</div>
                         <div class="small text-break">
                             {{ movement.transaction_id }}
                         </div>
@@ -273,37 +274,37 @@
 {% empty %}
     {% if selected_status or selected_method or selected_provider or selected_order_id or selected_account_id or selected_transaction_id or selected_customer_email %}
         <div class="alert alert-light border">
-            No payments found.
+            {% translate "No payments found." %}
         </div>
     {% elif request.GET %}
         <div class="alert alert-warning">
-            Enter a search value or choose at least one filter before searching.
+            {% translate "Enter a search value or choose at least one filter before searching." %}
         </div>
     {% else %}
         <div class="alert alert-light border">
-            Payment history is hidden until you search or choose a filter.
+            {% translate "Payment history is hidden until you search or choose a filter." %}
         </div>
     {% endif %}
 {% endfor %}
 
 {% if page_obj.has_other_pages %}
-    <nav aria-label="Payment pages" class="mt-4">
+    <nav aria-label="{% translate 'Payment pages' %}" class="mt-4">
         <div class="d-flex align-items-center justify-content-center gap-3">
             {% if page_obj.has_previous %}
                 <a class="btn btn-outline-secondary"
                    href="{% querystring page=page_obj.previous_page_number %}">
-                    Previous
+                    {% translate "Previous" %}
                 </a>
             {% endif %}
 
             <span>
-                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                {% blocktranslate with number=page_obj.number total=page_obj.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}
             </span>
 
             {% if page_obj.has_next %}
                 <a class="btn btn-outline-secondary"
                    href="{% querystring page=page_obj.next_page_number %}">
-                    Next
+                    {% translate "Next" %}
                 </a>
             {% endif %}
         </div>

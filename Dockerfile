@@ -1,5 +1,9 @@
 FROM python:3.14-slim
 
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gettext \
+    && rm -rf /var/lib/apt/lists/*
+
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
@@ -21,6 +25,8 @@ RUN poetry install --only main --no-root
 COPY src /app/src
 
 WORKDIR /app/src
+
+RUN django-admin compilemessages -l ru
 
 EXPOSE 8000
 

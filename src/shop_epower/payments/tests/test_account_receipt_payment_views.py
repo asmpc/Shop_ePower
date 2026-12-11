@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from shop_epower.accounts.tests.helpers import (
@@ -13,6 +13,7 @@ from shop_epower.payments.models import PaymentMethod
 from shop_epower.payments.services import record_manual_account_payment
 
 
+@override_settings(LANGUAGE_CODE="en")
 class TestsAccountReceiptPaymentViews(TestCase):
     def setUp(self):
         self.user = create_test_user()

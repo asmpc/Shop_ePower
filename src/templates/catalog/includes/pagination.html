@@ -1,6 +1,8 @@
+{% load i18n %}
+
 {% if is_paginated %}
 
-<nav aria-label="Products pagination">
+<nav aria-label="{% translate 'Products pagination' %}">
     <ul class="pagination justify-content-center mt-4">
 
         {% if page_obj.has_previous %}
@@ -9,7 +11,7 @@
                     class="page-link"
                     href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.previous_page_number }}"
                 >
-                    Previous
+                    {% translate "Previous" %}
                 </a>
             </li>
         {% endif %}
@@ -37,7 +39,7 @@
                     class="page-link"
                     href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.next_page_number }}"
                 >
-                    Next
+                    {% translate "Next" %}
                 </a>
             </li>
         {% endif %}

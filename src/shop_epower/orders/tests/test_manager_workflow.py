@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from shop_epower.accounts.tests.helpers import (
     create_test_manager,
@@ -200,6 +200,7 @@ class TestsManagerOrderWorkflow(TestCase):
     # менеджер может отменить заказ в статусе PROCESSING,
     # статус меняется на CANCELLED,
     # а зарезервированный stock возвращается поставщику.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_can_cancel_processing_order_and_restore_stock(self):
         create_personal_customer_account(user=self.client)
 

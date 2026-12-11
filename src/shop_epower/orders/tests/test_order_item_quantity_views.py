@@ -1,7 +1,7 @@
 from decimal import Decimal
 from urllib.parse import urlencode
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.html import escape
 
@@ -13,12 +13,14 @@ from shop_epower.accounts.tests.helpers import (
 from shop_epower.catalog.tests.helpers import create_test_product
 from shop_epower.finance.services import create_personal_customer_account
 from shop_epower.orders.models import (
-    OrderItem,
     OrderItemChangeType,
     OrderStatus,
     OrderStockReservation,
 )
-from shop_epower.orders.tests.helpers import create_test_order
+from shop_epower.orders.tests.helpers import (
+    create_test_order,
+    create_test_order_item,
+)
 from shop_epower.payments.models import InvoiceStatus
 from shop_epower.payments.tests.helpers import create_test_invoice
 from shop_epower.suppliers.tests.helpers import (
@@ -28,50 +30,48 @@ from shop_epower.suppliers.tests.helpers import (
 
 
 class TestsManagerOrderItemQuantityViews(TestCase):
-    def setUp(self):
-        self.user = create_test_user()
-        self.manager = create_test_manager()
-        self.account = create_personal_customer_account(
-            user=self.user,
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user()
+        cls.manager = create_test_manager()
+        cls.account = create_personal_customer_account(
+            user=cls.user,
         )
-        self.order = create_test_order(
-            user=self.user,
-            customer_account=self.account,
+        cls.order = create_test_order(
+            user=cls.user,
+            customer_account=cls.account,
             status=OrderStatus.PROCESSING,
             total_price=Decimal("700.00"),
         )
-        self.product = create_test_product(
+        cls.product = create_test_product(
             base_price=Decimal("100.00"),
         )
-        self.order_item = OrderItem.objects.create(
-            order=self.order,
-            product=self.product,
-            product_name=self.product.name,
+        cls.order_item = create_test_order_item(
+            order=cls.order,
+            product=cls.product,
             unit_price=Decimal("100.00"),
             quantity=7,
-            total_price=Decimal("700.00"),
-            currency_snapshot=self.order.currency_snapshot,
         )
 
-        self.supplier = create_test_supplier(
+        cls.supplier = create_test_supplier(
             name="Own warehouse",
             is_own=True,
         )
-        self.supplier_product = create_test_supplier_product(
-            supplier=self.supplier,
-            product=self.product,
+        cls.supplier_product = create_test_supplier_product(
+            supplier=cls.supplier,
+            product=cls.product,
             supplier_price=Decimal("100.00"),
             stock_quantity=0,
         )
-        self.reservation = OrderStockReservation.objects.create(
-            order_item=self.order_item,
-            supplier_product=self.supplier_product,
+        cls.reservation = OrderStockReservation.objects.create(
+            order_item=cls.order_item,
+            supplier_product=cls.supplier_product,
             quantity=7,
         )
 
-        self.url = reverse(
+        cls.url = reverse(
             "orders:manager_reduce_order_item",
-            kwargs={"pk": self.order_item.pk},
+            kwargs={"pk": cls.order_item.pk},
         )
 
     # Прямое открытие адреса изменения количества возвращает в заказ.
@@ -120,6 +120,7 @@ class TestsManagerOrderItemQuantityViews(TestCase):
     # Страница заказа содержит встроенную форму выбранной позиции.
     # Для семи единиц допустимо новое количество от 1 до 6.
     # Причина обязательна, поля и CSRF-токен присутствуют на странице.
+    @override_settings(LANGUAGE_CODE="en")
     def test_quantity_form_contains_required_fields_and_limits(self):
         self.client.force_login(self.manager)
 
@@ -220,6 +221,7 @@ class TestsManagerOrderItemQuantityViews(TestCase):
     # Без причины изменение отклоняется на странице заказа.
     # Форма остаётся раскрытой с введённым количеством и ошибкой.
     # Фильтр списка и все данные заказа сохраняются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_blank_reason_preserves_form_and_does_not_change_order(self):
         self.client.force_login(self.manager)
 
@@ -284,6 +286,7 @@ class TestsManagerOrderItemQuantityViews(TestCase):
     # Действующий Invoice запрещает изменение состава заказа.
     # Ошибка сервиса отображается в форме, введённые данные сохраняются.
     # Заказ, счёт, резервы и остатки остаются прежними.
+    @override_settings(LANGUAGE_CODE="en")
     def test_issued_invoice_blocks_change_and_preserves_form_data(self):
         invoice = create_test_invoice(
             order=self.order,
@@ -466,6 +469,7 @@ class TestsManagerOrderItemQuantityViews(TestCase):
     # Недопустимое количество отклоняется проверкой формы.
     # Введённые данные и сообщение об ошибке сохраняются на странице.
     # Заказ, резервы и остатки не изменяются.
+    @override_settings(LANGUAGE_CODE="en")
     def test_invalid_quantity_does_not_change_order(self):
         self.client.force_login(self.manager)
         reason = "Quantity change agreed with the customer."
@@ -571,6 +575,7 @@ class TestsManagerOrderItemQuantityViews(TestCase):
     # При действующем Invoice кнопка уменьшения количества остаётся видимой.
     # Она раскрывает пояснение о необходимости сначала аннулировать счёт.
     # Форма изменения количества недоступна, Invoice остаётся действующим.
+    @override_settings(LANGUAGE_CODE="en")
     def test_issued_invoice_shows_quantity_action_with_explanation(self):
         invoice = create_test_invoice(
             order=self.order,

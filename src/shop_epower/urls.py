@@ -7,6 +7,8 @@ urlpatterns = [
         include('shop_epower.core.urls'),
     ),
 
+    path("i18n/", include("django.conf.urls.i18n")),
+
     path('accounts/', include('shop_epower.accounts.urls')),
 
     path('catalog/', include('shop_epower.catalog.urls')),

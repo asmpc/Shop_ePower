@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.utils.translation import gettext_lazy
 
 from shop_epower.catalog.models import ProductVariantGroup
 
@@ -43,7 +44,7 @@ class ProductVariantGroupAdmin(admin.ModelAdmin):
             },
         ),
         (
-            "Products in this variant group",
+            gettext_lazy("Products in this variant group"),
             {
                 "fields": (
                     "products",
@@ -59,4 +60,4 @@ class ProductVariantGroupAdmin(admin.ModelAdmin):
 
         return obj.products.count()
 
-    products_count.short_description = "Products count"
+    products_count.short_description = gettext_lazy('Products count')

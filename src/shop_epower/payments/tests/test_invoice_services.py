@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from shop_epower.accounts.tests.helpers import (
@@ -16,7 +16,6 @@ from shop_epower.orders.models import (
 from shop_epower.orders.tests.helpers import create_test_order
 from shop_epower.payments.models import (
     CompanySettings,
-    Invoice,
     PaymentMethod,
     PaymentProvider,
     PaymentStatus,
@@ -28,27 +27,30 @@ from shop_epower.payments.services import (
 )
 from shop_epower.payments.tests.helpers import (
     create_test_company_settings,
+    create_test_invoice,
     create_test_payment,
 )
 
 
+@override_settings(LANGUAGE_CODE="en")
 class TestsInvoiceServices(TestCase):
 
-    def setUp(self):
-        self.user = create_test_user(
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user(
             email="client@test.com",
             username="client",
             password="testpass123",
         )
 
-        self.admin = create_test_admin(
+        cls.admin = create_test_admin(
             email="admin@test.com",
             username="admin",
             password="testpass123",
         )
 
-        self.order = create_test_order(
-            user=self.user,
+        cls.order = create_test_order(
+            user=cls.user,
             status=OrderStatus.PROCESSING,
             customer_name="Test Client",
             customer_email="client@test.com",
@@ -57,8 +59,8 @@ class TestsInvoiceServices(TestCase):
             currency_snapshot=get_base_currency(),
         )
 
-        self.payment = create_test_payment(
-            order=self.order,
+        cls.payment = create_test_payment(
+            order=cls.order,
             method=PaymentMethod.INVOICE,
             status=PaymentStatus.PAID,
             provider=PaymentProvider.MANUAL,
@@ -66,7 +68,7 @@ class TestsInvoiceServices(TestCase):
             currency_snapshot=get_base_currency(),
         )
 
-        self.company_settings = create_test_company_settings(
+        cls.company_settings = create_test_company_settings(
             company_name="Shop ePower LLC",
             short_company_name="Shop ePower",
             tax_id="123456789",
@@ -100,22 +102,10 @@ class TestsInvoiceServices(TestCase):
     def test_generate_next_invoice_number_for_current_year(self):
         current_year = timezone.now().year
 
-        Invoice.objects.create(
+        create_test_invoice(
             order=self.order,
             payment=self.payment,
             invoice_number=f"INV-{current_year}-000001",
-
-            seller_company_name="Shop ePower LLC",
-            seller_tax_id="123456789",
-            seller_legal_address="Seller legal address",
-            seller_bank_name="Seller Bank",
-            seller_bank_account="BY00 TEST 0000 0000 0000 0000 0000",
-
-            buyer_name="Test Client",
-            buyer_email="client@test.com",
-
-            amount=Decimal("100.00"),
-            currency_snapshot=get_base_currency(),
         )
 
         invoice_number = generate_invoice_number()

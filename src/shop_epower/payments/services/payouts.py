@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import OuterRef, Subquery, Sum
+from django.utils.translation import gettext
 
 from shop_epower.accounts.models import Role
 from shop_epower.finance.models import (
@@ -71,21 +72,21 @@ def record_manual_account_payout(
         or created_by.role not in (Role.MANAGER, Role.ADMIN)
     ):
         raise ValidationError(
-            "Only managers and administrators can record payouts."
+            gettext("Only managers and administrators can record payouts.")
         )
 
     if method not in PayoutMethod.values:
-        raise ValidationError("Unsupported manual payout method.")
+        raise ValidationError(gettext("Unsupported manual payout method."))
 
     if not isinstance(operation_key, str) or not operation_key.strip():
-        raise ValidationError("Operation key is required.")
+        raise ValidationError(gettext("Operation key is required."))
 
     if len(operation_key) > 255:
-        raise ValidationError("Operation key is too long.")
+        raise ValidationError(gettext("Operation key is too long."))
 
     if getattr(account, "pk", None) is None:
         raise ValidationError(
-            "Customer account must be saved before recording payout."
+            gettext("Customer account must be saved before recording payout.")
         )
 
     locked_account = CustomerAccount.objects.select_for_update().get(
@@ -105,7 +106,7 @@ def record_manual_account_payout(
 
         if existing_payout is None or existing_payout.method != method:
             raise ValidationError(
-                "Operation key is already used for different payout data."
+                gettext("Operation key is already used for different payout data.")
             )
 
     actor_type = (
@@ -151,7 +152,7 @@ def record_manual_account_payout(
 
     if remaining_amount > Decimal("0.00"):
         raise ValidationError(
-            "Not enough unassigned deposit funds for payout."
+            gettext("Not enough unassigned deposit funds for payout.")
         )
 
     payout = CustomerPayout.objects.create(

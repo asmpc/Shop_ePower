@@ -1,8 +1,13 @@
 {% extends "base.html" %}
+{% load i18n %}
+
+{% block extra_css %}
+    {% include "includes/summary_row_styles.html" %}
+{% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
-    <h1 class="mb-0">Account #{{ account.pk }}</h1>
+    <h1 class="mb-0">{% translate "Account" %} #{{ account.pk }}</h1>
 
     <a href="{{ back_url }}" class="btn btn-outline-secondary">
         {{ back_label }}
@@ -11,30 +16,30 @@
 
 <div class="card mb-4">
     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <span>Customer information</span>
+        <span>{% translate "Customer information" %}</span>
 
         <a
             href="{{ customer_orders_url }}"
             class="btn btn-outline-primary btn-sm"
         >
-            Customer orders
+            {% translate "Customer orders" %}
         </a>
     </div>
 
     <div class="card-body">
-        <p class="mb-1">Customer: {{ account.user.email }}</p>
-        <p class="mb-1">Type: {{ account.get_account_type_display }}</p>
-        <p class="mb-0">Status: {{ account.get_status_display }}</p>
+        <p class="mb-1">{% translate "Customer" %}: {{ account.user.email }}</p>
+        <p class="mb-1">{% translate "Type" %}: {{ account.get_account_type_display }}</p>
+        <p class="mb-0">{% translate "Status" %}: {{ account.get_status_display }}</p>
     </div>
 </div>
 
 <div class="card">
-    <div class="card-header">Financial summary</div>
+    <div class="card-header">{% translate "Financial summary" %}</div>
 
     <div class="card-body">
         <div class="row g-3">
             <div class="col-md-4">
-                <div class="text-muted">Available funds</div>
+                <div class="text-muted">{% translate "Available funds" %}</div>
                 <div class="fs-5 text-success">
                     {{ account.available_balance|floatformat:2 }}
                     {{ account.currency }}
@@ -42,7 +47,7 @@
             </div>
 
             <div class="col-md-4">
-                <div class="text-muted">Assigned prepayment</div>
+                <div class="text-muted">{% translate "Assigned prepayment" %}</div>
                 <div class="fs-5 text-primary">
                     {{ account.assigned_prepayment|floatformat:2 }}
                     {{ account.currency }}
@@ -50,7 +55,7 @@
             </div>
 
             <div class="col-md-4">
-                <div class="text-muted">Shipped debt</div>
+                <div class="text-muted">{% translate "Shipped debt" %}</div>
                 <div class="fs-5 {% if account.debt_balance > 0 %}text-danger{% else %}text-muted{% endif %}">
                     {{ account.debt_balance|floatformat:2 }}
                     {{ account.currency }}
@@ -64,7 +69,7 @@
 
 <div class="card mt-4">
     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <span>Transactions</span>
+        <span>{% translate "Transactions" %}</span>
 
         <button
             class="btn btn-outline-secondary btn-sm{% if not account_query.transactions_page %} collapsed{% endif %}"
@@ -74,59 +79,73 @@
             aria-expanded="{% if account_query.transactions_page %}true{% else %}false{% endif %}"
             aria-controls="transaction-history"
         >
-            Transaction history
+            {% translate "Transaction history" %}
         </button>
     </div>
 
     <div class="collapse{% if account_query.transactions_page %} show{% endif %}" id="transaction-history">
         <div class="card-body">
             {% for transaction in transactions %}
-                <div class="border-bottom py-2">
-                    <strong>{{ transaction.get_operation_type_display }}</strong>
-                    <span class="text-muted">{{ transaction.created_at }}</span>
+                <div class="border rounded p-3{% if not forloop.last %} mb-3{% endif %}">
+                    <div class="row g-3 align-items-start summary-row summary-row-lg">
+                        <div class="col-12 col-lg-4">
+                            <h5 class="mb-1">{{ transaction.get_operation_type_display }}</h5>
+                            <time class="text-muted small" datetime="{{ transaction.created_at|date:'c' }}">
+                                {{ transaction.created_at }}
+                            </time>
+                        </div>
 
-                    <div class="small">
-                        Key: {{ transaction.operation_key }}
+                        <div class="col-6 col-lg-3">
+                            <div class="text-muted small mb-1">{% translate "Available change" %}:</div>
+                            <div class="fw-semibold {% if transaction.available_delta > 0 %}text-success{% elif transaction.available_delta < 0 %}text-danger{% else %}text-muted{% endif %}">
+                                {{ transaction.available_delta }} {{ transaction.currency_snapshot }}
+                            </div>
+
+                            <div class="text-muted small mt-2 mb-1">{% translate "Available after" %}:</div>
+                            <div>{{ transaction.available_balance_after }} {{ transaction.currency_snapshot }}</div>
+                        </div>
+
+                        <div class="col-6 col-lg-3">
+                            <div class="text-muted small mb-1">{% translate "Debt change" %}:</div>
+                            <div class="fw-semibold {% if transaction.debt_delta > 0 %}text-danger{% elif transaction.debt_delta < 0 %}text-success{% else %}text-muted{% endif %}">
+                                {{ transaction.debt_delta }} {{ transaction.currency_snapshot }}
+                            </div>
+
+                            <div class="text-muted small mt-2 mb-1">{% translate "Debt after" %}:</div>
+                            <div>{{ transaction.debt_balance_after }} {{ transaction.currency_snapshot }}</div>
+                        </div>
+
+                        <div class="col-12 col-lg-2">
+                            <div class="text-muted small mb-1">{% translate "Performed by" %}:</div>
+                            <div>
+                                {% if transaction.created_by_id %}
+                                    {{ transaction.created_by.username }}
+                                {% elif transaction.actor_type == "system" %}
+                                    {% translate "System" %}
+                                {% else %}
+                                    {% translate "Unknown" %}
+                                {% endif %}
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="row g-2 mt-2">
-                        <div class="col-md-6">
-                            Available change: {{ transaction.available_delta }} {{ transaction.currency_snapshot }}
-                        </div>
-                        <div class="col-md-6">
-                            Debt change: {{ transaction.debt_delta }} {{ transaction.currency_snapshot }}
-                        </div>
-                        <div class="col-md-6">
-                            Available after: {{ transaction.available_balance_after }} {{ transaction.currency_snapshot }}
-                        </div>
-                        <div class="col-md-6">
-                            Debt after: {{ transaction.debt_balance_after }} {{ transaction.currency_snapshot }}
-                        </div>
-                    </div>
-
-                    <div class="small mt-2">
-                        Performed by:
-                        {% if transaction.created_by_id %}
-                            {{ transaction.created_by.username }}
-                        {% elif transaction.actor_type == "system" %}
-                            System
-                        {% else %}
-                            Unknown
-                        {% endif %}
+                    <div class="text-muted small text-break mt-3">
+                        {% translate "Key" %}: {{ transaction.operation_key }}
                     </div>
 
                     {% if transaction.comment %}
-                        <div class="small mt-2">
-                            Comment: {{ transaction.comment }}
+                        <div class="mt-2 text-break">
+                            <div class="text-muted small mb-1">{% translate "Comment" %}:</div>
+                            <p class="mb-0">{{ transaction.comment|linebreaksbr }}</p>
                         </div>
                     {% endif %}
                 </div>
             {% empty %}
-                <div class="text-muted">No transactions yet.</div>
+                <div class="text-muted">{% translate "No transactions yet." %}</div>
             {% endfor %}
 
             {% if transactions.has_other_pages %}
-                <nav aria-label="Transaction history pages" class="mt-3">
+                <nav aria-label="{% translate 'Transaction history pages' %}" class="mt-3">
                     <ul class="pagination justify-content-center">
                         {% if transactions.has_previous %}
                             <li class="page-item">
@@ -134,14 +153,14 @@
                                     class="page-link"
                                     href="{{ account_detail_url }}{% querystring account_query transactions_page=transactions.previous_page_number %}"
                                 >
-                                    Previous
+                                    {% translate "Previous" %}
                                 </a>
                             </li>
                         {% endif %}
 
                         <li class="page-item disabled">
                             <span class="page-link">
-                                Page {{ transactions.number }} of {{ transactions.paginator.num_pages }}
+                                {% blocktranslate with number=transactions.number total=transactions.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}
                             </span>
                         </li>
 
@@ -151,7 +170,7 @@
                                     class="page-link"
                                     href="{{ account_detail_url }}{% querystring account_query transactions_page=transactions.next_page_number %}"
                                 >
-                                    Next
+                                    {% translate "Next" %}
                                 </a>
                             </li>
                         {% endif %}
@@ -163,7 +182,7 @@
 </div>
 
 <div class="card mt-4">
-    <div class="card-header">Account status history</div>
+    <div class="card-header">{% translate "Account status history" %}</div>
     <div class="card-body">
         {% for entry in status_history %}
             <div class="border-bottom py-2">
@@ -172,24 +191,24 @@
                     → {{ entry.get_new_status_display }}
                 </strong>
                 <span class="text-muted">{{ entry.created_at }}</span>
-                <div>Reason: {{ entry.reason }}</div>
+                <div>{% translate "Reason" %}: {{ entry.reason }}</div>
                 <div>
-                    Changed by:
+                    {% translate "Changed by" %}:
                     {% if entry.changed_by %}
                         {{ entry.changed_by.email }}
                     {% else %}
-                        System
+                        {% translate "System" %}
                     {% endif %}
                 </div>
             </div>
         {% empty %}
-            <div class="text-muted">No status changes yet.</div>
+            <div class="text-muted">{% translate "No status changes yet." %}</div>
         {% endfor %}
     </div>
 </div>
 
 {% if status_history.has_other_pages %}
-    <nav aria-label="Account status history pages" class="mt-3">
+    <nav aria-label="{% translate 'Account status history pages' %}" class="mt-3">
         <ul class="pagination justify-content-center">
             {% if status_history.has_previous %}
                 <li class="page-item">
@@ -197,14 +216,14 @@
                         class="page-link"
                         href="{{ account_detail_url }}{% querystring account_query status_page=status_history.previous_page_number %}"
                     >
-                        Previous
+                        {% translate "Previous" %}
                     </a>
                 </li>
             {% endif %}
 
             <li class="page-item disabled">
                 <span class="page-link">
-                    Page {{ status_history.number }} of {{ status_history.paginator.num_pages }}
+                    {% blocktranslate with number=status_history.number total=status_history.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktranslate %}
                 </span>
             </li>
 
@@ -214,7 +233,7 @@
                         class="page-link"
                         href="{{ account_detail_url }}{% querystring account_query status_page=status_history.next_page_number %}"
                     >
-                        Next
+                        {% translate "Next" %}
                     </a>
                 </li>
             {% endif %}

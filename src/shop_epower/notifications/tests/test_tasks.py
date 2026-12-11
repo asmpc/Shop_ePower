@@ -1,6 +1,6 @@
 from unittest.mock import patch
 
-from django.test import TestCase
+from django.test import SimpleTestCase
 
 from shop_epower.notifications.tasks import (
     notify_managers_about_new_order,
@@ -8,7 +8,7 @@ from shop_epower.notifications.tasks import (
 )
 
 
-class TestsNotificationTasks(TestCase):
+class TestsNotificationTasks(SimpleTestCase):
 
     # Проверяем, что задача получает заказ по id
     # и запускает сервис отправки письма клиенту.
@@ -32,6 +32,7 @@ class TestsNotificationTasks(TestCase):
 
         send_customer_order_created_email(
             order_id=1,
+            language="en",
         )
 
         mocked_order_get.assert_called_once_with(
@@ -40,6 +41,7 @@ class TestsNotificationTasks(TestCase):
 
         mocked_send_email.assert_called_once_with(
             order,
+            language="en",
         )
 
     # Проверяем, что задача получает заказ по id

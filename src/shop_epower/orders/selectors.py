@@ -10,6 +10,7 @@ from django.db.models import (
     Sum,
 )
 from django.db.models.functions import Coalesce
+from django.utils.translation import gettext
 
 from shop_epower.finance.models import AccountTransactionType
 from shop_epower.orders.models import (
@@ -175,7 +176,7 @@ def get_order_item_addition_unit_price(*, order, product):
 
     if order.currency_snapshot != CurrencyService.get_base_currency():
         raise ValidationError(
-            "Order currency must match the current base currency."
+            gettext("Order currency must match the current base currency.")
         )
 
     try:
@@ -185,7 +186,7 @@ def get_order_item_addition_unit_price(*, order, product):
 
     if base_price is None:
         raise ValidationError(
-            "No current supplier price is available for this product."
+            gettext("No current supplier price is available for this product.")
         )
 
     priced_product = copy(product)
@@ -195,7 +196,7 @@ def get_order_item_addition_unit_price(*, order, product):
 
     if not unit_price.is_finite() or unit_price <= 0:
         raise ValidationError(
-            "A positive current product price is required."
+            gettext("A positive current product price is required.")
         )
 
     return unit_price

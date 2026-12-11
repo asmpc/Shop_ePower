@@ -1,7 +1,7 @@
 from decimal import Decimal
 from urllib.parse import urlencode
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.html import escape
 
@@ -22,6 +22,7 @@ from shop_epower.payments.services import record_manual_account_payment
 from shop_epower.payments.tests.helpers import create_test_payment
 
 
+@override_settings(LANGUAGE_CODE="en")
 class TestsManagerReceiptCorrectionViews(TestCase):
     def setUp(self):
         self.user = create_test_user()

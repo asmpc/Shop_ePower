@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from shop_epower.accounts.models import LegalProfile
 from shop_epower.accounts.tests.helpers import create_test_user
@@ -44,6 +44,7 @@ class TestsOrderModel(TestCase):
 
     # Проверяем, что заказ юрлица сохраняет snapshot реквизитов.
     # Реквизиты копируются прямо в Order, а не связываются с LegalProfile.
+    @override_settings(LANGUAGE_CODE="en")
     def test_legal_entity_order_stores_legal_profile_snapshot(self):
 
         user = create_test_user(

@@ -1,0 +1,18 @@
+<style>
+    .summary-row > * {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    @media (min-width: 768px) {
+        .summary-row:not(.summary-row-lg) > * + * {
+            border-left: 1px solid var(--bs-border-color);
+        }
+    }
+
+    @media (min-width: 992px) {
+        .summary-row-lg > * + * {
+            border-left: 1px solid var(--bs-border-color);
+        }
+    }
+</style>

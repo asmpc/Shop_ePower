@@ -35,3 +35,5 @@ compose*.yaml
 # OS
 .DS_Store
 Thumbs.db
+
+*.mo

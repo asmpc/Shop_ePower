@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.utils.translation import gettext_lazy
 
 from shop_epower.catalog.models import Brand
 
@@ -38,7 +39,7 @@ class BrandAdmin(admin.ModelAdmin):
     )
 
     fieldsets = (
-        ('Main info', {
+        (gettext_lazy('Main info'), {
             'fields': (
                 'name',
                 'slug',
@@ -47,7 +48,7 @@ class BrandAdmin(admin.ModelAdmin):
                 'is_active',
             )
         }),
-        ('System info', {
+        (gettext_lazy('System info'), {
             'fields': (
                 'id',
                 'created_at',

@@ -1,6 +1,9 @@
 from io import BytesIO
 
 from django.http import HttpResponse
+from django.utils.formats import date_format, number_format
+from django.utils.timezone import localtime
+from django.utils.translation import gettext, pgettext
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
@@ -40,33 +43,33 @@ def _build_header(
             styles["CompanyTitle"],
         ),
         Paragraph(
-            "Business document",
+            gettext("Business document"),
             styles["Normal"],
         ),
     ]
 
     header_right = [
         Paragraph(
-            "INVOICE",
+            gettext("INVOICE"),
             styles["InvoiceTitle"],
         ),
         Paragraph(
             (
-                f"<b>Number:</b> "
+                f"<b>{gettext('Number:')}</b> "
                 f"{safe_text(invoice.invoice_number)}"
             ),
             styles["InvoiceMeta"],
         ),
         Paragraph(
             (
-                f"<b>Date:</b> "
-                f"{invoice.created_at:%d.%m.%Y}"
+                f"<b>{gettext('Date:')}</b> "
+                f"{date_format(localtime(invoice.created_at), 'SHORT_DATE_FORMAT')}"
             ),
             styles["InvoiceMeta"],
         ),
         Paragraph(
             (
-                f"<b>Status:</b> "
+                f"<b>{gettext('Status:')}</b> "
                 f"{safe_text(invoice.get_status_display())}"
             ),
             styles["InvoiceMeta"],
@@ -142,62 +145,62 @@ def _build_parties(
 
     seller_values = [
         (
-            "Company",
+            gettext("Company"),
             invoice.seller_company_name,
         ),
         (
-            "Tax ID",
+            gettext("Tax ID"),
             invoice.seller_tax_id,
         ),
         (
-            "Legal address",
+            gettext("Legal address"),
             invoice.seller_legal_address,
         ),
         (
-            "Actual address",
+            gettext("Actual address"),
             invoice.seller_actual_address,
         ),
         (
-            "Bank",
+            gettext("Bank"),
             invoice.seller_bank_name,
         ),
         (
-            "Bank account",
+            gettext("Bank account"),
             invoice.seller_bank_account,
         ),
         (
-            "Bank code",
+            gettext("Bank code"),
             invoice.seller_bank_code,
         ),
         (
-            "Correspondent account",
+            gettext("Correspondent account"),
             invoice.seller_correspondent_account,
         ),
         (
-            "Phone",
+            gettext("Phone"),
             invoice.seller_phone,
         ),
         (
-            "Email",
+            gettext("Email"),
             invoice.seller_email,
         ),
     ]
 
     buyer_values = [
         (
-            "Name",
+            pgettext("buyer", "Name"),
             invoice.buyer_name,
         ),
         (
-            "Email",
+            gettext("Email"),
             invoice.buyer_email,
         ),
         (
-            "Phone",
+            gettext("Phone"),
             invoice.buyer_phone,
         ),
         (
-            "Address",
+            gettext("Address"),
             invoice.buyer_address,
         ),
     ]
@@ -206,23 +209,23 @@ def _build_parties(
         buyer_values.extend(
             [
                 (
-                    "Company",
+                    gettext("Company"),
                     invoice.buyer_company_name,
                 ),
                 (
-                    "Tax ID",
+                    gettext("Tax ID"),
                     invoice.buyer_tax_id,
                 ),
                 (
-                    "Legal address",
+                    gettext("Legal address"),
                     invoice.buyer_legal_address,
                 ),
                 (
-                    "Bank",
+                    gettext("Bank"),
                     invoice.buyer_bank_name,
                 ),
                 (
-                    "Bank account",
+                    gettext("Bank account"),
                     invoice.buyer_bank_account,
                 ),
             ]
@@ -232,12 +235,12 @@ def _build_parties(
         [
             [
                 build_party_lines(
-                    title="Seller",
+                    title=gettext("Seller"),
                     values=seller_values,
                     styles=styles,
                 ),
                 build_party_lines(
-                    title="Buyer",
+                    title=gettext("Buyer"),
                     values=buyer_values,
                     styles=styles,
                 ),
@@ -314,7 +317,7 @@ def _build_parties(
             16,
         ),
         Paragraph(
-            "Order items",
+            gettext("Order items"),
             styles["SectionTitle"],
         ),
     ]
@@ -335,19 +338,19 @@ def _build_items_table(
                 styles["TableHeader"],
             ),
             Paragraph(
-                "Product",
+                gettext("Product"),
                 styles["TableHeader"],
             ),
             Paragraph(
-                "Quantity",
+                gettext("Quantity"),
                 styles["TableHeader"],
             ),
             Paragraph(
-                "Unit price",
+                gettext("Unit price"),
                 styles["TableHeader"],
             ),
             Paragraph(
-                "Total",
+                gettext("Total"),
                 styles["TableHeader"],
             ),
         ]
@@ -375,14 +378,14 @@ def _build_items_table(
                 ),
                 Paragraph(
                     (
-                        f"{item.unit_price} "
+                        f"{number_format(item.unit_price, decimal_pos=2)} "
                         f"{safe_text(item.currency_snapshot)}"
                     ),
                     styles["TableNumber"],
                 ),
                 Paragraph(
                     (
-                        f"{item.total_price} "
+                        f"{number_format(item.total_price, decimal_pos=2)} "
                         f"{safe_text(item.currency_snapshot)}"
                     ),
                     styles["TableNumber"],
@@ -394,8 +397,8 @@ def _build_items_table(
         table_data,
         colWidths=[
             10 * mm,
-            75 * mm,
-            25 * mm,
+            70 * mm,
+            30 * mm,
             35 * mm,
             35 * mm,
         ],
@@ -487,12 +490,12 @@ def _build_total_section(
         [
             [
                 Paragraph(
-                    "TOTAL",
+                    gettext("TOTAL"),
                     styles["Total"],
                 ),
                 Paragraph(
                     (
-                        f"{invoice.amount} "
+                        f"{number_format(invoice.amount, decimal_pos=2)} "
                         f"{safe_text(invoice.currency_snapshot)}"
                     ),
                     styles["Total"],
@@ -566,12 +569,12 @@ def _build_cancellation_section(
 
     cancellation_details = [
         Paragraph(
-            "Cancellation information",
+            gettext("Cancellation information"),
             styles["SectionTitle"],
         ),
         Paragraph(
             (
-                f"<b>Comment:</b> "
+                f"<b>{gettext('Comment:')}</b> "
                 f"{safe_text(invoice.cancel_comment)}"
             ),
             styles["Normal"],
@@ -582,8 +585,8 @@ def _build_cancellation_section(
         cancellation_details.append(
             Paragraph(
                 (
-                    f"<b>Cancelled at:</b> "
-                    f"{invoice.cancelled_at:%d.%m.%Y %H:%M}"
+                    f"<b>{gettext('Cancelled at:')}</b> "
+                    f"{date_format(localtime(invoice.cancelled_at), 'SHORT_DATETIME_FORMAT')}"
                 ),
                 styles["Normal"],
             )
@@ -593,7 +596,7 @@ def _build_cancellation_section(
         cancellation_details.append(
             Paragraph(
                 (
-                    f"<b>Cancelled by:</b> "
+                    f"<b>{gettext('Cancelled by:')}</b> "
                     f"{safe_text(invoice.cancelled_by)}"
                 ),
                 styles["Normal"],
@@ -675,7 +678,7 @@ def _build_cancelled_banner(
         [
             [
                 Paragraph(
-                    "INVOICE CANCELLED",
+                    gettext("INVOICE CANCELLED"),
                     styles["CancelledTitle"],
                 )
             ]
@@ -737,7 +740,7 @@ def generate_invoice_pdf(
         pagesize=A4,
         title=invoice.invoice_number,
         author="Shop ePower",
-        subject="Invoice",
+        subject=gettext("Invoice"),
         rightMargin=15 * mm,
         leftMargin=15 * mm,
         topMargin=15 * mm,
@@ -798,7 +801,7 @@ def generate_invoice_pdf(
                 18,
             ),
             Paragraph(
-                "Thank you for your business.",
+                gettext("Thank you for your business."),
                 styles["ThankYou"],
             ),
         ]

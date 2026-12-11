@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from shop_epower.accounts.tests.helpers import (
     create_test_legal_profile,
@@ -29,12 +29,14 @@ from shop_epower.suppliers.tests.helpers import (
 User = get_user_model()
 
 
+@override_settings(LANGUAGE_CODE="en")
 class TestsOrderServices(TestCase):
 
     # Проверяем checkout для физлица:
     # заказ получает личный финансовый счёт владельца,
     # сохраняет выбранный способ оплаты и данные корзины,
     # а после оформления корзина становится неактивной.
+    @override_settings(LANGUAGE_CODE="en")
     def test_create_order_from_cart_for_client(self):
         user = create_test_user(
             email="checkout@example.com",
@@ -107,6 +109,7 @@ class TestsOrderServices(TestCase):
         # при наличии личного счёта оформление доходит до проверки запасов,
         # а нехватка товара не создаёт заказ, не меняет корзину
         # и не списывает остаток со склада.
+    @override_settings(LANGUAGE_CODE="en")
     def test_checkout_raises_error_when_not_enough_stock(self):
         user = create_test_user(
             email="nostock@example.com",
@@ -214,6 +217,7 @@ class TestsOrderServices(TestCase):
 
     # Проверяем, что пользователь с неполным профилем
     # не может создать заказ через service layer.
+    @override_settings(LANGUAGE_CODE="en")
     def test_create_order_from_cart_requires_complete_profile(self):
 
         user = create_test_user(
@@ -276,6 +280,7 @@ class TestsOrderServices(TestCase):
 
     # Проверяем, что после успешного создания заказа
     # Celery-задачи уведомлений запускаются после commit.
+    @override_settings(LANGUAGE_CODE="en")
     @patch(
         "shop_epower.orders.services."
         "notify_managers_about_new_order.delay"
@@ -333,6 +338,7 @@ class TestsOrderServices(TestCase):
 
         mocked_customer_email_delay.assert_called_once_with(
             order.id,
+            language="en",
         )
 
         mocked_manager_notification_delay.assert_called_once_with(
@@ -406,6 +412,7 @@ class TestsOrderServices(TestCase):
 
     # Проверяем оформление заказа без личного финансового счёта:
     # сервис сообщает об ошибке, не создавая заказ и не меняя
+    @override_settings(LANGUAGE_CODE="en")
     # корзину или остаток товара.
     def test_checkout_requires_existing_personal_account(self):
         user = create_test_user(

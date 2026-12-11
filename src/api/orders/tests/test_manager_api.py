@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 from shop_epower.accounts.tests.helpers import (
@@ -58,6 +58,7 @@ class TestsManagerOrdersAPI(TestCase):
 
     # Проверяем manager orders list API:
     # менеджер может получить список всех заказов.
+    @override_settings(LANGUAGE_CODE="en")
     def test_manager_can_get_orders_list(self):
         self.client.force_authenticate(user=self.manager)
 

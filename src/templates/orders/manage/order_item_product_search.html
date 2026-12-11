@@ -1,3 +1,4 @@
+{% load i18n %}
 <input
     type="hidden"
     name="products_page"
@@ -10,7 +11,7 @@
         for="id_order_{{ order.pk }}_item_search"
         class="form-label"
     >
-        Find a product
+        {% translate "Find a product" %}
     </label>
 
     <input
@@ -18,7 +19,7 @@
         name="item_search"
         id="id_order_{{ order.pk }}_item_search"
         value="{{ item_search }}"
-        placeholder="Name, manufacturer article, or brand"
+        placeholder="{% translate 'Name, manufacturer article, or brand' %}"
         class="form-control mb-2"
         form="order-item-addition-form-{{ order.pk }}"
     >
@@ -31,7 +32,7 @@
         form="order-item-addition-form-{{ order.pk }}"
         formnovalidate
     >
-        Search
+        {% translate "Search" %}
     </button>
 </div>
 
@@ -57,12 +58,12 @@
                     form="order-item-addition-form-{{ order.pk }}"
                     formnovalidate
                 >
-                    Select
+                    {% translate "Select" %}
                 </button>
             </li>
         {% empty %}
             <li class="list-group-item text-muted">
-                No active products found.
+                {% translate "No active products found." %}
             </li>
         {% endfor %}
     </ul>
@@ -70,7 +71,7 @@
     {% if addition_products.has_other_pages %}
         <nav
             class="d-flex align-items-center flex-wrap gap-2 mb-3"
-            aria-label="Product search pages"
+            aria-label="{% translate 'Product search pages' %}"
         >
             {% if addition_products.has_previous %}
                 <button
@@ -81,13 +82,12 @@
                     form="order-item-addition-form-{{ order.pk }}"
                     formnovalidate
                 >
-                    Previous
+                    {% translate "Previous" %}
                 </button>
             {% endif %}
 
             <span class="text-muted small">
-                Page {{ addition_products.number }}
-                of {{ addition_products.paginator.num_pages }}
+                {% blocktranslate with page_number=addition_products.number total_pages=addition_products.paginator.num_pages %}Page {{ page_number }} of {{ total_pages }}{% endblocktranslate %}
             </span>
 
             {% if addition_products.has_next %}
@@ -99,7 +99,7 @@
                     form="order-item-addition-form-{{ order.pk }}"
                     formnovalidate
                 >
-                    Next
+                    {% translate "Next" %}
                 </button>
             {% endif %}
         </nav>

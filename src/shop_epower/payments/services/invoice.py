@@ -1,6 +1,7 @@
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext
 
 from shop_epower.orders.models import Order
 from shop_epower.payments.models import (
@@ -39,7 +40,7 @@ def create_invoice_for_order(
 ):
     if order.payment_method != PaymentMethod.INVOICE:
         raise ValidationError(
-            "Invoice can be created only for invoice payment method."
+            gettext("Invoice can be created only for invoice payment method.")
         )
 
     validate_order_ready_for_invoice(
@@ -78,7 +79,7 @@ def _create_invoice_snapshot(
 
     if payment is None and order.payment_method != PaymentMethod.INVOICE:
         raise ValidationError(
-            "Invoice can be created only for invoice payment method."
+            gettext("Invoice can be created only for invoice payment method.")
         )
 
     validate_order_ready_for_invoice(
@@ -90,14 +91,14 @@ def _create_invoice_snapshot(
         status=InvoiceStatus.ISSUED,
     ).exists():
         raise ValidationError(
-            "An issued invoice already exists for this order."
+            gettext("An issued invoice already exists for this order.")
         )
 
     company_settings = get_company_settings()
 
     if company_settings is None:
         raise ValidationError(
-            "Company settings are required to create invoice."
+            gettext("Company settings are required to create invoice.")
         )
 
     # Общая блокировка удерживается до сохранения Invoice и его строк.
@@ -108,33 +109,33 @@ def _create_invoice_snapshot(
 
     if not order.customer_name:
         raise ValidationError(
-            "Customer name is required to create invoice."
+            gettext("Customer name is required to create invoice.")
         )
 
     if not order.customer_email:
         raise ValidationError(
-            "Customer email is required to create invoice."
+            gettext("Customer email is required to create invoice.")
         )
 
     if not order.customer_phone:
         raise ValidationError(
-            "Customer phone is required to create invoice."
+            gettext("Customer phone is required to create invoice.")
         )
 
     if order.is_legal_entity:
         if not order.company_name:
             raise ValidationError(
-                "Company name is required to create invoice."
+                gettext("Company name is required to create invoice.")
             )
 
         if not order.tax_id:
             raise ValidationError(
-                "Tax ID is required to create invoice."
+                gettext("Tax ID is required to create invoice.")
             )
 
         if not order.legal_address:
             raise ValidationError(
-                "Legal address is required to create invoice."
+                gettext("Legal address is required to create invoice.")
             )
 
     invoice = Invoice.objects.create(
@@ -202,12 +203,12 @@ def cancel_invoice(
 ):
     if invoice.status == InvoiceStatus.CANCELLED:
         raise ValidationError(
-            "Invoice is already cancelled."
+            gettext("Invoice is already cancelled.")
         )
 
     if not comment.strip():
         raise ValidationError(
-            "Cancellation comment is required."
+            gettext("Cancellation comment is required.")
         )
     invoice.status = InvoiceStatus.CANCELLED
     invoice.cancel_comment = comment

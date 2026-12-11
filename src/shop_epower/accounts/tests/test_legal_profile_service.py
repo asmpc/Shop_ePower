@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from django.core.exceptions import ValidationError
 from django.test import TestCase
+from django.utils.translation import override
 
 from shop_epower.accounts.models import LegalProfile
 from shop_epower.accounts.services import save_legal_profile
@@ -73,6 +74,7 @@ class TestsLegalProfileService(TestCase):
         self.assertFalse(CustomerAccount.objects.filter(user=user).exists())
 
     # После финансовой операции нельзя заменить УНП/ИНН юрпрофиля.
+    @override("en")
     def test_tax_id_cannot_change_after_financial_activity(self):
         user = create_test_user()
         profile = create_test_legal_profile(user=user)

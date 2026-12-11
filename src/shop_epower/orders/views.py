@@ -6,6 +6,7 @@ from django.core.paginator import Paginator
 from django.db.models import Exists, OuterRef
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from shop_epower.accounts.navigation import get_profile_edit_url
@@ -48,7 +49,7 @@ def checkout_view(request):
     if not is_profile_complete(request.user):
         messages.error(
             request,
-            "Complete your profile before placing an order.",
+            _("Complete your profile before placing an order."),
         )
 
         return redirect(
@@ -63,7 +64,7 @@ def checkout_view(request):
             is_active=True,
         )
     except Cart.DoesNotExist:
-        messages.error(request, "Cart not found")
+        messages.error(request, _("Cart not found"))
         return redirect("cart-detail")
 
     delivery_method = request.POST.get(
@@ -80,8 +81,10 @@ def checkout_view(request):
     if payment_method == PaymentMethod.ONLINE:
         messages.error(
             request,
-            "Online payment integration is currently under approval. "
-            "At the moment you can pay by invoice or on receipt.",
+            _(
+                "Online payment integration is currently under approval. "
+                "At the moment you can pay by invoice or on receipt."
+            ),
         )
 
         return redirect("cart-detail")
@@ -123,8 +126,12 @@ def checkout_view(request):
             order_comment=order_comment,
         )
 
+
     except ValidationError as error:
-        messages.error(request, error.message)
+
+        for message in error.messages:
+            messages.error(request, message)
+
         return redirect("cart-detail")
 
     except Exception as e:
@@ -235,5 +242,5 @@ def order_cancel_view(request, order_id):
         messages.error(request, str(e))
         return redirect(detail_url)
 
-    messages.success(request, "Order cancelled successfully.")
+    messages.success(request, _("Order cancelled successfully."))
     return redirect(detail_url)
