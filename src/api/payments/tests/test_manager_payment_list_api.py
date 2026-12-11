@@ -17,83 +17,65 @@ from shop_epower.payments.tests.helpers import (
 
 class TestsManagerPaymentListAPI(TestCase):
 
-    def setUp(self):
-        self.client = APIClient()
-
-        self.manager = create_test_user(
+    @classmethod
+    def setUpTestData(cls):
+        cls.manager = create_test_user(
             email="manager@test.com",
             username="manager",
             role=Role.MANAGER,
         )
 
-        self.admin = create_test_user(
+        cls.admin = create_test_user(
             email="admin@test.com",
             username="admin",
             role=Role.ADMIN,
         )
 
-        self.customer = create_test_user(
+        cls.customer = create_test_user(
             email="customer@test.com",
             username="customer",
             role=Role.CLIENT,
         )
 
-        self.order = create_test_order(
-            user=self.customer,
+        cls.order = create_test_order(
+            user=cls.customer,
         )
 
-        self.payment = create_test_payment(
-            order=self.order,
+        cls.payment = create_test_payment(
+            order=cls.order,
         )
 
-        self.path = reverse(
+        cls.path = reverse(
             "api-payments:manager-payment-list",
         )
 
-    # Менеджер может получить список платежей
-    def test_manager_can_get_payment_list(self):
-        self.client.force_authenticate(
-            user=self.manager,
-        )
+    def setUp(self):
+        self.client = APIClient()
 
-        response = self.client.get(
-            path=self.path,
-        )
+    # Менеджер и администратор могут получить список платежей.
+    def test_staff_can_get_payment_list(self):
+        for role, user in (("manager", self.manager), ("admin", self.admin)):
+            with self.subTest(role=role):
+                self.client.force_authenticate(user=user)
 
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK,
-        )
+                response = self.client.get(
+                    path=self.path,
+                )
 
-        self.assertEqual(
-            len(response.data),
-            1,
-        )
+                self.assertEqual(
+                    response.status_code,
+                    status.HTTP_200_OK,
+                )
 
-        self.assertEqual(
-            response.data[0]["id"],
-            self.payment.id,
-        )
+                self.assertEqual(
+                    len(response.data),
+                    1,
+                )
 
-    # Администратор может получить список платежей
-    def test_admin_can_get_payment_list(self):
-        self.client.force_authenticate(
-            user=self.admin,
-        )
-
-        response = self.client.get(
-            path=self.path,
-        )
-
-        self.assertEqual(
-            response.status_code,
-            status.HTTP_200_OK,
-        )
-
-        self.assertEqual(
-            len(response.data),
-            1,
-        )
+                self.assertEqual(
+                    response.data[0]["id"],
+                    self.payment.id,
+                )
 
     # Клиент не может получить список платежей для управления
     def test_client_cannot_get_payment_list(self):

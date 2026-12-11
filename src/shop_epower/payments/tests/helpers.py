@@ -10,6 +10,29 @@ from shop_epower.payments.models import (
     PaymentMethod,
     PaymentStatus,
 )
+from shop_epower.payments.services import record_manual_account_payment
+
+
+def create_test_account_receipts(
+    *,
+    account,
+    created_by,
+    count,
+    operation_key_prefix,
+    amount=Decimal("1.00"),
+    method=PaymentMethod.ON_RECEIPT,
+):
+    """Готовит историю поступлений через сервис для проверок списка и страниц."""
+    return [
+        record_manual_account_payment(
+            account=account,
+            amount=amount,
+            method=method,
+            operation_key=f"{operation_key_prefix}:{index}",
+            created_by=created_by,
+        )
+        for index in range(count)
+    ]
 
 
 def create_test_payment(

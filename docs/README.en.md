@@ -18,7 +18,7 @@ A Django platform being developed for wholesale and retail workflows:
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
 ![Celery](https://img.shields.io/badge/Celery-5.6-37814A?logo=celery&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/Automated_Tests-1239-success)
+![Tests](https://img.shields.io/badge/Automated_Tests-1235-success)
 [![Shop_ePower CI](https://github.com/asmpc/Shop_ePower/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/asmpc/Shop_ePower/actions/workflows/ci.yml)
 
 
@@ -26,7 +26,7 @@ A Django platform being developed for wholesale and retail workflows:
 
 ---
 
-**1239 tests passed on 2026-12-10 in 1645.142 seconds.**
+**1235 tests passed on 2026-12-11 in 1093.464 seconds.**
 Project-wide Ruff, `makemigrations --check --dry-run` (No changes detected)
 and `git diff --check` passed; only LF/CRLF warnings remain.
 
@@ -1325,11 +1325,26 @@ with the schema at [`/api/schema/`](http://127.0.0.1:8000/api/schema/).
 
 Shop_ePower is developed with a strong automated-testing focus.
 
-**1239 tests passed on 2026-12-10 in 1645.142 seconds.**
+**1235 tests passed on 2026-12-11 in 1093.464 seconds.**
 Project-wide Ruff, `makemigrations --check --dry-run` (No changes detected)
 and `git diff --check` passed; only LF/CRLF warnings remain.
 
 The full suite covers RU/ENG behavior and PHASE 23 financial workflows.
+
+Test refactor on 2026-12-11: small helpers prepare shared order items and
+receipt histories; local methods group repeated unchanged-state assertions.
+Stable database fixtures use `setUpTestData()` in 35 classes instead of 7;
+authentication, request clients and mocks remain per test. HTML text checks
+share a normalization helper, and CSRF tokens are read from the intended
+form by its attributes. Fully mocked task wrappers use `SimpleTestCase`.
+After the UI updates there were 1242 test methods; there are now 1235:
+identical role checks and
+validation variants now use labelled `subTest` cases. LIFO, retries,
+rollback, concurrency and financial effects before/after shipment remain
+separate checks. The eight-test selector pilot passed in 0.409 seconds
+after the refactor versus 3.164 seconds before it; this measures that
+module rather than the whole project.
+
 The PHASE 23 checkpoint covered eight concurrency tests, the invoice
 issuance race fix and two order → financial account → order navigation tests.
 Obsolete tests were removed with the retired payment workflows.
@@ -1583,7 +1598,7 @@ roadmap and current phase plan identify the remaining integration tasks.
 - Order-based invoice issuance, staff cancellation and reissue with retained history
 - Payment-independent client invoice data/PDF access and paginated staff history
 - Removal of active failed-payment paths; historical data preserved
-- Full suite: 1239 tests in 1645.142 seconds on 2026-12-10; project-wide Ruff, migration consistency and whitespace checks passed
+- Full suite: 1235 tests in 1093.464 seconds on 2026-12-11; project-wide Ruff, migration consistency and whitespace checks passed
 - Legacy mock/Pending and manual status-change/reset actions removed; history preserved
 - Manual cash/bank payouts: LIFO sources, staff website form, API and combined receipt/payout journal
 - Atomic full shipment, independent item snapshots and prepayment application

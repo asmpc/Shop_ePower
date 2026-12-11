@@ -18,42 +18,39 @@ from shop_epower.payments.tests.helpers import create_test_payment
 
 class TestsPaymentSelectors(TestCase):
 
-    def setUp(self):
-        self.user = create_test_user(
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user(
             email="client@test.com",
             username="client",
             password="testpass123",
         )
-
-        self.order_cancelled = create_test_order(
-            user=self.user,
+        cls.order_cancelled = create_test_order(
+            user=cls.user,
             customer_name="Cancelled Client",
             customer_email="cancelled@test.com",
             customer_phone="",
             total_price=Decimal("100.00"),
             currency_snapshot=get_base_currency(),
         )
-
-        self.order_paid = create_test_order(
-            user=self.user,
+        cls.order_paid = create_test_order(
+            user=cls.user,
             customer_name="Paid Client",
             customer_email="paid@test.com",
             customer_phone="",
             total_price=Decimal("200.00"),
             currency_snapshot=get_base_currency(),
         )
-
-        self.cancelled_payment = create_test_payment(
-            order=self.order_cancelled,
+        cls.cancelled_payment = create_test_payment(
+            order=cls.order_cancelled,
             method=PaymentMethod.INVOICE,
             status=PaymentStatus.CANCELLED,
             provider=PaymentProvider.MANUAL,
             amount=Decimal("100.00"),
             currency_snapshot=get_base_currency(),
         )
-
-        self.paid_payment = create_test_payment(
-            order=self.order_paid,
+        cls.paid_payment = create_test_payment(
+            order=cls.order_paid,
             method=PaymentMethod.ONLINE,
             status=PaymentStatus.PAID,
             provider="mock",

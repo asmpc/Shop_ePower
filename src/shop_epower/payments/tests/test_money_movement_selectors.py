@@ -25,28 +25,29 @@ from shop_epower.payments.tests.helpers import create_test_payment
 
 
 class TestsStaffMoneyMovementSelectors(TestCase):
-    def setUp(self):
-        self.user = create_test_user()
-        self.manager = create_test_manager()
-        self.account = create_personal_customer_account(
-            user=self.user,
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user()
+        cls.manager = create_test_manager()
+        cls.account = create_personal_customer_account(
+            user=cls.user,
         )
 
-        self.receipt = record_manual_account_payment(
-            account=self.account,
+        cls.receipt = record_manual_account_payment(
+            account=cls.account,
             amount=Decimal("100.00"),
             method=PaymentMethod.ON_RECEIPT,
             operation_key="money-movement:receipt",
-            created_by=self.manager,
+            created_by=cls.manager,
             comment="Money received in the office.",
         )
 
-        self.payout = record_manual_account_payout(
-            account=self.account,
+        cls.payout = record_manual_account_payout(
+            account=cls.account,
             amount=Decimal("40.00"),
             method=PayoutMethod.CASH,
             operation_key="money-movement:payout",
-            created_by=self.manager,
+            created_by=cls.manager,
             comment="Money returned to the customer.",
         )
 

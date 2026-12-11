@@ -37,27 +37,28 @@ from shop_epower.payments.tests.helpers import (
 
 class TestsInvoiceViews(TestCase):
 
-    def setUp(self):
-        self.client_user = create_test_user(
+    @classmethod
+    def setUpTestData(cls):
+        cls.client_user = create_test_user(
             email="client@test.com",
             username="client",
             password="testpass123",
         )
 
-        self.manager = create_test_manager(
+        cls.manager = create_test_manager(
             email="manager@test.com",
             username="manager",
             password="testpass123",
         )
 
-        self.admin = create_test_admin(
+        cls.admin = create_test_admin(
             email="admin@test.com",
             username="admin",
             password="testpass123",
         )
 
-        self.order = create_test_order(
-            user=self.client_user,
+        cls.order = create_test_order(
+            user=cls.client_user,
             status=OrderStatus.PROCESSING,
             payment_method=PaymentMethod.INVOICE,
             customer_name="Test Client",
@@ -71,8 +72,8 @@ class TestsInvoiceViews(TestCase):
             currency_snapshot=get_base_currency(),
         )
 
-        self.payment = create_test_payment(
-            order=self.order,
+        cls.payment = create_test_payment(
+            order=cls.order,
             method=PaymentMethod.INVOICE,
             status=PaymentStatus.PAID,
             provider=PaymentProvider.MANUAL,
@@ -80,7 +81,7 @@ class TestsInvoiceViews(TestCase):
             currency_snapshot=get_base_currency(),
         )
 
-        self.company_settings = create_test_company_settings(
+        cls.company_settings = create_test_company_settings(
             company_name="Shop ePower LLC",
             short_company_name="Shop ePower",
             tax_id="123456789",
@@ -95,6 +96,17 @@ class TestsInvoiceViews(TestCase):
             phone="+375291112233",
             email="seller@test.com",
         )
+
+    def create_cancelled_invoice_history(self, *, count, invoice_number_prefix):
+        return [
+            create_test_invoice(
+                order=self.order,
+                payment=None,
+                invoice_number=f"{invoice_number_prefix}{number:06d}",
+                status=InvoiceStatus.CANCELLED,
+            )
+            for number in range(1, count + 1)
+        ]
 
     def get_manager_order_list_url(self):
         return reverse(
@@ -579,16 +591,10 @@ class TestsInvoiceViews(TestCase):
     # остальные истории самостоятельно не раскрываются.
     @override_settings(LANGUAGE_CODE="en")
     def test_manager_invoice_history_is_paginated(self):
-        invoices = []
-
-        for number in range(1, 22):
-            invoice = create_test_invoice(
-                order=self.order,
-                payment=None,
-                invoice_number=f"INV-2026-{number:06d}",
-                status=InvoiceStatus.CANCELLED,
-            )
-            invoices.append(invoice)
+        invoices = self.create_cancelled_invoice_history(
+            count=21,
+            invoice_number_prefix="INV-2026-",
+        )
 
         self.client.force_login(self.manager)
         detail_url = reverse(
@@ -689,13 +695,10 @@ class TestsInvoiceViews(TestCase):
     # Ссылки истории переключают страницы и сохраняют next:
     # возврат к списку заказов не теряет фильтр и номер страницы.
     def test_invoice_history_pagination_preserves_list_context(self):
-        for number in range(1, 22):
-            create_test_invoice(
-                order=self.order,
-                payment=None,
-                invoice_number=f"INV-2026-{number:06d}",
-                status=InvoiceStatus.CANCELLED,
-            )
+        self.create_cancelled_invoice_history(
+            count=21,
+            invoice_number_prefix="INV-2026-",
+        )
 
         self.client.force_login(self.manager)
         detail_url = reverse(

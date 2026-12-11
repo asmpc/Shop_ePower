@@ -6,7 +6,11 @@ from shop_epower.accounts.tests.helpers import (
     create_test_manager,
     create_test_user,
 )
-from shop_epower.catalog.models import Brand, Category, Product
+from shop_epower.catalog.tests.helpers import (
+    create_test_brand,
+    create_test_category,
+    create_test_product,
+)
 from shop_epower.suppliers.tests.helpers import (
     create_test_supplier,
     create_test_supplier_product,
@@ -21,28 +25,29 @@ class TestsProductDetailVisibility(TestCase):
     # - поставщик
     # - связь поставщика с продуктом (SupplierProduct)
     # Это нужно, чтобы проверить, кому доступны данные о поставщиках.
-    def setUp(self):
-        self.brand = Brand.objects.create(name="Test Brand")
-        self.category = Category.objects.create(name="Test Category")
+    @classmethod
+    def setUpTestData(cls):
+        cls.brand = create_test_brand(name="Test Brand")
+        cls.category = create_test_category(name="Test Category")
 
-        self.product = Product.objects.create(
+        cls.product = create_test_product(
             name="Test Product",
-            brand=self.brand,
-            category=self.category,
+            brand=cls.brand,
+            category=cls.category,
             manufacturer_article="VISIBILITY-001",
             base_price=100,
             is_active=True,
         )
 
-        self.supplier = create_test_supplier(
+        cls.supplier = create_test_supplier(
             name="External Supplier",
             is_own=False,
             is_active=True,
         )
 
-        self.supplier_product = create_test_supplier_product(
-            supplier=self.supplier,
-            product=self.product,
+        cls.supplier_product = create_test_supplier_product(
+            supplier=cls.supplier,
+            product=cls.product,
             supplier_article="SUP-001",
             supplier_price=50,
             currency="BYN",
@@ -50,6 +55,13 @@ class TestsProductDetailVisibility(TestCase):
             lead_time_days=5,
             is_active=True,
         )
+
+    def _assert_supplier_inventory_visible(self, response):
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["is_manager"])
+        self.assertIn("supplier_inventory_details", response.context)
+        self.assertIn("cost_summary", response.context)
+        self.assertIsNotNone(response.context["cost_summary"])
 
     # Проверяем, что обычный пользователь (CLIENT)
     # не получает чувствительные данные о поставщиках:
@@ -93,15 +105,11 @@ class TestsProductDetailVisibility(TestCase):
             reverse("catalog:product_detail", kwargs={"slug": self.product.slug})
         )
 
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.context["is_manager"])
-        self.assertIn("supplier_inventory_details", response.context)
+        self._assert_supplier_inventory_visible(response)
         self.assertEqual(
             list(response.context["supplier_inventory_details"]),
             [self.supplier_product],
         )
-        self.assertIn("cost_summary", response.context)
-        self.assertIsNotNone(response.context["cost_summary"])
 
     # Проверяем, что администратор (ADMIN)
     # имеет те же права доступа, что и менеджер:
@@ -121,8 +129,4 @@ class TestsProductDetailVisibility(TestCase):
             reverse("catalog:product_detail", kwargs={"slug": self.product.slug})
         )
 
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.context["is_manager"])
-        self.assertIn("supplier_inventory_details", response.context)
-        self.assertIn("cost_summary", response.context)
-        self.assertIsNotNone(response.context["cost_summary"])
+        self._assert_supplier_inventory_visible(response)

@@ -14,22 +14,23 @@ from shop_epower.catalog.tests.helpers import (
 
 class TestCartAPI(APITestCase):
 
-    def setUp(self):
-        self.brand = create_test_brand(
+    @classmethod
+    def setUpTestData(cls):
+        cls.brand = create_test_brand(
             name="Test brand",
             slug="test-brand",
         )
 
-        self.category = create_test_category(
+        cls.category = create_test_category(
             name="Test category",
             slug="test-category",
         )
 
-        self.product = create_test_product(
+        cls.product = create_test_product(
             name="Test product",
             slug="test-product",
-            brand=self.brand,
-            category=self.category,
+            brand=cls.brand,
+            category=cls.category,
             manufacturer_article="ART-001",
             base_price=Decimal("10.00"),
         )

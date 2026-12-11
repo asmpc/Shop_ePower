@@ -1,6 +1,6 @@
 from unittest.mock import patch
 
-from django.test import TestCase
+from django.test import SimpleTestCase
 
 from shop_epower.notifications.tasks import (
     notify_managers_about_new_order,
@@ -8,7 +8,7 @@ from shop_epower.notifications.tasks import (
 )
 
 
-class TestsNotificationTasks(TestCase):
+class TestsNotificationTasks(SimpleTestCase):
 
     # Проверяем, что задача получает заказ по id
     # и запускает сервис отправки письма клиенту.

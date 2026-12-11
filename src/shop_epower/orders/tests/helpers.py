@@ -3,6 +3,7 @@ from decimal import Decimal
 from shop_epower.core.currency import get_base_currency
 from shop_epower.orders.models import (
     Order,
+    OrderItem,
     OrderItemChange,
     OrderItemChangeType,
     OrderStatus,
@@ -40,6 +41,31 @@ def create_test_order(
         total_price=total_price,
         **defaults,
     )
+
+def create_test_order_item(
+    *,
+    order,
+    product,
+    unit_price=Decimal("100.00"),
+    quantity=1,
+    **kwargs,
+):
+    unit_price = Decimal(unit_price)
+    defaults = {
+        "product_name": product.name,
+        "total_price": unit_price * quantity,
+        "currency_snapshot": order.currency_snapshot,
+    }
+    defaults.update(kwargs)
+
+    return OrderItem.objects.create(
+        order=order,
+        product=product,
+        unit_price=unit_price,
+        quantity=quantity,
+        **defaults,
+    )
+
 
 def create_test_order_item_change(
     *,

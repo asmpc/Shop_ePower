@@ -23,7 +23,6 @@ from shop_epower.finance.services import (
 from shop_epower.orders.models import (
     Order,
     OrderCancellationReason,
-    OrderItem,
     OrderStatus,
 )
 from shop_epower.orders.services import (
@@ -33,39 +32,53 @@ from shop_epower.orders.services import (
     complete_order_shipment,
     update_order_status_by_manager,
 )
-from shop_epower.orders.tests.helpers import create_test_order
+from shop_epower.orders.tests.helpers import (
+    create_test_order,
+    create_test_order_item,
+)
 
 
 class TestsOrderFundAssignmentServices(TestCase):
-    def setUp(self):
-        self.user = create_test_user()
-        self.manager = create_test_manager()
-        self.account = create_personal_customer_account(
-            user=self.user,
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user()
+        cls.manager = create_test_manager()
+        cls.account = create_personal_customer_account(
+            user=cls.user,
         )
-        self.order = create_test_order(
-            user=self.user,
-            customer_account=self.account,
+        cls.order = create_test_order(
+            user=cls.user,
+            customer_account=cls.account,
             status=OrderStatus.PROCESSING,
             total_price=Decimal("100.00"),
         )
-        self.deposit_transaction = record_customer_deposit(
-            account=self.account,
+        cls.deposit_transaction = record_customer_deposit(
+            account=cls.account,
             amount=Decimal("100.00"),
             operation_key="assignment:service:deposit:001",
             actor_type=AccountTransactionActorType.SYSTEM,
         )
 
+    def _create_assignment_for_cancellation(
+        self,
+        *,
+        operation_key,
+        amount=Decimal("60.00"),
+    ):
+        return assign_order_funds(
+            order=self.order,
+            amount=amount,
+            operation_key=operation_key,
+            created_by=self.manager,
+        )
+
     def _ship_order(self):
         product = create_test_product()
-        OrderItem.objects.create(
+        create_test_order_item(
             order=self.order,
             product=product,
-            product_name=product.name,
             unit_price=Decimal("100.00"),
             quantity=1,
-            total_price=Decimal("100.00"),
-            currency_snapshot=self.order.currency_snapshot,
         )
 
         return complete_order_shipment(
@@ -973,11 +986,8 @@ class TestsOrderFundAssignmentServices(TestCase):
     # Отмена назначения возвращает доступные средства без создания долга.
     # Назначение и источники сохраняются, поступление не отменяется.
     def test_cancel_assignment_before_shipment(self):
-        assignment = assign_order_funds(
-            order=self.order,
-            amount=Decimal("60.00"),
+        assignment = self._create_assignment_for_cancellation(
             operation_key="assignment:service:before-cancel:001",
-            created_by=self.manager,
         )
         source = assignment.sources.get()
         comment = "Funds were assigned to the wrong order."
@@ -1032,11 +1042,8 @@ class TestsOrderFundAssignmentServices(TestCase):
     # и история назначения сохраняются.
     def test_cancel_assignment_after_shipment(self):
         shipment = self._ship_order()
-        assignment = assign_order_funds(
-            order=self.order,
-            amount=Decimal("60.00"),
+        assignment = self._create_assignment_for_cancellation(
             operation_key="assignment:service:after-shipment:before-cancel",
-            created_by=self.manager,
         )
         application = assignment.applications.get()
         source = assignment.sources.get()
@@ -1108,11 +1115,8 @@ class TestsOrderFundAssignmentServices(TestCase):
     # Доступные деньги и долг восстанавливаются только один раз.
     def test_cancel_assignment_after_shipment_is_idempotent(self):
         shipment = self._ship_order()
-        assignment = assign_order_funds(
-            order=self.order,
-            amount=Decimal("60.00"),
+        assignment = self._create_assignment_for_cancellation(
             operation_key="assignment:service:cancel-repeat:assign",
-            created_by=self.manager,
         )
         application = assignment.applications.get()
         comment = "Funds were assigned to the wrong order."
@@ -1165,11 +1169,8 @@ class TestsOrderFundAssignmentServices(TestCase):
     @override_settings(LANGUAGE_CODE="en")
     def test_cancel_assignment_after_shipment_rolls_back_on_failure(self):
         shipment = self._ship_order()
-        assignment = assign_order_funds(
-            order=self.order,
-            amount=Decimal("60.00"),
+        assignment = self._create_assignment_for_cancellation(
             operation_key="assignment:service:cancel-rollback:assign",
-            created_by=self.manager,
         )
 
         def reverse_application_then_fail(
@@ -1228,11 +1229,8 @@ class TestsOrderFundAssignmentServices(TestCase):
     # для нового назначения сумму заказа и поступления.
     def test_cancelled_assignment_after_shipment_can_be_assigned_again(self):
         shipment = self._ship_order()
-        first_assignment = assign_order_funds(
-            order=self.order,
-            amount=Decimal("60.00"),
+        first_assignment = self._create_assignment_for_cancellation(
             operation_key="assignment:service:after-shipment:reuse:first",
-            created_by=self.manager,
         )
         cancel_order_fund_assignment(
             assignment=first_assignment,
@@ -1287,11 +1285,8 @@ class TestsOrderFundAssignmentServices(TestCase):
     # После отмены средства можно назначить заново.
     # Историческое назначение не занимает сумму заказа и поступления.
     def test_cancelled_assignment_funds_can_be_assigned_again(self):
-        first_assignment = assign_order_funds(
-            order=self.order,
-            amount=Decimal("60.00"),
+        first_assignment = self._create_assignment_for_cancellation(
             operation_key="assignment:service:reuse:first",
-            created_by=self.manager,
         )
 
         cancel_order_fund_assignment(
@@ -1343,11 +1338,8 @@ class TestsOrderFundAssignmentServices(TestCase):
     # При отказе назначение действует, деньги остаются назначенными.
     @override_settings(LANGUAGE_CODE="en")
     def test_cancel_assignment_requires_comment(self):
-        assignment = assign_order_funds(
-            order=self.order,
-            amount=Decimal("60.00"),
+        assignment = self._create_assignment_for_cancellation(
             operation_key="assignment:service:comment:assign",
-            created_by=self.manager,
         )
 
         for comment in ("", "   ", None):
@@ -1383,17 +1375,12 @@ class TestsOrderFundAssignmentServices(TestCase):
     # Отмена выбранного назначения освобождает только его сумму.
     # Другие назначения этого заказа продолжают действовать.
     def test_cancel_assignment_preserves_other_assignments(self):
-        first_assignment = assign_order_funds(
-            order=self.order,
-            amount=Decimal("60.00"),
+        first_assignment = self._create_assignment_for_cancellation(
             operation_key="assignment:service:selected:first",
-            created_by=self.manager,
         )
-        second_assignment = assign_order_funds(
-            order=self.order,
+        second_assignment = self._create_assignment_for_cancellation(
             amount=Decimal("30.00"),
             operation_key="assignment:service:selected:second",
-            created_by=self.manager,
         )
 
         reversal = cancel_order_fund_assignment(
@@ -1439,11 +1426,8 @@ class TestsOrderFundAssignmentServices(TestCase):
     # Повтор отмены с тем же ключом возвращает прежнюю операцию.
     # Деньги возвращаются на доступный баланс только один раз.
     def test_cancel_assignment_is_idempotent(self):
-        assignment = assign_order_funds(
-            order=self.order,
-            amount=Decimal("60.00"),
+        assignment = self._create_assignment_for_cancellation(
             operation_key="assignment:service:cancel-repeat:assign",
-            created_by=self.manager,
         )
         comment = "Assignment was made by mistake."
 
@@ -1485,11 +1469,8 @@ class TestsOrderFundAssignmentServices(TestCase):
     # Уже возвращённые средства не зачисляются второй раз.
     @override_settings(LANGUAGE_CODE="en")
     def test_cancel_assignment_rejects_second_cancellation(self):
-        assignment = assign_order_funds(
-            order=self.order,
-            amount=Decimal("60.00"),
+        assignment = self._create_assignment_for_cancellation(
             operation_key="assignment:service:double-cancel:assign",
-            created_by=self.manager,
         )
 
         cancel_order_fund_assignment(
@@ -1531,11 +1512,8 @@ class TestsOrderFundAssignmentServices(TestCase):
     # Средства остаются назначенными, отмена не записывается.
     @override_settings(LANGUAGE_CODE="en")
     def test_customer_cannot_cancel_assignment(self):
-        assignment = assign_order_funds(
-            order=self.order,
-            amount=Decimal("60.00"),
+        assignment = self._create_assignment_for_cancellation(
             operation_key="assignment:service:customer-cancel:assign",
-            created_by=self.manager,
         )
 
         with self.assertRaisesMessage(
@@ -1569,11 +1547,8 @@ class TestsOrderFundAssignmentServices(TestCase):
     # Каждая финансовая операция сохраняет своего инициатора.
     def test_admin_can_cancel_assignment(self):
         admin = create_test_admin()
-        assignment = assign_order_funds(
-            order=self.order,
-            amount=Decimal("60.00"),
+        assignment = self._create_assignment_for_cancellation(
             operation_key="assignment:service:admin-cancel:assign",
-            created_by=self.manager,
         )
 
         reversal = cancel_order_fund_assignment(
@@ -1610,11 +1585,8 @@ class TestsOrderFundAssignmentServices(TestCase):
     # Его роль не позволяет обойти блокировку учётной записи.
     @override_settings(LANGUAGE_CODE="en")
     def test_inactive_staff_cannot_cancel_assignment(self):
-        assignment = assign_order_funds(
-            order=self.order,
-            amount=Decimal("60.00"),
+        assignment = self._create_assignment_for_cancellation(
             operation_key="assignment:service:inactive-cancel:assign",
-            created_by=self.manager,
         )
 
         for staff in (self.manager, create_test_admin()):
@@ -1652,11 +1624,8 @@ class TestsOrderFundAssignmentServices(TestCase):
     # Отменённый заказ не блокирует освобождение назначенных средств.
     # Отмена назначения не меняет статус самого заказа.
     def test_cancel_assignment_for_cancelled_order(self):
-        assignment = assign_order_funds(
-            order=self.order,
-            amount=Decimal("60.00"),
+        assignment = self._create_assignment_for_cancellation(
             operation_key="assignment:service:cancelled-order:assign",
-            created_by=self.manager,
         )
 
         self.order.status = OrderStatus.CANCELLED
@@ -1692,17 +1661,12 @@ class TestsOrderFundAssignmentServices(TestCase):
     # Отмена заказа менеджером освобождает все действующие назначения.
     # Деньги остаются на счёте клиента, финансовая история сохраняется.
     def test_manager_order_cancellation_releases_all_assignments(self):
-        first_assignment = assign_order_funds(
-            order=self.order,
-            amount=Decimal("60.00"),
+        first_assignment = self._create_assignment_for_cancellation(
             operation_key="assignment:service:order-cancel:first",
-            created_by=self.manager,
         )
-        second_assignment = assign_order_funds(
-            order=self.order,
+        second_assignment = self._create_assignment_for_cancellation(
             amount=Decimal("30.00"),
             operation_key="assignment:service:order-cancel:second",
-            created_by=self.manager,
         )
 
         update_order_status_by_manager(
@@ -1754,11 +1718,8 @@ class TestsOrderFundAssignmentServices(TestCase):
     # Исходное назначение продолжает действовать.
     @override_settings(LANGUAGE_CODE="en")
     def test_manager_order_cancellation_rolls_back_when_release_fails(self):
-        assignment = assign_order_funds(
-            order=self.order,
-            amount=Decimal("60.00"),
+        assignment = self._create_assignment_for_cancellation(
             operation_key="assignment:service:order-rollback:assign",
-            created_by=self.manager,
         )
 
         with self.assertRaisesMessage(
@@ -1805,11 +1766,8 @@ class TestsOrderFundAssignmentServices(TestCase):
         self.order.status = OrderStatus.NEW
         self.order.save(update_fields=["status"])
 
-        assignment = assign_order_funds(
-            order=self.order,
-            amount=Decimal("60.00"),
+        assignment = self._create_assignment_for_cancellation(
             operation_key="assignment:service:customer-order:assign",
-            created_by=self.manager,
         )
 
         cancel_new_order(
@@ -1851,11 +1809,8 @@ class TestsOrderFundAssignmentServices(TestCase):
         self.order.status = OrderStatus.NEW
         self.order.save(update_fields=["status"])
 
-        assignment = assign_order_funds(
-            order=self.order,
-            amount=Decimal("60.00"),
+        assignment = self._create_assignment_for_cancellation(
             operation_key="assignment:service:customer-rollback:assign",
-            created_by=self.manager,
         )
 
         with self.assertRaisesMessage(

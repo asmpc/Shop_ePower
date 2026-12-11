@@ -15,45 +15,47 @@ from shop_epower.suppliers.tests.helpers import (
 
 class TestsSuppliersAPI(TestCase):
 
-    def setUp(self):
-        self.client = APIClient()
-
-        self.user = create_test_user(
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user(
             email="supplier-api@example.com",
             username="supplier-api",
             password="testpass123",
         )
 
-        self.brand = create_test_brand(
+        cls.brand = create_test_brand(
             name="Supplier API Brand",
         )
 
-        self.category = create_test_category(
+        cls.category = create_test_category(
             name="Supplier API Category",
         )
 
-        self.product = create_test_product(
+        cls.product = create_test_product(
             name="Supplier API Product",
-            brand=self.brand,
-            category=self.category,
+            brand=cls.brand,
+            category=cls.category,
             manufacturer_article="SUPPLIER-API-001",
             base_price="100.00",
         )
 
-        self.supplier = create_test_supplier(
+        cls.supplier = create_test_supplier(
             name="Supplier API",
             is_own=False,
             is_active=True,
         )
 
-        self.supplier_product = create_test_supplier_product(
-            supplier=self.supplier,
-            product=self.product,
+        cls.supplier_product = create_test_supplier_product(
+            supplier=cls.supplier,
+            product=cls.product,
             supplier_article="SUP-API-001",
             stock_quantity=10,
             lead_time_days=3,
             is_active=True,
         )
+
+    def setUp(self):
+        self.client = APIClient()
 
     # Проверяем suppliers list API:
     # авторизованный пользователь может получить список активных поставщиков.

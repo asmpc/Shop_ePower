@@ -23,14 +23,16 @@ from shop_epower.payments.services import (
     record_manual_account_payment,
     record_manual_account_payout,
 )
+from shop_epower.payments.tests.helpers import create_test_account_receipts
 
 
 @override_settings(LANGUAGE_CODE="en")
 class TestsManagerAccountSummaryViews(TestCase):
-    def setUp(self):
-        self.user = create_test_user()
-        self.manager = create_test_manager()
-        self.account = create_personal_customer_account(user=self.user)
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user()
+        cls.manager = create_test_manager()
+        cls.account = create_personal_customer_account(user=cls.user)
 
     # Из карточки счёта можно открыть все заказы выбранного клиента.
     # Список содержит обратную ссылку в исходную карточку,
@@ -386,14 +388,12 @@ class TestsManagerAccountSummaryViews(TestCase):
     # При переходе на другую страницу история остаётся раскрытой.
     # Кнопка также отражает раскрытое состояние блока.
     def test_transaction_history_stays_expanded_on_page_change(self):
-        for index in range(21):
-            record_manual_account_payment(
-                account=self.account,
-                amount=Decimal("1.00"),
-                method=PaymentMethod.ON_RECEIPT,
-                operation_key=f"account:expanded-history:{index}",
-                created_by=self.manager,
-            )
+        create_test_account_receipts(
+            account=self.account,
+            created_by=self.manager,
+            count=21,
+            operation_key_prefix="account:expanded-history",
+        )
 
         self.client.force_login(self.manager)
 

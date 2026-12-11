@@ -3,7 +3,11 @@ from decimal import Decimal
 from django.test import TestCase
 
 from shop_epower.cart.models import Cart, CartItem
-from shop_epower.catalog.models import Brand, Category, Product
+from shop_epower.catalog.tests.helpers import (
+    create_test_brand,
+    create_test_category,
+    create_test_product,
+)
 
 
 class TestCartModels(TestCase):
@@ -13,17 +17,17 @@ class TestCartModels(TestCase):
     # Это важно, потому что в корзине используется зафиксированная цена (snapshot),
     # а не текущая цена товара.
     def test_cart_item_total_price(self):
-        brand = Brand.objects.create(
+        brand = create_test_brand(
             name="Test brand",
             slug="test-brand",
         )
 
-        category = Category.objects.create(
+        category = create_test_category(
             name="Test category",
             slug="test-category",
         )
 
-        product = Product.objects.create(
+        product = create_test_product(
             name="Test product",
             slug="test-product",
             brand=brand,

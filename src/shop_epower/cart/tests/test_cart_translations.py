@@ -3,9 +3,9 @@ from decimal import Decimal
 from django.conf import settings
 from django.test import TestCase
 from django.urls import reverse
-from django.utils.html import strip_tags
 
 from shop_epower.catalog.tests.helpers import create_test_product
+from shop_epower.core.tests.helpers import normalized_html_text
 from shop_epower.suppliers.tests.helpers import (
     create_test_supplier,
     create_test_supplier_product,
@@ -81,9 +81,7 @@ class TestsCartTranslations(TestCase):
                 )
                 self.assertContains(response, self.product.name)
 
-                page_text = " ".join(
-                    strip_tags(response.content.decode()).split()
-                )
+                page_text = normalized_html_text(response.content)
                 for pair in labels:
                     self.assertIn(pair[index], page_text)
 

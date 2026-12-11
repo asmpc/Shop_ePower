@@ -29,7 +29,10 @@ from shop_epower.orders.services import (
     reduce_order_item_quantity,
     remove_order_item,
 )
-from shop_epower.orders.tests.helpers import create_test_order
+from shop_epower.orders.tests.helpers import (
+    create_test_order,
+    create_test_order_item,
+)
 from shop_epower.payments.models import (
     InvoiceStatus,
     PaymentMethod,
@@ -45,76 +48,84 @@ from shop_epower.suppliers.tests.helpers import (
 
 
 class TestsOrderItemEditingServices(TestCase):
-    def setUp(self):
-        self.user = create_test_user()
-        self.manager = create_test_manager()
-        self.account = create_personal_customer_account(
-            user=self.user,
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user()
+        cls.manager = create_test_manager()
+        cls.account = create_personal_customer_account(
+            user=cls.user,
         )
 
-        self.order = create_test_order(
-            user=self.user,
-            customer_account=self.account,
+        cls.order = create_test_order(
+            user=cls.user,
+            customer_account=cls.account,
             status=OrderStatus.PROCESSING,
             total_price=Decimal("700.00"),
         )
 
-        self.product = create_test_product(
+        cls.product = create_test_product(
             base_price=Decimal("100.00"),
         )
 
-        self.order_item = OrderItem.objects.create(
-            order=self.order,
-            product=self.product,
-            product_name=self.product.name,
+        cls.order_item = create_test_order_item(
+            order=cls.order,
+            product=cls.product,
             unit_price=Decimal("100.00"),
             quantity=7,
-            total_price=Decimal("700.00"),
-            currency_snapshot=self.order.currency_snapshot,
         )
 
-        self.own_supplier = create_test_supplier(
+        cls.own_supplier = create_test_supplier(
             name="Own warehouse",
             is_own=True,
         )
-        self.external_supplier = create_test_supplier(
+        cls.external_supplier = create_test_supplier(
             name="External supplier",
             is_own=False,
         )
 
-        self.own_supplier_product = create_test_supplier_product(
-            supplier=self.own_supplier,
-            product=self.product,
+        cls.own_supplier_product = create_test_supplier_product(
+            supplier=cls.own_supplier,
+            product=cls.product,
             stock_quantity=0,
         )
-        self.external_supplier_product = create_test_supplier_product(
-            supplier=self.external_supplier,
-            product=self.product,
+        cls.external_supplier_product = create_test_supplier_product(
+            supplier=cls.external_supplier,
+            product=cls.product,
             stock_quantity=0,
             lead_time_days=3,
         )
 
-        self.own_reservation = OrderStockReservation.objects.create(
-            order_item=self.order_item,
-            supplier_product=self.own_supplier_product,
+        cls.own_reservation = OrderStockReservation.objects.create(
+            order_item=cls.order_item,
+            supplier_product=cls.own_supplier_product,
             quantity=4,
         )
-        self.external_reservation = OrderStockReservation.objects.create(
-            order_item=self.order_item,
-            supplier_product=self.external_supplier_product,
+        cls.external_reservation = OrderStockReservation.objects.create(
+            order_item=cls.order_item,
+            supplier_product=cls.external_supplier_product,
             quantity=3,
         )
 
+    def _assert_original_item_totals(self):
+        self.assertEqual(self.order_item.quantity, 7)
+        self.assertEqual(self.order_item.total_price, Decimal("700.00"))
+        self.assertEqual(self.order.total_price, Decimal("700.00"))
+
+    def _assert_addition_stock_unchanged(self):
+        for source, expected_quantity in (
+            (self.own_supplier_product, 2),
+            (self.external_supplier_product, 3),
+        ):
+            source.refresh_from_db()
+            self.assertEqual(source.stock_quantity, expected_quantity)
+
     def _add_second_price_batch(self):
         """Добавляет вторую ценовую партию с отдельным резервом."""
-        second_item = OrderItem.objects.create(
+        second_item = create_test_order_item(
             order=self.order,
             product=self.product,
-            product_name=self.product.name,
             unit_price=Decimal("130.00"),
             quantity=2,
-            total_price=Decimal("260.00"),
-            currency_snapshot=self.order.currency_snapshot,
         )
         reservation = OrderStockReservation.objects.create(
             order_item=second_item,
@@ -206,15 +217,7 @@ class TestsOrderItemEditingServices(TestCase):
         self.order_item.refresh_from_db()
         self.order.refresh_from_db()
 
-        self.assertEqual(self.order_item.quantity, 7)
-        self.assertEqual(
-            self.order_item.total_price,
-            Decimal("700.00"),
-        )
-        self.assertEqual(
-            self.order.total_price,
-            Decimal("700.00"),
-        )
+        self._assert_original_item_totals()
 
     # Проверяем запрет изменения нового заказа:
     # менеджер сначала должен взять его в работу.
@@ -241,15 +244,7 @@ class TestsOrderItemEditingServices(TestCase):
         self.order.refresh_from_db()
 
         self.assertEqual(self.order.status, OrderStatus.NEW)
-        self.assertEqual(self.order_item.quantity, 7)
-        self.assertEqual(
-            self.order_item.total_price,
-            Decimal("700.00"),
-        )
-        self.assertEqual(
-            self.order.total_price,
-            Decimal("700.00"),
-        )
+        self._assert_original_item_totals()
 
     # Проверяем запрет изменения при действующем Invoice:
     # менеджер сначала должен аннулировать счёт.
@@ -278,15 +273,7 @@ class TestsOrderItemEditingServices(TestCase):
         self.order.refresh_from_db()
         invoice.refresh_from_db()
 
-        self.assertEqual(self.order_item.quantity, 7)
-        self.assertEqual(
-            self.order_item.total_price,
-            Decimal("700.00"),
-        )
-        self.assertEqual(
-            self.order.total_price,
-            Decimal("700.00"),
-        )
+        self._assert_original_item_totals()
         self.assertEqual(invoice.status, InvoiceStatus.ISSUED)
         self.assertEqual(invoice.amount, Decimal("700.00"))
 
@@ -311,15 +298,7 @@ class TestsOrderItemEditingServices(TestCase):
         self.order_item.refresh_from_db()
         self.order.refresh_from_db()
 
-        self.assertEqual(self.order_item.quantity, 7)
-        self.assertEqual(
-            self.order_item.total_price,
-            Decimal("700.00"),
-        )
-        self.assertEqual(
-            self.order.total_price,
-            Decimal("700.00"),
-        )
+        self._assert_original_item_totals()
 
     # Проверяем новое количество:
     # оно должно быть целым положительным числом,
@@ -353,15 +332,7 @@ class TestsOrderItemEditingServices(TestCase):
                 self.order_item.refresh_from_db()
                 self.order.refresh_from_db()
 
-                self.assertEqual(self.order_item.quantity, 7)
-                self.assertEqual(
-                    self.order_item.total_price,
-                    Decimal("700.00"),
-                )
-                self.assertEqual(
-                    self.order.total_price,
-                    Decimal("700.00"),
-                )
+                self._assert_original_item_totals()
 
     # Проверяем запрет изменения после записанной отгрузки:
     # даже при статусе PROCESSING факт отгрузки блокирует правку.
@@ -527,9 +498,7 @@ class TestsOrderItemEditingServices(TestCase):
         self.own_reservation.refresh_from_db()
         self.external_reservation.refresh_from_db()
 
-        self.assertEqual(self.order_item.quantity, 7)
-        self.assertEqual(self.order_item.total_price, Decimal("700.00"))
-        self.assertEqual(self.order.total_price, Decimal("700.00"))
+        self._assert_original_item_totals()
 
         self.assertEqual(self.own_reservation.quantity, 4)
         self.assertEqual(self.external_reservation.quantity, 3)
@@ -1128,15 +1097,7 @@ class TestsOrderItemEditingServices(TestCase):
         self.external_supplier_product.refresh_from_db()
 
         self.assertEqual(self.order.items.count(), 1)
-        self.assertEqual(self.order_item.quantity, 7)
-        self.assertEqual(
-            self.order_item.total_price,
-            Decimal("700.00"),
-        )
-        self.assertEqual(
-            self.order.total_price,
-            Decimal("700.00"),
-        )
+        self._assert_original_item_totals()
 
         self.assertEqual(self.own_reservation.quantity, 4)
         self.assertEqual(self.external_reservation.quantity, 3)
@@ -2244,12 +2205,7 @@ class TestsOrderItemEditingServices(TestCase):
             ],
         )
 
-        for source, expected_quantity in (
-            (self.own_supplier_product, 2),
-            (self.external_supplier_product, 3),
-        ):
-            source.refresh_from_db()
-            self.assertEqual(source.stock_quantity, expected_quantity)
+        self._assert_addition_stock_unchanged()
 
     # Проверяем допустимое количество при добавлении:
     # None, bool, строка, дробное число, ноль и отрицательное отклоняются.
@@ -2292,12 +2248,7 @@ class TestsOrderItemEditingServices(TestCase):
                 )
                 self.assertFalse(self.order.item_changes.exists())
 
-        for source, expected_quantity in (
-            (self.own_supplier_product, 2),
-            (self.external_supplier_product, 3),
-        ):
-            source.refresh_from_db()
-            self.assertEqual(source.stock_quantity, expected_quantity)
+        self._assert_addition_stock_unchanged()
 
     # Проверяем допустимую подтверждённую цену:
     # требуется положительный конечный Decimal.
@@ -2343,12 +2294,7 @@ class TestsOrderItemEditingServices(TestCase):
                 self.assertEqual(self.order_item.quantity, 7)
                 self.assertFalse(self.order.item_changes.exists())
 
-        for source, expected_quantity in (
-            (self.own_supplier_product, 2),
-            (self.external_supplier_product, 3),
-        ):
-            source.refresh_from_db()
-            self.assertEqual(source.stock_quantity, expected_quantity)
+        self._assert_addition_stock_unchanged()
 
     # Проверяем запрет добавления во всех статусах, кроме PROCESSING.
     # Строки, сумма заказа и доступные остатки сохраняются.
@@ -2389,12 +2335,7 @@ class TestsOrderItemEditingServices(TestCase):
                 self.assertEqual(self.order_item.quantity, 7)
                 self.assertFalse(self.order.item_changes.exists())
 
-        for source, expected_quantity in (
-            (self.own_supplier_product, 2),
-            (self.external_supplier_product, 3),
-        ):
-            source.refresh_from_db()
-            self.assertEqual(source.stock_quantity, expected_quantity)
+        self._assert_addition_stock_unchanged()
 
     # Проверяем запрет добавления после записанной отгрузки:
     # даже ошибочный PROCESSING не разрешает дополнять заказ.
@@ -2452,12 +2393,7 @@ class TestsOrderItemEditingServices(TestCase):
             transaction_ids_before,
         )
 
-        for source, expected_quantity in (
-            (self.own_supplier_product, 2),
-            (self.external_supplier_product, 3),
-        ):
-            source.refresh_from_db()
-            self.assertEqual(source.stock_quantity, expected_quantity)
+        self._assert_addition_stock_unchanged()
 
         self.assertFalse(self.order.item_changes.exists())
 
@@ -2501,12 +2437,7 @@ class TestsOrderItemEditingServices(TestCase):
         self.assertEqual(invoice.amount, Decimal("700.00"))
         self.assertEqual(self.order.invoices.count(), 1)
 
-        for source, expected_quantity in (
-            (self.own_supplier_product, 2),
-            (self.external_supplier_product, 3),
-        ):
-            source.refresh_from_db()
-            self.assertEqual(source.stock_quantity, expected_quantity)
+        self._assert_addition_stock_unchanged()
 
         self.assertFalse(self.order.item_changes.exists())
 
@@ -2547,12 +2478,7 @@ class TestsOrderItemEditingServices(TestCase):
                 )
                 self.assertFalse(self.order.item_changes.exists())
 
-        for source, expected_quantity in (
-            (self.own_supplier_product, 2),
-            (self.external_supplier_product, 3),
-        ):
-            source.refresh_from_db()
-            self.assertEqual(source.stock_quantity, expected_quantity)
+        self._assert_addition_stock_unchanged()
 
     # Проверяем отказ при отсутствии актуальных цен поставщиков:
     # сохранённая цена каталога 100 не заменяет новый расчёт.
@@ -2601,12 +2527,7 @@ class TestsOrderItemEditingServices(TestCase):
             ],
         )
 
-        for source, expected_quantity in (
-            (self.own_supplier_product, 2),
-            (self.external_supplier_product, 3),
-        ):
-            source.refresh_from_db()
-            self.assertEqual(source.stock_quantity, expected_quantity)
+        self._assert_addition_stock_unchanged()
 
         self.assertFalse(self.order.item_changes.exists())
 
@@ -2723,12 +2644,7 @@ class TestsOrderItemEditingServices(TestCase):
         self.assertEqual(self.order_item.unit_price, Decimal("100.00"))
         self.assertEqual(self.product.base_price, Decimal("100.00"))
 
-        for source, expected_quantity in (
-            (self.own_supplier_product, 2),
-            (self.external_supplier_product, 3),
-        ):
-            source.refresh_from_db()
-            self.assertEqual(source.stock_quantity, expected_quantity)
+        self._assert_addition_stock_unchanged()
 
         self.assertEqual(
             OrderStockReservation.objects.filter(

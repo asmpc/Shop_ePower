@@ -7,49 +7,54 @@ from shop_epower.accounts.tests.helpers import (
 )
 from shop_epower.chat.models import (
     ChatMessage,
-    ChatRoom,
     ChatRoomStatus,
+)
+from shop_epower.chat.tests.helpers import (
+    create_test_chat_message,
+    create_test_chat_room,
 )
 
 
 class TestsChatAPI(TestCase):
 
-    def setUp(self):
-        self.client = APIClient()
-
-        self.client_user = create_test_user(
+    @classmethod
+    def setUpTestData(cls):
+        cls.client_user = create_test_user(
             email="client-chat-api@example.com",
             username="client-chat-api",
             password="testpass123",
         )
 
-        self.other_client = create_test_user(
+        cls.other_client = create_test_user(
             email="other-client-chat-api@example.com",
             username="other-client-chat-api",
             password="testpass123",
         )
 
-        self.manager = create_test_manager(
+        cls.manager = create_test_manager(
             email="manager-chat-api@example.com",
             username="manager-chat-api",
             password="testpass123",
         )
 
-        self.room = ChatRoom.objects.create(
-            user=self.client_user,
+        cls.room = create_test_chat_room(
+            user=cls.client_user,
             status=ChatRoomStatus.OPEN,
         )
 
-        self.other_room = ChatRoom.objects.create(
-            user=self.other_client,
+        cls.other_room = create_test_chat_room(
+            user=cls.other_client,
             status=ChatRoomStatus.OPEN,
         )
 
-        self.message = ChatMessage.objects.create(
-            room=self.room,
-            sender=self.client_user,
+        cls.message = create_test_chat_message(
+            room=cls.room,
+            sender=cls.client_user,
             text="Hello API",
         )
+
+    def setUp(self):
+        self.client = APIClient()
 
     # Проверяем chat rooms list API:
     # клиент получает только свои chat rooms,

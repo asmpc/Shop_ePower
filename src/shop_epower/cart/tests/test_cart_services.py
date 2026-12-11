@@ -13,33 +13,49 @@ from shop_epower.cart.services import (
     get_or_create_cart,
     merge_session_cart_to_user_cart,
 )
-from shop_epower.catalog.models import Brand, Category, Product
+from shop_epower.cart.tests.helpers import create_test_cart_item
+from shop_epower.catalog.tests.helpers import (
+    create_test_brand,
+    create_test_category,
+    create_test_product,
+)
+
+
+def _inventory(own_stock=10):
+    return {
+        "own_stock": own_stock,
+        "supplier_stock": 0,
+        "total_available": own_stock,
+        "min_lead_time": None,
+        "in_stock": True,
+    }
 
 
 class TestsCartServices(TestCase):
 
-    def setUp(self):
-        self.user = create_test_user()
-        self.brand = Brand.objects.create(
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user()
+        cls.brand = create_test_brand(
             name="Test brand",
             slug="test-brand",
         )
 
-        self.category = Category.objects.create(
+        cls.category = create_test_category(
             name="Test category",
             slug="test-category",
         )
 
-        self.product = Product.objects.create(
+        cls.product = create_test_product(
             name="Test product",
             slug="test-product",
-            brand=self.brand,
-            category=self.category,
+            brand=cls.brand,
+            category=cls.category,
             manufacturer_article="ART-001",
             base_price=Decimal("10.00"),
         )
 
-        self.cart = get_or_create_cart(
+        cls.cart = get_or_create_cart(
             session_key="test-session",
         )
 
@@ -64,13 +80,7 @@ class TestsCartServices(TestCase):
     def test_add_product_to_cart_creates_item(self):
         with patch(
                 "shop_epower.cart.services.get_product_inventory_public",
-                return_value={
-                    "own_stock": 10,
-                    "supplier_stock": 0,
-                    "total_available": 10,
-                    "min_lead_time": None,
-                    "in_stock": True,
-                },
+                return_value=_inventory(),
         ):
             item = add_product_to_cart(
                 cart=self.cart,
@@ -86,13 +96,7 @@ class TestsCartServices(TestCase):
     def test_add_product_to_cart_stores_price_snapshot(self):
         with patch(
                 "shop_epower.cart.services.get_product_inventory_public",
-                return_value={
-                    "own_stock": 10,
-                    "supplier_stock": 0,
-                    "total_available": 10,
-                    "min_lead_time": None,
-                    "in_stock": True,
-                },
+                return_value=_inventory(),
         ):
             item = add_product_to_cart(
                 cart=self.cart,
@@ -110,13 +114,7 @@ class TestsCartServices(TestCase):
     def test_add_product_to_cart_increases_quantity_if_item_exists(self):
         with patch(
                 "shop_epower.cart.services.get_product_inventory_public",
-                return_value={
-                    "own_stock": 10,
-                    "supplier_stock": 0,
-                    "total_available": 10,
-                    "min_lead_time": None,
-                    "in_stock": True,
-                },
+                return_value=_inventory(),
         ):
             add_product_to_cart(
                 cart=self.cart,
@@ -163,13 +161,7 @@ class TestsCartServices(TestCase):
     def test_add_product_to_cart_rejects_quantity_above_available_stock(self):
         with patch(
                 "shop_epower.cart.services.get_product_inventory_public",
-                return_value={
-                    "own_stock": 1,
-                    "supplier_stock": 0,
-                    "total_available": 1,
-                    "min_lead_time": None,
-                    "in_stock": True,
-                },
+                return_value=_inventory(own_stock=1),
         ):
             with self.assertRaises(ValidationError):
                 add_product_to_cart(
@@ -183,13 +175,7 @@ class TestsCartServices(TestCase):
     def test_clear_cart_removes_all_items(self):
         with patch(
             "shop_epower.cart.services.get_product_inventory_public",
-            return_value={
-                "own_stock": 10,
-                "supplier_stock": 0,
-                "total_available": 10,
-                "min_lead_time": None,
-                "in_stock": True,
-            },
+            return_value=_inventory(),
         ):
             add_product_to_cart(
                 cart=self.cart,
@@ -220,7 +206,7 @@ class TestsCartServices(TestCase):
             session_key=request.session.session_key,
         )
 
-        CartItem.objects.create(
+        create_test_cart_item(
             cart=guest_cart,
             product=self.product,
             quantity=2,
@@ -261,7 +247,7 @@ class TestsCartServices(TestCase):
             session_key=request.session.session_key,
         )
 
-        CartItem.objects.create(
+        create_test_cart_item(
             cart=guest_cart,
             product=self.product,
             quantity=2,
@@ -271,7 +257,7 @@ class TestsCartServices(TestCase):
 
         user_cart = get_or_create_cart(user=self.user)
 
-        CartItem.objects.create(
+        create_test_cart_item(
             cart=user_cart,
             product=self.product,
             quantity=3,
@@ -320,7 +306,7 @@ class TestsCartServices(TestCase):
             session_key=request.session.session_key,
         )
 
-        CartItem.objects.create(
+        create_test_cart_item(
             cart=guest_cart,
             product=self.product,
             quantity=1,

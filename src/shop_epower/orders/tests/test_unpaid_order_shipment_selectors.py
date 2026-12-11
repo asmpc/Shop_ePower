@@ -8,43 +8,44 @@ from shop_epower.accounts.tests.helpers import (
 )
 from shop_epower.catalog.tests.helpers import create_test_product
 from shop_epower.finance.services import create_personal_customer_account
-from shop_epower.orders.models import OrderItem, OrderStatus
+from shop_epower.orders.models import OrderStatus
 from shop_epower.orders.selectors import get_unpaid_order_shipments_for_staff
 from shop_epower.orders.services import (
     assign_order_funds,
     cancel_order_fund_assignment,
     complete_order_shipment,
 )
-from shop_epower.orders.tests.helpers import create_test_order
+from shop_epower.orders.tests.helpers import (
+    create_test_order,
+    create_test_order_item,
+)
 from shop_epower.payments.models import PaymentMethod
 from shop_epower.payments.services import record_manual_order_payment
 
 
 class TestsUnpaidOrderShipmentSelectors(TestCase):
-    def setUp(self):
-        self.user = create_test_user(
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user(
             email="debtor-alice@example.com",
         )
-        self.manager = create_test_manager()
-        self.account = create_personal_customer_account(
-            user=self.user,
+        cls.manager = create_test_manager()
+        cls.account = create_personal_customer_account(
+            user=cls.user,
         )
-        self.order = create_test_order(
-            user=self.user,
-            customer_account=self.account,
+        cls.order = create_test_order(
+            user=cls.user,
+            customer_account=cls.account,
             status=OrderStatus.PROCESSING,
             total_price=Decimal("100.00"),
         )
-
-        self.product = create_test_product()
-        OrderItem.objects.create(
-            order=self.order,
-            product=self.product,
-            product_name=self.product.name,
+        cls.product = create_test_product()
+        create_test_order_item(
+            order=cls.order,
+            product=cls.product,
             unit_price=Decimal("100.00"),
             quantity=1,
             total_price=Decimal("100.00"),
-            currency_snapshot=self.order.currency_snapshot,
         )
 
     def _create_prepayment_assignment(self, *, amount):
@@ -200,14 +201,12 @@ class TestsUnpaidOrderShipmentSelectors(TestCase):
             status=OrderStatus.PROCESSING,
             total_price=Decimal("200.00"),
         )
-        OrderItem.objects.create(
+        create_test_order_item(
             order=second_order,
             product=self.product,
-            product_name=self.product.name,
             unit_price=Decimal("200.00"),
             quantity=1,
             total_price=Decimal("200.00"),
-            currency_snapshot=second_order.currency_snapshot,
         )
         second_shipment = complete_order_shipment(
             order=second_order,
@@ -339,14 +338,12 @@ class TestsUnpaidOrderShipmentSelectors(TestCase):
             status=OrderStatus.PROCESSING,
             total_price=Decimal("100.00"),
         )
-        OrderItem.objects.create(
+        create_test_order_item(
             order=other_order,
             product=self.product,
-            product_name=self.product.name,
             unit_price=Decimal("100.00"),
             quantity=1,
             total_price=Decimal("100.00"),
-            currency_snapshot=other_order.currency_snapshot,
         )
         complete_order_shipment(
             order=other_order,
@@ -373,14 +370,12 @@ class TestsUnpaidOrderShipmentSelectors(TestCase):
             status=OrderStatus.PROCESSING,
             total_price=Decimal("100.00"),
         )
-        OrderItem.objects.create(
+        create_test_order_item(
             order=matching_order,
             product=self.product,
-            product_name=self.product.name,
             unit_price=Decimal("100.00"),
             quantity=1,
             total_price=Decimal("100.00"),
-            currency_snapshot=matching_order.currency_snapshot,
         )
 
         matching_shipment = complete_order_shipment(

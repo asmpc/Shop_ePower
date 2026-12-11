@@ -3,13 +3,13 @@ from decimal import Decimal
 from django.conf import settings
 from django.test import TestCase
 from django.urls import reverse
-from django.utils.html import strip_tags
 
 from shop_epower.accounts.tests.helpers import (
     create_test_legal_profile,
     create_test_manager,
     create_test_user,
 )
+from shop_epower.core.tests.helpers import normalized_html_text
 from shop_epower.finance.models import CustomerAccount
 from shop_epower.finance.services import (
     create_legal_customer_account,
@@ -22,13 +22,15 @@ from shop_epower.payments.services import record_manual_order_payment
 
 
 class TestsProfileBalances(TestCase):
-    def setUp(self):
-        self.user = create_test_user()
-        self.account = create_personal_customer_account(
-            user=self.user,
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user()
+        cls.account = create_personal_customer_account(
+            user=cls.user,
         )
-        self.url = reverse("accounts:profile")
+        cls.url = reverse("accounts:profile")
 
+    def setUp(self):
         self.client.force_login(self.user)
 
     # Страница профиля получает финансовый счёт пользователя
@@ -113,9 +115,7 @@ class TestsProfileBalances(TestCase):
                     html=True,
                 )
 
-                page_text = " ".join(
-                    strip_tags(response.content.decode()).split()
-                )
+                page_text = normalized_html_text(response.content)
                 for pair in labels:
                     self.assertIn(pair[index], page_text)
 

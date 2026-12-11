@@ -21,8 +21,9 @@ from shop_epower.finance.services import (
 
 class TestsProfileEditView(TestCase):
 
-    def setUp(self):
-        self.user = create_test_user(
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user(
             email="user@test.com",
             username="user",
             password="strongpassword123",
@@ -31,7 +32,7 @@ class TestsProfileEditView(TestCase):
             phone="",
         )
 
-        self.url = reverse('accounts:profile_edit')
+        cls.url = reverse('accounts:profile_edit')
 
     # Проверяем, что страница редактирования профиля
     # доступна только авторизованному пользователю.
@@ -45,10 +46,7 @@ class TestsProfileEditView(TestCase):
     # Проверяем, что при первом заходе создаётся LegalProfile.
     def test_profile_edit_get_creates_legal_profile(self):
 
-        self.client.login(
-            email='user@test.com',
-            password='strongpassword123',
-        )
+        self.client.force_login(self.user)
 
         self.assertFalse(
             LegalProfile.objects.filter(user=self.user).exists()
@@ -65,10 +63,7 @@ class TestsProfileEditView(TestCase):
     # Проверяем, что пользователь может обновить свои данные.
     def test_profile_edit_post_updates_user(self):
 
-        self.client.login(
-            email='user@test.com',
-            password='strongpassword123',
-        )
+        self.client.force_login(self.user)
 
         response = self.client.post(
             self.url,
@@ -97,10 +92,7 @@ class TestsProfileEditView(TestCase):
     # юр. поля обязательны.
     def test_profile_edit_requires_legal_fields_when_enabled(self):
 
-        self.client.login(
-            email='user@test.com',
-            password='strongpassword123',
-        )
+        self.client.force_login(self.user)
 
         response = self.client.post(
             self.url,
@@ -123,10 +115,7 @@ class TestsProfileEditView(TestCase):
     # данные юрлица сохраняются.
     def test_profile_edit_saves_legal_profile(self):
 
-        self.client.login(
-            email='user@test.com',
-            password='strongpassword123',
-        )
+        self.client.force_login(self.user)
 
         response = self.client.post(
             self.url,
@@ -162,10 +151,7 @@ class TestsProfileEditView(TestCase):
     # если пользователь снимает чекбокс.
     def test_profile_edit_keeps_legal_data_when_disabled(self):
 
-        self.client.login(
-            email='user@test.com',
-            password='strongpassword123',
-        )
+        self.client.force_login(self.user)
 
         legal_profile = LegalProfile.objects.create(
             user=self.user,
@@ -195,10 +181,7 @@ class TestsProfileEditView(TestCase):
     # пользователь возвращается на страницу из параметра next.
     def test_profile_edit_redirects_to_next_url(self):
 
-        self.client.login(
-            email='user@test.com',
-            password='strongpassword123',
-        )
+        self.client.force_login(self.user)
 
         cart_url = reverse(
             'cart-detail',
@@ -226,10 +209,7 @@ class TestsProfileEditView(TestCase):
     # и пользователь остаётся на странице профиля.
     def test_profile_edit_ignores_external_next_url(self):
 
-        self.client.login(
-            email='user@test.com',
-            password='strongpassword123',
-        )
+        self.client.force_login(self.user)
 
         response = self.client.post(
             f'{self.url}?next=https://evil.example',

@@ -15,7 +15,6 @@ from shop_epower.finance.services import (
     create_personal_customer_account,
 )
 from shop_epower.orders.models import (
-    OrderItem,
     OrderStatus,
 )
 from shop_epower.orders.services import (
@@ -23,21 +22,25 @@ from shop_epower.orders.services import (
     cancel_order_fund_assignment,
     complete_order_shipment,
 )
-from shop_epower.orders.tests.helpers import create_test_order
+from shop_epower.orders.tests.helpers import (
+    create_test_order,
+    create_test_order_item,
+)
 from shop_epower.payments.models import PaymentMethod
 from shop_epower.payments.services import record_manual_order_payment
 
 
 class TestsCustomerBalanceSelectors(TestCase):
-    def setUp(self):
-        self.user = create_test_user()
-        self.manager = create_test_manager()
-        self.account = create_personal_customer_account(
-            user=self.user,
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user()
+        cls.manager = create_test_manager()
+        cls.account = create_personal_customer_account(
+            user=cls.user,
         )
-        self.order = create_test_order(
-            user=self.user,
-            customer_account=self.account,
+        cls.order = create_test_order(
+            user=cls.user,
+            customer_account=cls.account,
             status=OrderStatus.NEW,
             total_price=Decimal("100.00"),
         )
@@ -62,14 +65,12 @@ class TestsCustomerBalanceSelectors(TestCase):
         self.order.save(update_fields=["status"])
 
         product = create_test_product()
-        OrderItem.objects.create(
+        create_test_order_item(
             order=self.order,
             product=product,
-            product_name=product.name,
             unit_price=Decimal("100.00"),
             quantity=1,
             total_price=Decimal("100.00"),
-            currency_snapshot=self.order.currency_snapshot,
         )
 
         return complete_order_shipment(

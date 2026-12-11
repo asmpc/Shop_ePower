@@ -11,12 +11,14 @@ from shop_epower.orders.models import (
 )
 from shop_epower.orders.tests.helpers import create_test_order
 from shop_epower.payments.models import (
-    Invoice,
     PaymentMethod,
     PaymentProvider,
     PaymentStatus,
 )
-from shop_epower.payments.tests.helpers import create_test_payment
+from shop_epower.payments.tests.helpers import (
+    create_test_invoice,
+    create_test_payment,
+)
 from shop_epower.payments.validators import (
     validate_client_can_create_invoice,
     validate_manager_can_create_invoice,
@@ -25,15 +27,16 @@ from shop_epower.payments.validators import (
 
 class TestsInvoiceValidators(TestCase):
 
-    def setUp(self):
-        self.user = create_test_user(
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user(
             email="client@test.com",
             username="client",
             password="testpass123",
         )
 
-        self.order = create_test_order(
-            user=self.user,
+        cls.order = create_test_order(
+            user=cls.user,
             status=OrderStatus.NEW,
             customer_name="Test Client",
             customer_email="client@test.com",
@@ -43,8 +46,8 @@ class TestsInvoiceValidators(TestCase):
             currency_snapshot=get_base_currency(),
         )
 
-        self.payment = create_test_payment(
-            order=self.order,
+        cls.payment = create_test_payment(
+            order=cls.order,
             method=PaymentMethod.INVOICE,
             status=PaymentStatus.PAID,
             provider=PaymentProvider.MANUAL,
@@ -109,25 +112,9 @@ class TestsInvoiceValidators(TestCase):
     # Проверяем защиту:
     # invoice нельзя создать повторно для одного payment.
     def test_cannot_create_duplicate_invoice(self):
-        Invoice.objects.create(
+        create_test_invoice(
             order=self.order,
             payment=self.payment,
-            invoice_number="INV-2026-000001",
-
-            seller_company_name="Shop ePower LLC",
-            seller_tax_id="123456789",
-            seller_legal_address="Seller legal address",
-            seller_bank_name="Seller Bank",
-            seller_bank_account=(
-                "BY00 TEST 0000 0000 0000 0000 0000"
-            ),
-
-            buyer_name="Test Client",
-            buyer_email="client@test.com",
-            buyer_phone="+375291112233",
-
-            amount=Decimal("100.00"),
-            currency_snapshot=get_base_currency(),
         )
 
         with self.assertRaises(ValidationError):
@@ -140,45 +127,23 @@ class TestsInvoiceValidators(TestCase):
                 payment=self.payment,
             )
 
-    # Проверяем защиту:
-    # invoice нельзя создать для оплаты при получении.
-    def test_cannot_create_invoice_for_on_receipt_payment(self):
-        self.payment.method = PaymentMethod.ON_RECEIPT
-        self.payment.save(
-            update_fields=[
-                "method",
-            ]
-        )
+    # Клиент и менеджер не могут создать invoice
+    # для оплаты при получении или online payment.
+    def test_cannot_create_invoice_for_unsupported_payment_method(self):
+        for method in (PaymentMethod.ON_RECEIPT, PaymentMethod.ONLINE):
+            with self.subTest(method=method):
+                self.payment.method = method
+                self.payment.save(update_fields=["method"])
 
-        with self.assertRaises(ValidationError):
-            validate_client_can_create_invoice(
-                payment=self.payment,
-            )
+                with self.assertRaises(ValidationError):
+                    validate_client_can_create_invoice(
+                        payment=self.payment,
+                    )
 
-        with self.assertRaises(ValidationError):
-            validate_manager_can_create_invoice(
-                payment=self.payment,
-            )
-
-    # Проверяем защиту:
-    # invoice нельзя создать для online payment.
-    def test_cannot_create_invoice_for_online_payment(self):
-        self.payment.method = PaymentMethod.ONLINE
-        self.payment.save(
-            update_fields=[
-                "method",
-            ]
-        )
-
-        with self.assertRaises(ValidationError):
-            validate_client_can_create_invoice(
-                payment=self.payment,
-            )
-
-        with self.assertRaises(ValidationError):
-            validate_manager_can_create_invoice(
-                payment=self.payment,
-            )
+                with self.assertRaises(ValidationError):
+                    validate_manager_can_create_invoice(
+                        payment=self.payment,
+                    )
 
     # Проверяем manager workflow:
     # invoice нельзя создать, пока заказ
@@ -189,44 +154,21 @@ class TestsInvoiceValidators(TestCase):
                 payment=self.payment,
             )
 
-    # Проверяем manager workflow:
-    # invoice нельзя создать для shipping,
-    # пока не выбран delivery provider.
-    def test_manager_cannot_create_invoice_without_delivery_provider(self):
-        self.prepare_shipping_order(
-            delivery_provider="",
-        )
+    # Менеджер не может создать invoice для shipping,
+    # пока провайдер, адрес и стоимость доставки не заполнены.
+    def test_manager_cannot_create_invoice_without_required_delivery_field(self):
+        for field, value in (
+            ("delivery_provider", ""),
+            ("delivery_address", ""),
+            ("delivery_cost", None),
+        ):
+            with self.subTest(field=field):
+                self.prepare_shipping_order(**{field: value})
 
-        with self.assertRaises(ValidationError):
-            validate_manager_can_create_invoice(
-                payment=self.payment,
-            )
-
-    # Проверяем manager workflow:
-    # invoice нельзя создать для shipping,
-    # пока не указан адрес доставки.
-    def test_manager_cannot_create_invoice_without_delivery_address(self):
-        self.prepare_shipping_order(
-            delivery_address="",
-        )
-
-        with self.assertRaises(ValidationError):
-            validate_manager_can_create_invoice(
-                payment=self.payment,
-            )
-
-    # Проверяем manager workflow:
-    # invoice нельзя создать для shipping,
-    # пока стоимость доставки не рассчитана.
-    def test_manager_cannot_create_invoice_without_delivery_cost(self):
-        self.prepare_shipping_order(
-            delivery_cost=None,
-        )
-
-        with self.assertRaises(ValidationError):
-            validate_manager_can_create_invoice(
-                payment=self.payment,
-            )
+                with self.assertRaises(ValidationError):
+                    validate_manager_can_create_invoice(
+                        payment=self.payment,
+                    )
 
     # Проверяем бесплатную доставку:
     # рассчитанная стоимость 0.00 является валидным значением.

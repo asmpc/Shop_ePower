@@ -12,8 +12,11 @@ from shop_epower.accounts.tests.helpers import (
 )
 from shop_epower.catalog.tests.helpers import create_test_product
 from shop_epower.finance.services import create_personal_customer_account
-from shop_epower.orders.models import OrderItem, OrderStatus
-from shop_epower.orders.tests.helpers import create_test_order
+from shop_epower.orders.models import OrderStatus
+from shop_epower.orders.tests.helpers import (
+    create_test_order,
+    create_test_order_item,
+)
 from shop_epower.payments.models import InvoiceStatus
 from shop_epower.payments.tests.helpers import create_test_invoice
 from shop_epower.suppliers.models import GlobalMarkup
@@ -24,55 +27,61 @@ from shop_epower.suppliers.tests.helpers import (
 
 
 class TestsManagerOrderItemAdditionViews(TestCase):
-    def setUp(self):
-        self.user = create_test_user()
-        self.manager = create_test_manager()
-        self.account = create_personal_customer_account(
-            user=self.user,
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user()
+        cls.manager = create_test_manager()
+        cls.account = create_personal_customer_account(
+            user=cls.user,
         )
-        self.order = create_test_order(
-            user=self.user,
-            customer_account=self.account,
+        cls.order = create_test_order(
+            user=cls.user,
+            customer_account=cls.account,
             status=OrderStatus.PROCESSING,
             total_price=Decimal("100.00"),
         )
-        self.product = create_test_product(
+        cls.product = create_test_product(
             base_price=Decimal("100.00"),
         )
-        self.order_item = OrderItem.objects.create(
-            order=self.order,
-            product=self.product,
-            product_name=self.product.name,
+        cls.order_item = create_test_order_item(
+            order=cls.order,
+            product=cls.product,
             unit_price=Decimal("100.00"),
             quantity=1,
-            total_price=Decimal("100.00"),
-            currency_snapshot=self.order.currency_snapshot,
         )
 
-        self.supplier = create_test_supplier()
-        self.supplier_product = create_test_supplier_product(
-            supplier=self.supplier,
-            product=self.product,
+        cls.supplier = create_test_supplier()
+        cls.supplier_product = create_test_supplier_product(
+            supplier=cls.supplier,
+            product=cls.product,
             supplier_price=Decimal("100.00"),
-            currency=self.order.currency_snapshot,
+            currency=cls.order.currency_snapshot,
             stock_quantity=5,
         )
         GlobalMarkup.objects.create(
             percent=Decimal("30.00"),
         )
 
-        self.external_supplier = create_test_supplier(
+        cls.external_supplier = create_test_supplier(
             name="External supplier",
             is_own=False,
         )
-        self.external_supplier_product = create_test_supplier_product(
-            supplier=self.external_supplier,
-            product=self.product,
+        cls.external_supplier_product = create_test_supplier_product(
+            supplier=cls.external_supplier,
+            product=cls.product,
             supplier_price=Decimal("100.00"),
-            currency=self.order.currency_snapshot,
+            currency=cls.order.currency_snapshot,
             stock_quantity=7,
             lead_time_days=3,
         )
+
+    def _assert_order_unchanged(self):
+        self.order.refresh_from_db()
+
+        self.assertEqual(self.order.items.count(), 1)
+        self.assertEqual(self.order.total_price, Decimal("100.00"))
+        self.assertFalse(self.order.item_changes.exists())
+        self.assertFalse(self.account.transactions.exists())
 
     def _addition_batch_data(
         self,
@@ -165,12 +174,8 @@ class TestsManagerOrderItemAdditionViews(TestCase):
         )
         self.assertContains(response, "Add items")
 
-        self.order.refresh_from_db()
 
-        self.assertEqual(self.order.items.count(), 1)
-        self.assertEqual(self.order.total_price, Decimal("100.00"))
-        self.assertFalse(self.order.item_changes.exists())
-        self.assertFalse(self.account.transactions.exists())
+        self._assert_order_unchanged()
 
     # При действующем Invoice кнопка добавления остаётся видимой.
     # Вместо формы она раскрывает пояснение об аннулировании счёта.
@@ -322,18 +327,14 @@ class TestsManagerOrderItemAdditionViews(TestCase):
         self.assertContains(response, "117.00")
 
         self.product.refresh_from_db()
-        self.order.refresh_from_db()
         self.order_item.refresh_from_db()
         self.supplier_product.refresh_from_db()
 
         self.assertEqual(self.product.base_price, Decimal("100.00"))
-        self.assertEqual(self.order.total_price, Decimal("100.00"))
-        self.assertEqual(self.order.items.count(), 1)
         self.assertEqual(self.order_item.unit_price, Decimal("100.00"))
         self.assertEqual(self.order_item.quantity, 1)
         self.assertEqual(self.supplier_product.stock_quantity, 5)
-        self.assertFalse(self.order.item_changes.exists())
-        self.assertFalse(self.account.transactions.exists())
+        self._assert_order_unchanged()
 
     # В результатах поиска менеджер видит доступное количество:
     # отдельно на собственном складе и под заказ у поставщиков.
@@ -475,16 +476,12 @@ class TestsManagerOrderItemAdditionViews(TestCase):
                     f'name="addition_items-{index}-{field_name}"',
                 )
 
-        self.order.refresh_from_db()
         self.supplier_product.refresh_from_db()
         self.external_supplier_product.refresh_from_db()
 
-        self.assertEqual(self.order.items.count(), 1)
-        self.assertEqual(self.order.total_price, Decimal("100.00"))
         self.assertEqual(self.supplier_product.stock_quantity, 5)
         self.assertEqual(self.external_supplier_product.stock_quantity, 7)
-        self.assertFalse(self.order.item_changes.exists())
-        self.assertFalse(self.account.transactions.exists())
+        self._assert_order_unchanged()
 
     # Менеджер добавляет товар во временный список формы.
     # Общую причину пока можно не заполнять.
@@ -545,18 +542,14 @@ class TestsManagerOrderItemAdditionViews(TestCase):
             html=True,
         )
 
-        self.order.refresh_from_db()
         self.product.refresh_from_db()
         self.supplier_product.refresh_from_db()
         self.external_supplier_product.refresh_from_db()
 
-        self.assertEqual(self.order.items.count(), 1)
-        self.assertEqual(self.order.total_price, Decimal("100.00"))
         self.assertEqual(self.product.base_price, Decimal("100.00"))
         self.assertEqual(self.supplier_product.stock_quantity, 5)
         self.assertEqual(self.external_supplier_product.stock_quantity, 7)
-        self.assertFalse(self.order.item_changes.exists())
-        self.assertFalse(self.account.transactions.exists())
+        self._assert_order_unchanged()
 
     # Новый поиск сохраняет набранные позиции и общую причину.
     # Найденные товары отображаются отдельно от выбранного набора.
@@ -622,14 +615,10 @@ class TestsManagerOrderItemAdditionViews(TestCase):
             'name="addition_items-0-quantity"',
         )
 
-        self.order.refresh_from_db()
         self.supplier_product.refresh_from_db()
 
-        self.assertEqual(self.order.items.count(), 1)
-        self.assertEqual(self.order.total_price, Decimal("100.00"))
         self.assertEqual(self.supplier_product.stock_quantity, 5)
-        self.assertFalse(self.order.item_changes.exists())
-        self.assertFalse(self.account.transactions.exists())
+        self._assert_order_unchanged()
 
     # Выбор товара сохраняет набранные строки и общую причину.
     # В предпросмотре видны актуальная цена, склад и количество под заказ.
@@ -683,14 +672,10 @@ class TestsManagerOrderItemAdditionViews(TestCase):
         self.assertRegex(content, r"In stock:\s*5")
         self.assertRegex(content, r"Available to order:\s*7")
 
-        self.order.refresh_from_db()
         self.supplier_product.refresh_from_db()
 
-        self.assertEqual(self.order.items.count(), 1)
-        self.assertEqual(self.order.total_price, Decimal("100.00"))
         self.assertEqual(self.supplier_product.stock_quantity, 5)
-        self.assertFalse(self.order.item_changes.exists())
-        self.assertFalse(self.account.transactions.exists())
+        self._assert_order_unchanged()
 
     # Менеджер исключает строку из временного списка добавления.
     # Остальные строки и общая причина сохраняются.
@@ -741,12 +726,8 @@ class TestsManagerOrderItemAdditionViews(TestCase):
         self.assertContains(response, 'name="addition_items-1-quantity"')
         self.assertContains(response, "Remove from list")
 
-        self.order.refresh_from_db()
 
-        self.assertEqual(self.order.items.count(), 1)
-        self.assertEqual(self.order.total_price, Decimal("100.00"))
-        self.assertFalse(self.order.item_changes.exists())
-        self.assertFalse(self.account.transactions.exists())
+        self._assert_order_unchanged()
 
     # После исключения строки сохраняется только оставшаяся позиция.
     # Исключённая строка передаёт только DELETE, без товара и количества.
@@ -842,14 +823,10 @@ class TestsManagerOrderItemAdditionViews(TestCase):
                 f'name="addition_items-{index}-quantity"',
             )
 
-        self.order.refresh_from_db()
         self.supplier_product.refresh_from_db()
 
-        self.assertEqual(self.order.items.count(), 1)
-        self.assertEqual(self.order.total_price, Decimal("100.00"))
         self.assertEqual(self.supplier_product.stock_quantity, 5)
-        self.assertFalse(self.order.item_changes.exists())
-        self.assertFalse(self.account.transactions.exists())
+        self._assert_order_unchanged()
 
     # Клиент не может использовать служебный подбор и добавление товаров.
     # Владение заказом не даёт прав менеджера.
@@ -884,14 +861,10 @@ class TestsManagerOrderItemAdditionViews(TestCase):
 
                 self.assertEqual(response.status_code, 403)
 
-        self.order.refresh_from_db()
         self.supplier_product.refresh_from_db()
 
-        self.assertEqual(self.order.items.count(), 1)
-        self.assertEqual(self.order.total_price, Decimal("100.00"))
         self.assertEqual(self.supplier_product.stock_quantity, 5)
-        self.assertFalse(self.order.item_changes.exists())
-        self.assertFalse(self.account.transactions.exists())
+        self._assert_order_unchanged()
 
     # Администратор может сохранить набор с общей причиной.
     # В истории автором каждой новой позиции становится администратор.

@@ -17,7 +17,10 @@ from shop_epower.orders.models import (
     OrderStatus,
     OrderStockReservation,
 )
-from shop_epower.orders.tests.helpers import create_test_order
+from shop_epower.orders.tests.helpers import (
+    create_test_order,
+    create_test_order_item,
+)
 from shop_epower.payments.models import InvoiceStatus
 from shop_epower.payments.tests.helpers import create_test_invoice
 from shop_epower.suppliers.tests.helpers import (
@@ -27,55 +30,51 @@ from shop_epower.suppliers.tests.helpers import (
 
 
 class TestsManagerOrderItemRemovalViews(TestCase):
-    def setUp(self):
-        self.user = create_test_user()
-        self.manager = create_test_manager()
-        self.account = create_personal_customer_account(
-            user=self.user,
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = create_test_user()
+        cls.manager = create_test_manager()
+        cls.account = create_personal_customer_account(
+            user=cls.user,
         )
-        self.order = create_test_order(
-            user=self.user,
-            customer_account=self.account,
+        cls.order = create_test_order(
+            user=cls.user,
+            customer_account=cls.account,
             status=OrderStatus.PROCESSING,
             total_price=Decimal("200.00"),
         )
-        self.product = create_test_product(
+        cls.product = create_test_product(
             base_price=Decimal("100.00"),
         )
 
-        self.remaining_item = self._create_order_item()
-        self.order_item = self._create_order_item()
-
-        self.url = reverse(
-            "orders:manager_remove_order_item",
-            kwargs={"pk": self.order_item.pk},
+        cls.remaining_item = create_test_order_item(
+            order=cls.order,
+            product=cls.product,
+        )
+        cls.order_item = create_test_order_item(
+            order=cls.order,
+            product=cls.product,
         )
 
-        self.supplier = create_test_supplier()
-        self.supplier_product = create_test_supplier_product(
-            supplier=self.supplier,
-            product=self.product,
+        cls.url = reverse(
+            "orders:manager_remove_order_item",
+            kwargs={"pk": cls.order_item.pk},
+        )
+
+        cls.supplier = create_test_supplier()
+        cls.supplier_product = create_test_supplier_product(
+            supplier=cls.supplier,
+            product=cls.product,
             supplier_price=Decimal("100.00"),
             stock_quantity=0,
         )
 
-        for item in (self.remaining_item, self.order_item):
+        for item in (cls.remaining_item, cls.order_item):
             OrderStockReservation.objects.create(
                 order_item=item,
-                supplier_product=self.supplier_product,
+                supplier_product=cls.supplier_product,
                 quantity=item.quantity,
             )
-
-    def _create_order_item(self):
-        return OrderItem.objects.create(
-            order=self.order,
-            product=self.product,
-            product_name=self.product.name,
-            unit_price=Decimal("100.00"),
-            quantity=1,
-            total_price=Decimal("100.00"),
-            currency_snapshot=self.order.currency_snapshot,
-        )
 
     # Прямое открытие адреса удаления возвращает в заказ.
     # Параметры исходного списка сохраняются.

@@ -16,6 +16,7 @@ from shop_epower.chat.tests.helpers import (
     create_test_chat_message,
     create_test_chat_room,
 )
+from shop_epower.core.tests.helpers import form_input_value
 from shop_epower.orders.tests.helpers import create_test_order
 
 
@@ -269,15 +270,12 @@ class TestsChatView(TestCase):
         take_url = reverse("chat:room_take", args=[room.pk])
 
         page = browser.get(f"{detail_url}?status=active")
-        html = page.content.decode()
-
-        form_start = f'action="{take_url}?status=active">'
-        self.assertIn(form_start, html)
-
-        take_form = html.split(form_start, 1)[1].split("</form>", 1)[0]
-        token_start = 'name="csrfmiddlewaretoken" value="'
-        self.assertIn(token_start, take_form)
-        token = take_form.split(token_start, 1)[1].split('"', 1)[0]
+        token = form_input_value(
+            page.content,
+            action=f"{take_url}?status=active",
+            name="csrfmiddlewaretoken",
+        )
+        self.assertTrue(token)
 
         response = browser.post(
             f"{take_url}?status=active",

@@ -4,7 +4,7 @@ from urllib.parse import urlencode
 from django.core.paginator import Page
 from django.test import TestCase, override_settings
 from django.urls import reverse
-from django.utils.html import escape, strip_tags
+from django.utils.html import escape
 
 from shop_epower.accounts.tests.helpers import (
     create_test_admin,
@@ -12,6 +12,7 @@ from shop_epower.accounts.tests.helpers import (
     create_test_manager,
     create_test_user,
 )
+from shop_epower.core.tests.helpers import normalized_html_text
 from shop_epower.finance.models import (
     AccountTransactionActorType,
     CustomerAccountStatus,
@@ -550,7 +551,7 @@ class TestsManagerFinanceViews(TestCase):
         )
 
         currency = transaction.currency_snapshot
-        page_text = " ".join(strip_tags(response.content.decode()).split())
+        page_text = normalized_html_text(response.content)
         self.assertIn(
             f"Available change: 123.45 {currency}",
             page_text,

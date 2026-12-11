@@ -3,8 +3,9 @@ from django.contrib.auth.models import AnonymousUser
 from django.middleware.csrf import get_token
 from django.template.loader import render_to_string
 from django.test import RequestFactory, SimpleTestCase
-from django.utils.html import strip_tags
 from django.utils.translation import override
+
+from shop_epower.core.tests.helpers import normalized_html_text
 
 
 class TestsNavbarTranslations(SimpleTestCase):
@@ -68,7 +69,7 @@ class TestsNavbarTranslations(SimpleTestCase):
                             },
                         )
 
-                    text = " ".join(strip_tags(rendered).split())
+                    text = normalized_html_text(rendered)
 
                     for english, russian in (
                         common_labels + role_labels[role]

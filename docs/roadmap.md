@@ -46,7 +46,16 @@ protection is considered part of every feature.
 During learning, the user edits application code and runs checks. Run only
 the new test at each small TDD step, then the relevant module when a related
 behavior is complete. Explain any additional targeted regression checks.
-Keep shared test preconditions in `setUp()` to avoid duplicating fixtures.
+Keep stable shared database fixtures in `TestCase.setUpTestData()`;
+request clients, authentication, cookies and mocks remain per test in
+`setUp()` or the scenario itself. Small domain helpers prepare ordinary
+fixtures; the operation under test and meaningful amounts stay explicit.
+Local helpers remove repeated unchanged-state assertions. Labelled
+`subTest` cases combine variations of one rule, resetting mutated fields
+between cases. Before/after-shipment financial scenarios, LIFO, retries,
+rollback and concurrent requests stay separate; do not mechanically apply
+the shared fixture lifecycle to `TransactionTestCase`. Refactor from a
+green module to a green module, then run the full suite at the checkpoint.
 
 ## Clean Architecture
 
@@ -111,6 +120,15 @@ The user rechecked and accepted the final layout. Changes are saved in the phase
 [Results and commands](phase-24-ru-en-localization.md#localization-next-session) ·
 [Brief notes](localization-notes.md).
 1C remains PHASE 25 pending database access; the test pilot remains PHASE 26.
+
+On 2026-12-11, while 1C access is pending, tests were refactored with shared
+domain fixtures, local unchanged-state assertions, `setUpTestData`, HTML
+text normalization and attribute-based CSRF form parsing. Method count:
+1242 → 1235 through labelled variants of identical rules; financial
+invariants and concurrency checks remain separate. Selector pilot:
+eight tests, 3.164 → 0.409 seconds.
+Full regression: 1235 tests in 1093.464 seconds — OK; project-wide Ruff,
+`makemigrations --check --dry-run` and `git diff --check` passed.
 
 # Completed PHASE 23 — Verification History
 
